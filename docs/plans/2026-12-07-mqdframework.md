@@ -591,28 +591,28 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** pre-release/`-beta` tag names (the trigger pattern `?*.?*.?*` matches them but the exact-equality version check requires the plugin version to carry the same suffix); publishing to Nexus/Thunderstore; signing.
 
-- [ ] **Step 0: Write `.gitattributes`** (exact text): `* text=auto`, `*.sh text eol=lf`, `*.cs text eol=crlf`. This makes line endings deterministic for the `.editorconfig` `end_of_line = crlf` lint rule on any OS and keeps shell scripts LF (CRLF breaks `bash` on Linux and Git Bash). Run `git add --renormalize .` and commit any resulting changes; confirm `dotnet format MQDFramework.sln --verify-no-changes --severity warn` still exits 0.
+- [x] **Step 0: Write `.gitattributes`** (exact text): `* text=auto`, `*.sh text eol=lf`, `*.cs text eol=crlf`. This makes line endings deterministic for the `.editorconfig` `end_of_line = crlf` lint rule on any OS and keeps shell scripts LF (CRLF breaks `bash` on Linux and Git Bash). Run `git add --renormalize .` and commit any resulting changes; confirm `dotnet format MQDFramework.sln --verify-no-changes --severity warn` still exits 0.
 
-- [ ] **Step 1: Write `scripts/check-tag-version.sh` and verify locally**
+- [x] **Step 1: Write `scripts/check-tag-version.sh` and verify locally**
 
 Run: `bash scripts/check-tag-version.sh 0.1.0` — Expected: exit 0.
 Run: `bash scripts/check-tag-version.sh 9.9.9; echo $?` — Expected: the mismatch message and `1` (Review Focus 3).
 
-- [ ] **Step 2: Write `scripts/package.sh` and verify locally**
+- [x] **Step 2: Write `scripts/package.sh` and verify locally**
 
 Run: `dotnet build MQDFramework.sln -c Release` then `bash scripts/package.sh 0.1.0 dist` then `python -m zipfile -l dist/MQDFramework-0.1.0-BepInEx.zip`
 Expected: the listing shows `BepInEx/plugins/MQDFramework/MQDFramework.dll`, `.../MQDFramework.Core.dll` and `.../LICENSE`; `dist/` also holds the four loose files. Add `dist/` to `.gitignore`.
 Run: `bash scripts/package.sh 0.1.0 dist` after temporarily renaming `MQDFramework.Core.dll` — Expected: non-zero exit naming the missing file; restore it.
 
-- [ ] **Step 3: Write `.github/workflows/release.yml`**: name `Release`; triggers `push` tags `'?*.?*.?*'` (no `v` prefix, as in the reference project) and `workflow_dispatch`; `permissions: contents: write`. Jobs:
+- [x] **Step 3: Write `.github/workflows/release.yml`**: name `Release`; triggers `push` tags `'?*.?*.?*'` (no `v` prefix, as in the reference project) and `workflow_dispatch`; `permissions: contents: write`. Jobs:
   - `ci`: `uses: ./.github/workflows/ci.yml`.
   - `package` (`needs: ci`, `ubuntu-latest`): checkout; `actions/download-artifact@v4` (`build-output`, path `.`); step `version` that sets output `version` from the same grep as the script; if `startsWith(github.ref, 'refs/tags/')` run `bash scripts/check-tag-version.sh "${{ github.ref_name }}"`; run `bash scripts/package.sh "<version>" dist`; when **not** a tag, `actions/upload-artifact@v4` named `release-assets` with `dist/*`; when a tag, `ncipollo/release-action@v1` with `tag: ${{ github.ref_name }}`, `artifacts: "dist/*"`, `generateReleaseNotes: true`.
 
-- [ ] **Step 4: Write `CHANGELOG.md`** (Keep a Changelog format): title, one-line format note, `## [Unreleased]` with `### Added` listing the shell features from the spec (module system, overlay and log panel, config, hot-reload support, helpers, docs site).
+- [x] **Step 4: Write `CHANGELOG.md`** (Keep a Changelog format): title, one-line format note, `## [Unreleased]` with `### Added` listing the shell features from the spec (module system, overlay and log panel, config, hot-reload support, helpers, docs site).
 
-- [ ] **Step 5: Add a "Release" section to `CLAUDE.md`** (exact text): `To release: bump the version in [BepInPlugin] (src/MQDFramework/FrameworkPlugin.cs), move CHANGELOG.md Unreleased entries under the new version, commit, tag with exactly that version (no v prefix) and push the tag. release.yml refuses a tag that differs from the plugin version.`
+- [x] **Step 5: Add a "Release" section to `CLAUDE.md`** (exact text): `To release: bump the version in [BepInPlugin] (src/MQDFramework/FrameworkPlugin.cs), move CHANGELOG.md Unreleased entries under the new version, commit, tag with exactly that version (no v prefix) and push the tag. release.yml refuses a tag that differs from the plugin version.`
 
-- [ ] **Step 6: Tick milestone 7 in `PROGRESS.md`, commit** `Add release workflow and packaging scripts`
+- [x] **Step 6: Tick milestone 7 in `PROGRESS.md`, commit** `Add release workflow and packaging scripts`
 
 ---
 
