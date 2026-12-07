@@ -24,5 +24,5 @@ Do these in order. Do not write game-specific code until step 5 says you may.
    objects. The overlay's Tools panel only runs the scene dump (text or JSON) and the dump of the
    framework's own overlay settings; it does not call `ReflectionDumper` on game objects.
    See [Debugging helpers](debugging-helpers.md).
-7. [ ] Design the `IGameBridge` members from what steps 4 and 6 found, never before.
+7. [ ] Design the <xref:MQDFramework.Game.IGameBridge> members from what steps 4 and 6 found, never before.
    Reference game DLLs only from the gitignored `lib/` folder.

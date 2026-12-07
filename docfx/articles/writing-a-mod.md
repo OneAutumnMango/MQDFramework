@@ -49,7 +49,7 @@ In `Awake`, register the mod with <xref:MQDFramework.Reload.ReloadableMod> and t
 
 [!code-csharp[](../../samples/SampleMod/SampleModPlugin.cs#register-mod)]
 
-`RegisterMod` adds the mod to the framework's `ModManager` (using the plugin GUID) and to the overlay registry in one call. It never throws; problems are logged. Its parameters are the display name, a short description, the draw callback and an optional sort priority (lower first, default 100). Calling it twice in one plugin logs a warning and ignores the second call, and a name already used by another mod is rejected with an error.
+`RegisterMod` adds the mod to the framework's <xref:MQDFramework.Modding.ModManager> (using the plugin GUID) and to the overlay registry in one call. It never throws; problems are logged. Its parameters are the display name, a short description, the draw callback and an optional sort priority (lower first, default 100). Calling it twice in one plugin logs a warning and ignores the second call, and a name already used by another mod is rejected with an error.
 
 `Modules` is this mod's <xref:MQDFramework.Modding.ModuleManager>. The sample registers one module and loads it right away; [Modules](modules.md) explains the lifecycle.
 
@@ -72,7 +72,7 @@ Start the game, press `F6`, and expand "Sample Mod". You should see the label an
 
 ## Without ReloadableMod
 
-A plain `BaseUnityPlugin` can use the registries directly through the plugin's static properties:
+A plain `BaseUnityPlugin` can use the registries directly through the static properties of <xref:MQDFramework.FrameworkPlugin>:
 
 - `FrameworkPlugin.Mods` (<xref:MQDFramework.Modding.ModManager>)
 - `FrameworkPlugin.UIRegistry` (<xref:MQDFramework.UI.ModUIRegistry>)

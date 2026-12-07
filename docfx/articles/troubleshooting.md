@@ -16,14 +16,14 @@ Symptom: no `MQDFramework 0.1.0 loaded` line in `LogOutput.log`, and F6 does not
 - **BepInEx is not running.** If `LogOutput.log` does not exist or was not updated, BepInEx did not start. Check that BepInEx was extracted next to the game executable and matches the game's architecture. If the game folder contains `doorstop_config.ini.stop` instead of `doorstop_config.ini`, BepInEx has been switched off by renaming the file; rename it back to enable BepInEx (and rename it again to switch it off).
 - **Wrong place.** `MQDFramework.dll` must be under `BepInEx/plugins` (a subfolder such as `BepInEx/plugins/MQDFramework/` is fine).
 - **`MQDFramework.Core.dll` is missing.** The plugin depends on it, and it must sit next to or alongside `MQDFramework.dll` in `plugins`. Expect an error in the log about loading the plugin or a missing assembly.
-- **Initialization failed.** If the log shows `MQDFramework failed to initialize: ...`, the exception follows. The overlay and registries are then unavailable; `FrameworkPlugin.Mods`, `UIRegistry`, `Settings` and `LogBuffer` may be `null`, and mods that depend on them log that the framework did not initialize.
+- **Initialization failed.** If the log shows `MQDFramework failed to initialize: ...`, the exception follows. The overlay and registries are then unavailable; the `Mods`, `UIRegistry`, `Settings` and `LogBuffer` properties of <xref:MQDFramework.FrameworkPlugin> may be `null`, and mods that depend on them log that the framework did not initialize.
 - **Mods do not show up.** A mod needs `[BepInDependency("com.mqdframework.core")]`, and its own DLL must be loaded too.
 - **IL2CPP game.** Not supported; see [Getting started](getting-started.md#prerequisites).
 
 ## The overlay key does nothing
 
 - **Key conflict.** Another plugin may use the same key. ScriptEngine's `ReloadKey` defaults to `F6`, the same as the framework's `ToggleKey`; change either one ([Hot reload](hot-reload.md#setting-up-scriptengine)). Set the framework's key in `BepInEx/config/com.mqdframework.core.cfg` ([Configuration](configuration.md)).
-- **Invalid key name.** A value that is not a `UnityEngine.KeyCode` name logs `Invalid ToggleKey '...'; falling back to F6.` and `F6` is used.
+- **Invalid key name.** A value that is not a `UnityEngine.KeyCode` name logs `Invalid ToggleKey '...'; falling back to F6.` and `F6` is used. That warning appears only in `LogOutput.log`: it is written before the overlay's log capture starts, so the Log panel does not show it.
 - **The window is off screen.** The overlay keeps at least 60 pixels of itself visible, so after a resolution change it can sit near an edge; drag it back. Delete the `WindowX` and `WindowY` entries (or set them to `20`) to reset it.
 
 ## The log panel is empty
@@ -39,7 +39,7 @@ Symptom: no `MQDFramework 0.1.0 loaded` line in `LogOutput.log`, and F6 does not
 Hot reload is documented but not verified in a game yet; see [Hot reload](hot-reload.md#known-risk).
 
 - **The DLL is loaded twice.** A mod DLL present in both `BepInEx/plugins` and `BepInEx/scripts` is loaded by BepInEx and again by ScriptEngine. Keep a hot-reloaded mod only in `scripts`.
-- **`mod name already registered by another mod`.** Another loaded mod uses the same name, or the previous build of your mod had not been cleaned up when the new one registered. If it appears after a reload, note the order of the log lines and report it (it is the ordering that checks M6 and M7 exist to test). Making sure the mod derives from `ReloadableMod` and keeps a stable name helps.
+- **`mod name already registered by another mod`.** Another loaded mod uses the same name, or the previous build of your mod had not been cleaned up when the new one registered. If it appears after a reload, note the order of the log lines and report it (it is the ordering that checks M6 and M7 exist to test). Making sure the mod derives from <xref:MQDFramework.Reload.ReloadableMod> and keeps a stable name helps.
 - **Stale behaviour after a reload.** Event subscriptions, statics and objects not created through `CreateOwnedObject` are not cleaned up; follow the checklist in [Hot reload](hot-reload.md#reload-safe-checklist).
 - **Nothing reloads.** ScriptEngine must be installed in `plugins`, `LoadOnStart` or the file watcher enabled, and its `ReloadKey` must not collide with another key.
 

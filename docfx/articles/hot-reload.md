@@ -26,10 +26,10 @@ For the sample mod, set `ScriptsDeployDir` in `Directory.Build.props.user` to th
 A mod derives from `ReloadableMod` instead of `BaseUnityPlugin` and uses its helpers: `RegisterMod`, `Modules`, `Harmony` and `CreateOwnedObject`. When ScriptEngine destroys the plugin, cleanup runs once, in this order:
 
 1. `OnBeforeCleanup()` (virtual; override it to release things your mod holds itself).
-2. All loaded modules are unloaded (`ModuleManager.UnloadAll`).
+2. All loaded modules are unloaded (<xref:MQDFramework.Modding.ModuleManager> `UnloadAll`).
 3. The mod's Harmony patches are removed (`UnpatchSelf` on the instance from the `Harmony` property).
 4. Objects created with `CreateOwnedObject` are destroyed.
-5. The mod is unregistered from the framework's `ModManager`.
+5. The mod is unregistered from the framework's <xref:MQDFramework.Modding.ModManager>.
 6. The overlay entry is removed.
 
 Each step runs on its own, so a failure in one is logged ("Cleanup step '...' failed") and does not skip the rest.
@@ -48,7 +48,7 @@ Details that matter:
 - **Static fields and singletons.** `ReloadableMod` does not reset or release them, and any static reference in the framework or the game that points at your objects keeps those objects alive.
 - **Event subscriptions** to game or third-party events (`SomeGame.OnSomething += Handler`). Unsubscribe, or the old build's handler keeps being called.
 - **Game objects you created without `CreateOwnedObject`**, coroutines, threads and timers.
-- **Patches made with your own Harmony instance**, not the one from the `Harmony` property or a `HarmonyModule`.
+- **Patches made with your own Harmony instance**, not the one from the `Harmony` property or a <xref:MQDFramework.HarmonyModule>.
 - Anything stored in the game's own data structures.
 
 ## Reload-safe checklist

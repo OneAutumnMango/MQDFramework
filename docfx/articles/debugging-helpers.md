@@ -14,7 +14,7 @@ The "MQDFramework Tools" overlay entry (<xref:MQDFramework.UI.ToolsPanel>, prior
 | --- | --- |
 | Dump scene (text) | Writes a text scene dump to a file and logs `Scene dump written to <path>`. |
 | Dump scene (JSON) | The same, as JSON. |
-| Dump overlay settings | Logs the framework's own settings (`FrameworkPlugin.Settings`), formatted by `ReflectionDumper`. |
+| Dump overlay settings | Logs the framework's own settings (the `Settings` property of <xref:MQDFramework.FrameworkPlugin>), formatted by <xref:MQDFramework.Diagnostics.ReflectionDumper>. |
 
 The Tools panel only runs those three actions. `ReflectionDumper` is not pointed at game objects by the panel; for that, call it from your own mod code.
 
@@ -40,8 +40,8 @@ string text = SceneDumper.Dump(new SceneFormatOptions(), json: false);
 string path = SceneDumper.DumpToFile(new SceneFormatOptions(), json: true);
 ```
 
-- `Dump(SceneFormatOptions options, bool json)` returns the dump as a string. `options` may be `null` for the defaults.
-- `DumpToFile(SceneFormatOptions options, bool json)` writes it to a file and returns the full path, or `null` if it failed (the failure is logged).
+- `Dump` takes a <xref:MQDFramework.Diagnostics.SceneFormatOptions> (`null` for the defaults) and a `json` flag, and returns the dump as a string.
+- `DumpToFile` takes the same two arguments, writes it to a file and returns the full path, or `null` if it failed (the failure is logged).
 - `BuildNodes` overloads build the engine-neutral <xref:MQDFramework.Diagnostics.SceneNode> tree if you want to format or inspect it yourself.
 
 ### Where the files go
@@ -99,7 +99,7 @@ string text = ReflectionDumper.Dump(target);
 string deeper = ReflectionDumper.Dump(target, new ReflectionDumpOptions { MaxDepth = 4 });
 ```
 
-`Dump(object target, ReflectionDumpOptions options = null)` returns the text without a trailing newline; `null` yields `null`.
+`Dump` takes the object to dump and an optional <xref:MQDFramework.Diagnostics.ReflectionDumpOptions> (see [Options](#options)), and returns the text without a trailing newline. For a `null` target it returns the string `"null"`, not a null reference.
 
 ### Output format
 
@@ -131,7 +131,7 @@ Holder
     Label = boss
 ```
 
-Values: strings, numbers, enums, dates and similar value types are printed inline (using the invariant culture); strings have `\r` and `\n` escaped. Delegates, `Type`, reflection members and assemblies print as their type name. A cycle prints `<cycle>`; a property getter that throws prints `<throws ExceptionType>`.
+Values: strings, numbers, enums, dates and similar value types are printed inline (using the invariant culture); strings have `\r` and `\n` escaped. A `Type` value prints as its own text (for example `System.Int32`, cut at the maximum value length). Delegates, reflection members (`MemberInfo`), assemblies and modules print as their type name. A cycle prints `<cycle>`; a property getter that throws prints `<throws ExceptionType>`.
 
 ### Options
 
@@ -160,7 +160,7 @@ A value that implements `IEnumerable` is **enumerated** and its first items are 
 PatchReport report = SafePatch.Apply(harmony, new[] { typeof(MyPatches), typeof(OtherPatches) }, log);
 ```
 
-`Apply(Harmony harmony, IEnumerable<Type> patchTypes, ILog log)` calls `harmony.CreateClassProcessor(type).Patch()` for each type and returns a <xref:MQDFramework.Diagnostics.PatchReport> with one <xref:MQDFramework.Diagnostics.PatchResult> per type, in order. A `null` Harmony instance throws `ArgumentNullException`; a `null` type list is treated as empty; `log` may be `null`.
+`Apply` takes a Harmony instance, the patch classes and an <xref:MQDFramework.Logging.ILog> (`Apply(Harmony harmony, IEnumerable<Type> patchTypes, ILog log)`), and calls `harmony.CreateClassProcessor(type).Patch()` for each type and returns a <xref:MQDFramework.Diagnostics.PatchReport> with one <xref:MQDFramework.Diagnostics.PatchResult> per type, in order. A `null` Harmony instance throws `ArgumentNullException`; a `null` type list is treated as empty; `log` may be `null`.
 
 ### Outcomes
 

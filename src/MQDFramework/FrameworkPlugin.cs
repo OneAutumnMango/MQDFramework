@@ -74,7 +74,7 @@ namespace MQDFramework
                     RegisterSelfTest();
                 }
 
-                Log.LogInfo("MQDFramework 0.1.0 loaded");
+                Log.LogInfo($"MQDFramework {Info.Metadata.Version} loaded");
             }
             catch (Exception ex)
             {

@@ -46,11 +46,11 @@ There are three workflows in `.github/workflows/`. **None of them has run yet: t
 
 ### Enabling GitHub Pages
 
-Once a remote exists and the code is pushed: in the repository settings open Pages and set the source to GitHub Actions. The `deploy` job of `docs.yml` then publishes `docfx/_site` on every push to `main`.
+Once a remote exists and the code is pushed: in the repository settings open Pages and set the source to GitHub Actions. The `deploy` job of `docs.yml` then publishes `docfx/_site` on every push to `main` that touches `docfx/**`, `src/**`, `samples/**`, `tests/**` or `.github/workflows/docs.yml` (the workflow's path filter).
 
 ## Releasing
 
-1. Bump the version in the `[BepInPlugin]` attribute in `src/MQDFramework/FrameworkPlugin.cs`. The startup log message in the same file's `Awake` (`MQDFramework 0.1.0 loaded`) also contains the version as literal text; keep it in step, and the checks in the docs that quote it.
+1. Bump the version in the `[BepInPlugin]` attribute of <xref:MQDFramework.FrameworkPlugin> (`src/MQDFramework/FrameworkPlugin.cs`). That is the only place to change: the startup log message (`MQDFramework <version> loaded`) is built from it.
 2. In `CHANGELOG.md`, move the Unreleased entries under a heading for the new version.
 3. Commit.
 4. Tag the commit with exactly the plugin version: **no `v` prefix** (tag `0.2.0`, not `v0.2.0`). `release.yml` refuses a tag that differs from the plugin version (`scripts/check-tag-version.sh`).

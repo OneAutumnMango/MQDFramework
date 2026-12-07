@@ -17,7 +17,7 @@ MQDFramework.Game  ──►  MQDFramework  ──►  MQDFramework.Core
 | --- | --- | --- |
 | `MQDFramework.Core` | `netstandard2.0` | Pure logic: logging (<xref:MQDFramework.Logging.ILog>, <xref:MQDFramework.Logging.LogRingBuffer>), modding (<xref:MQDFramework.Modding.ModManager>, <xref:MQDFramework.Modding.ModuleManager>, <xref:MQDFramework.Modding.IModule>), UI registry (<xref:MQDFramework.UI.ModUIRegistry>), settings (<xref:MQDFramework.Config.FrameworkSettings>), diagnostics (<xref:MQDFramework.Diagnostics.ReflectionDumper>, <xref:MQDFramework.Diagnostics.SceneNodeFormatter>, <xref:MQDFramework.Diagnostics.PatchReport>). |
 | `MQDFramework` | `net472` | The BepInEx plugin <xref:MQDFramework.FrameworkPlugin>, the IMGUI overlay and components, config binding, <xref:MQDFramework.Reload.ReloadableMod>, <xref:MQDFramework.Patching.SafePatch>, <xref:MQDFramework.HarmonyModule>, <xref:MQDFramework.Helpers.ObjectFinder> and <xref:MQDFramework.Helpers.SceneDumper>. |
-| `MQDFramework.Game` | `net472` | Placeholder for game-specific code. `IGameBridge` and `GameBridge` have no members yet; they are designed only after decompiling a real build of a target game. |
+| `MQDFramework.Game` | `net472` | Placeholder for game-specific code. <xref:MQDFramework.Game.IGameBridge> and <xref:MQDFramework.Game.GameBridge> have no members yet; they are designed only after decompiling a real build of a target game. |
 
 Mods are separate plugin projects that depend on `MQDFramework` (and therefore on Core).
 
@@ -26,7 +26,7 @@ Mods are separate plugin projects that depend on `MQDFramework` (and therefore o
 `MQDFramework.Core` references no Unity, BepInEx or Harmony assemblies. That has two practical effects:
 
 - Everything in it can be unit-tested with plain `dotnet test`, without a game. The test project references Core only.
-- It cannot call the engine directly. Where Core needs the outside world it defines an interface and the plugin implements it: <xref:MQDFramework.Logging.ILog> (implemented by `BepInExLogAdapter`) and <xref:MQDFramework.Modding.IPatchContextFactory> (implemented by `HarmonyPatchContextFactory`, which creates Harmony instances).
+- It cannot call the engine directly. Where Core needs the outside world it defines an interface and the plugin implements it: <xref:MQDFramework.Logging.ILog> (implemented by <xref:MQDFramework.BepInExLogAdapter>) and <xref:MQDFramework.Modding.IPatchContextFactory> (implemented by <xref:MQDFramework.HarmonyPatchContextFactory>, which creates Harmony instances).
 
 Code that needs `UnityEngine` or `HarmonyLib` therefore lives in the plugin project, and engine-neutral data goes through Core types such as <xref:MQDFramework.Diagnostics.SceneNode>, which game-side code fills and Core formats.
 

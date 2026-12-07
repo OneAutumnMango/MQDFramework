@@ -23,9 +23,9 @@ What the tests cover:
 | Overlay registry | `ModUIRegistryTests`: ordering, upsert, argument validation |
 | Settings | `FrameworkSettingsTests`: defaults and clamping in `Normalize` |
 | Diagnostics | `ReflectionDumperTests`, `SceneNodeFormatterTests`, `PatchReportTests`, `ErrorRateLimiterTests`: limits, cycles, formats, rate limiting |
-| Documentation | `ConfigurationDocsTests`: every `FrameworkSettings` member has a row in [Configuration](configuration.md) and the documented default equals the code's default |
+| Documentation | `ConfigurationDocsTests`: every <xref:MQDFramework.Config.FrameworkSettings> member has a row in [Configuration](configuration.md) and the documented default equals the code's default |
 
-Not covered by unit tests, because they need Unity or Harmony in a running game: the overlay, UI components, log panel, `ReloadableMod`, `SafePatch`, `ObjectFinder`, `SceneDumper` and the config binding. Those are the subject of the manual checklist.
+Not covered by unit tests, because they need Unity or Harmony in a running game: the overlay, UI components, log panel, <xref:MQDFramework.Reload.ReloadableMod>, <xref:MQDFramework.Patching.SafePatch>, <xref:MQDFramework.Helpers.ObjectFinder>, <xref:MQDFramework.Helpers.SceneDumper> and the config binding. Those are the subject of the manual checklist.
 
 ## Manual in-game checks
 
@@ -55,7 +55,7 @@ Core talks to the outside world through small interfaces, so tests substitute fa
 
 [!code-csharp[](../../tests/MQDFramework.Tests/Helpers/FakePatchContextFactory.cs)]
 
-`RecordingLog` is an <xref:MQDFramework.Logging.ILog> that records what was logged, and `FakePatchContextFactory` is an <xref:MQDFramework.Modding.IPatchContextFactory> that records the ids it was asked to create and returns inert contexts. A test for a module that throws on load looks like this (from `BaseModuleTests`, where `TestModule` is a small `BaseModule` subclass with switches for throwing):
+`RecordingLog` is an <xref:MQDFramework.Logging.ILog> that records what was logged, and `FakePatchContextFactory` is an <xref:MQDFramework.Modding.IPatchContextFactory> that records the ids it was asked to create and returns inert contexts. A test for a module that throws on load looks like this (from `BaseModuleTests`, where `TestModule` is a small <xref:MQDFramework.Modding.BaseModule> subclass with switches for throwing):
 
 [!code-csharp[](../../tests/MQDFramework.Tests/Modding/BaseModuleTests.cs#failing-load-test)]
 
@@ -63,6 +63,6 @@ Guidelines:
 
 - Keep logic that can be tested in Core; put only the engine glue in the plugin.
 - Use `ILog` and `IPatchContextFactory` for anything that would otherwise need a game.
-- `ErrorRateLimiter` takes a clock function, so rate limiting can be tested without sleeping.
+- <xref:MQDFramework.Diagnostics.ErrorRateLimiter> takes a clock function, so rate limiting can be tested without sleeping.
 - Tests must not use language features unavailable on `net472` (`record`, `init`, ranges).
 - Test projects set `<NoWarn>$(NoWarn);1591</NoWarn>`; the missing-doc-comment rule applies only to `src/`.

@@ -17,7 +17,7 @@ Each section has a header button: `[+] Name` when collapsed, `[-] Name` when exp
 
 ## The registry and ordering
 
-Mods add sections through <xref:MQDFramework.UI.ModUIRegistry> (normally through `ReloadableMod.RegisterMod`, which calls it for you; the plugin instance is `FrameworkPlugin.UIRegistry`):
+Mods add sections through <xref:MQDFramework.UI.ModUIRegistry> (normally through the `RegisterMod` method of <xref:MQDFramework.Reload.ReloadableMod>, which calls it for you; the plugin's instance is the `UIRegistry` property of `FrameworkPlugin`):
 
 ```csharp
 public void RegisterMod(string modName, string description, Action draw, int priority = 100)
@@ -74,7 +74,7 @@ The "Log" section is collapsed until you open it. It shows the log lines capture
 
 Lines are formatted `[HH:mm:ss] [Source] message` in local time and coloured by level (red errors, gold warnings, grey debug, white otherwise). A line longer than 1000 characters is cut and ends with `...`. The panel shows at most the latest 200 lines that pass the filter, in a scroll area of fixed height; an empty view says `(no log lines)`.
 
-The captured lines are kept in a <xref:MQDFramework.Logging.LogRingBuffer> sized by `LogBufferSize` (default 1000). When it is full, each new line replaces the oldest, so memory stays bounded however much the game logs. The buffer starts listening during the framework's `Awake`, so it holds the lines logged from then on, including the framework's own startup lines.
+The captured lines are kept in a <xref:MQDFramework.Logging.LogRingBuffer> sized by `LogBufferSize` (default 1000). When it is full, each new line replaces the oldest, so memory stays bounded however much the game logs. The buffer starts listening during the framework's `Awake`, so it holds the lines logged from then on, including the framework's own `loaded` line. It is attached after the config is bound, so the warning about an invalid `ToggleKey` is written only to `LogOutput.log` and does not appear in the Log section.
 
 ## Errors in a draw callback
 

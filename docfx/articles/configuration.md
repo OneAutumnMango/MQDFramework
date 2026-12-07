@@ -4,7 +4,7 @@ title: Configuration
 
 # Configuration
 
-The framework binds its settings to a BepInEx config file when the plugin starts. The binding is done by `ConfigBinder.Bind` in the plugin assembly, and the values live in a <xref:MQDFramework.Config.FrameworkSettings> object that exists in the Unity-free Core library.
+The framework binds its settings to a BepInEx config file when the plugin starts. The binding is done by the `Bind` method of <xref:MQDFramework.ConfigBinder> in the plugin assembly, and the values live in a <xref:MQDFramework.Config.FrameworkSettings> object that exists in the Unity-free Core library.
 
 ## Where the file lives
 
@@ -14,7 +14,7 @@ BepInEx names a plugin's config file after the plugin GUID, so the framework's s
 BepInEx/config/com.mqdframework.core.cfg
 ```
 
-The file is created the first time the game runs with the framework installed. Every entry has a comment generated from the description in the table below. Edit the file while the game is not running: the values are read once, during the plugin's `Awake`, and changes made later are not picked up until the next launch.
+The file is created the first time the game runs with the framework installed. Every entry has a short comment (defined in `ConfigBinder`). Edit the file while the game is not running: the values are read once, during the plugin's `Awake`, and changes made later are not picked up until the next launch.
 
 ## Settings
 
@@ -43,14 +43,14 @@ Normalization changes only the values the framework uses; it does not rewrite th
 
 ## Invalid ToggleKey
 
-`Normalize` does not look at `ToggleKey`. The plugin parses it separately: a name that is not a defined `UnityEngine.KeyCode` (for example `F66` or a typo) is replaced by `F6` and one warning is written to the log:
+`Normalize` does not look at `ToggleKey`. The plugin parses it separately: a name that is not a defined `UnityEngine.KeyCode` (for example `F66` or a typo) is replaced by `F6` and one warning is written to `LogOutput.log`:
 
 ```
 Invalid ToggleKey 'F66'; falling back to F6.
 ```
 
-The overlay still works; only your chosen key is ignored. If another mod or tool already uses `F6`, change `ToggleKey` (for example to `F7`) instead of leaving the clash in place. See [Troubleshooting](troubleshooting.md#the-overlay-key-does-nothing).
+The warning is logged before the log panel starts capturing, so it appears only in `LogOutput.log` and not in the overlay's Log section. The overlay still works; only your chosen key is ignored. If another mod or tool already uses `F6`, change `ToggleKey` (for example to `F7`) instead of leaving the clash in place. See [Troubleshooting](troubleshooting.md#the-overlay-key-does-nothing).
 
 ## Reading settings from code
 
-The bound, normalized settings are available as `FrameworkPlugin.Settings` (<xref:MQDFramework.FrameworkPlugin>). It is `null` if the framework failed to initialize, so check before use. The overlay's "Dump overlay settings" button in the Tools panel prints them, see [Debugging helpers](debugging-helpers.md).
+The bound, normalized settings are available as the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>. It may be `null` if the framework failed to initialize, so check before use. The overlay's "Dump overlay settings" button in the Tools panel prints them, see [Debugging helpers](debugging-helpers.md).
