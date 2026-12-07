@@ -334,7 +334,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** `ErrorRateLimiter` limits per key only; it keeps no history beyond the last-logged time, and does not evict keys (bounded by the number of registered mods).
 
-- [ ] **Step 1: Write failing tests.** `LogRingBufferTests`:
+- [x] **Step 1: Write failing tests.** `LogRingBufferTests`:
   - `Overflow_keeps_last_N_entries_oldest_first`
   - `Capacity_zero_or_negative_is_clamped_to_1`
   - `Snapshot_filters_by_minimum_level`
@@ -350,13 +350,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
   `PatchReportTests`: `Counts_applied_and_failed_results`.
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
 
-- [ ] **Step 3: Implement.** `LogRingBuffer`: circular array guarded by a private lock object; `Snapshot` copies under the lock.
+- [x] **Step 3: Implement.** `LogRingBuffer`: circular array guarded by a private lock object; `Snapshot` copies under the lock.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Commit** `Add LogRingBuffer, ErrorRateLimiter and PatchReport`
+- [x] **Step 5: Commit** `Add LogRingBuffer, ErrorRateLimiter and PatchReport`
 
 ---
 
