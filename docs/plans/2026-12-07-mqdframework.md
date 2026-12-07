@@ -19,7 +19,7 @@
 - `MQDFramework.Core` targets `netstandard2.0` and references **no** Unity, BepInEx or Harmony assemblies. Tests exercise Core only.
 - `MQDFramework`, `MQDFramework.Game`, tests, and samples target `$(UnityTargetFramework)` (= `net472`), defined once in `Directory.Build.props`, along with `UnityVersion` (= `2018.4.0`).
 - Dependencies come from NuGet only. No third-party or game DLLs are committed. Game assemblies, when needed later, live in a gitignored `lib/`.
-- No game-specific names, classes or DLLs from MageQuit or the target game anywhere in the repo.
+- No game-specific code, classes, DLLs or names from MageQuit or the target game in `src/`, `tests/`, `samples/` or `docfx/`. Development docs (`docs/`, `CLAUDE.md`, `PROGRESS.md`) may name the local test bed where needed (setup paths, manual checks).
 - Language features must work on net472/netstandard2.0: no `record`, `init`, ranges/indices, default interface members, `Span<T>`.
 - Plugin GUID `com.mqdframework.core` (must differ from the old framework's `com.magequit.modframework`); default overlay toggle key `F6`; default log buffer 1000 lines; default max overlay height 800 px.
 - No exception may escape a Unity callback (`Awake`, `Update`, `OnGUI`, `OnDestroy`) from framework code; failures are logged with context.
@@ -93,7 +93,7 @@ docs/specs/  docs/plans/  docs/manual-test.md
 
 **Does NOT cover:** the deploy target runs only when `DeployDir` is set and exists; with it unset, build never touches any game folder.
 
-- [ ] **Step 1: Write `Directory.Build.props`** (content step, exact text):
+- [x] **Step 1: Write `Directory.Build.props`** (content step, exact text):
 
 ```xml
 <Project>
@@ -110,7 +110,7 @@ docs/specs/  docs/plans/  docs/manual-test.md
 </Project>
 ```
 
-- [ ] **Step 2: Write `Directory.Build.props.user.example`** (exact text):
+- [x] **Step 2: Write `Directory.Build.props.user.example`** (exact text):
 
 ```xml
 <!-- Copy to Directory.Build.props.user (gitignored) and set your BepInEx plugins folder. -->
@@ -121,16 +121,16 @@ docs/specs/  docs/plans/  docs/manual-test.md
 </Project>
 ```
 
-- [ ] **Step 3: Write `NuGet.config`** with two sources: `nuget.org` (`https://api.nuget.org/v3/index.json`) and `bepinex` (`https://nuget.bepinex.dev/v3/index.json`).
+- [x] **Step 3: Write `NuGet.config`** with two sources: `nuget.org` (`https://api.nuget.org/v3/index.json`) and `bepinex` (`https://nuget.bepinex.dev/v3/index.json`).
 
-- [ ] **Step 4: Write the four csproj files** (content step):
+- [x] **Step 4: Write the four csproj files** (content step):
   - Every `src/` csproj also sets `<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>` (missing XML docs fail the build); the tests csproj sets `<NoWarn>$(NoWarn);1591</NoWarn>`.
   - `MQDFramework.Core.csproj`: `Microsoft.NET.Sdk`, `TargetFramework` `netstandard2.0`, `RootNamespace` `MQDFramework`, no package references.
   - `MQDFramework.csproj`: `TargetFramework` `$(UnityTargetFramework)`, `RootNamespace` `MQDFramework`, `AssemblyName` `MQDFramework`; `ProjectReference` to Core; `PackageReference` `BepInEx.Core` `$(BepInExVersion)`, `HarmonyX` `$(HarmonyXVersion)`, `UnityEngine.Modules` `$(UnityVersion)`, each with `PrivateAssets="all"` and `ExcludeAssets="runtime"` so nothing third-party is copied to output; a target `DeployToGame` (`AfterTargets="Build"`, `Condition="'$(DeployDir)' != '' And Exists('$(DeployDir)')"`) that copies `$(TargetPath)` and the `MQDFramework.Core.dll` from `$(OutDir)` into `$(DeployDir)`.
   - `MQDFramework.Game.csproj`: `$(UnityTargetFramework)`, `RootNamespace` `MQDFramework.Game`, `ProjectReference` to `MQDFramework`.
   - `MQDFramework.Tests.csproj`: `$(UnityTargetFramework)`, `IsPackable` false, packages `Microsoft.NET.Test.Sdk` 17.12.0, `xunit` 2.9.2, `xunit.runner.visualstudio` 2.8.2, `ProjectReference` to Core only.
 
-- [ ] **Step 5: Write `CLAUDE.md`** (exact text):
+- [x] **Step 5: Write `CLAUDE.md`** (exact text):
 
 ```markdown
 # MQDFramework
@@ -146,21 +146,21 @@ Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Spec:
 - Manual in-game checks: docs/manual-test.md.
 ```
 
-- [ ] **Step 6: Write `LICENSE`** as the standard MIT text, copyright holder `MQDFramework contributors`, year 2026.
+- [x] **Step 6: Write `LICENSE`** as the standard MIT text, copyright holder `MQDFramework contributors`, year 2026.
 
-- [ ] **Step 7: Write `.editorconfig`** (content step): `root = true`; `[*]` with `charset = utf-8`, `end_of_line = crlf`, `insert_final_newline = true`, `trim_trailing_whitespace = true`; `[*.cs]` with `indent_style = space`, `indent_size = 4`, `csharp_style_namespace_declarations = block_scoped:warning`, `dotnet_sort_system_directives_first = true`, `csharp_using_directive_placement = outside_namespace:warning`, `dotnet_style_qualification_for_field = false:warning`, `csharp_new_line_before_open_brace = all`, `dotnet_diagnostic.IDE0005.severity = warning` (unused usings), `dotnet_diagnostic.IDE0044.severity = warning` (make field readonly); `[*.{csproj,props,xml,json,yml}]` with `indent_size = 2`.
+- [x] **Step 7: Write `.editorconfig`** (content step): `root = true`; `[*]` with `charset = utf-8`, `end_of_line = crlf`, `insert_final_newline = true`, `trim_trailing_whitespace = true`; `[*.cs]` with `indent_style = space`, `indent_size = 4`, `csharp_style_namespace_declarations = block_scoped:warning`, `dotnet_sort_system_directives_first = true`, `csharp_using_directive_placement = outside_namespace:warning`, `dotnet_style_qualification_for_field = false:warning`, `csharp_new_line_before_open_brace = all`, `dotnet_diagnostic.IDE0005.severity = warning` (unused usings), `dotnet_diagnostic.IDE0044.severity = warning` (make field readonly); `[*.{csproj,props,xml,json,yml}]` with `indent_size = 2`.
 
-- [ ] **Step 8: Write `.github/workflows/ci.yml`**: name `CI`; triggers `push` to `main`, `pull_request`, `workflow_dispatch` and `workflow_call` (so `release.yml` can reuse it); `concurrency` group `ci-${{ github.ref }}` with `cancel-in-progress: true` only for pull requests. Three jobs on `windows-latest`, each starting with `actions/checkout@v4` and `actions/setup-dotnet@v4` (`dotnet-version: 9.0.x`):
+- [x] **Step 8: Write `.github/workflows/ci.yml`**: name `CI`; triggers `push` to `main`, `pull_request`, `workflow_dispatch` and `workflow_call` (so `release.yml` can reuse it); `concurrency` group `ci-${{ github.ref }}` with `cancel-in-progress: true` only for pull requests. Three jobs on `windows-latest`, each starting with `actions/checkout@v4` and `actions/setup-dotnet@v4` (`dotnet-version: 9.0.x`):
   - `lint`: `dotnet restore MQDFramework.sln` then `dotnet format MQDFramework.sln --verify-no-changes --severity warn --no-restore`. A formatting or style/analyzer violation at warning level fails the job.
   - `build`: `dotnet build MQDFramework.sln -c Release`, then `actions/upload-artifact@v4` named `build-output` with path `**/bin/Release/**`, `retention-days: 7`, `if-no-files-found: error`.
   - `test` (`needs: build`): `dotnet restore MQDFramework.sln`, `actions/download-artifact@v4` (name `build-output`, path `.`), then `dotnet test tests/MQDFramework.Tests -c Release --no-restore --no-build`. Tests therefore run against the exact binaries the `build` job produced and the release workflow packages.
 
-- [ ] **Step 9: Create the solution and add projects**
+- [x] **Step 9: Create the solution and add projects**
 
 Run: `dotnet new sln -n MQDFramework --format sln` then `dotnet sln add src/MQDFramework.Core src/MQDFramework src/MQDFramework.Game tests/MQDFramework.Tests`
 Expected: four "added to the solution" lines.
 
-- [ ] **Step 10: Amend the spec** (content step) so the plan and spec agree. In `docs/specs/2026-12-07-mqdframework-design.md`:
+- [x] **Step 10: Amend the spec** (content step) so the plan and spec agree. In `docs/specs/2026-12-07-mqdframework-design.md`:
   - Core table row: append `, `LogRingBuffer`, `ErrorRateLimiter`, `ReflectionDumper`, `SceneNode`/`SceneNodeFormatter`` (these are Unity-free and therefore tested in Core).
   - Framework table row: replace `helpers (`ObjectFinder`, `SceneDumper`, `ReflectionDumper`, `SafePatch`)` with `helpers (`ObjectFinder`, `SceneDumper`, `SafePatch`)`.
   - Repo layout block: add the line `  samples/SampleMod/       (reloadable sample for hot-reload verification)`.
@@ -172,7 +172,7 @@ Expected: four "added to the solution" lines.
   - Milestones: append `7. Release workflow, 8. Docs pipeline (DocFX), 9. Thorough docs`.
   - Add under "Dependencies come from NuGet only": `A NuGet.config adds the nuget.bepinex.dev feed because nuget.org only carries UnityEngine.Modules 2021.3.33.`
 
-- [ ] **Step 11: Verify**
+- [x] **Step 11: Verify**
 
 Run: `dotnet build MQDFramework.sln -c Release`
 Expected: `Build succeeded.` and `0 Error(s)`; restore pulls `UnityEngine.Modules 2018.4.0` from the bepinex feed.
@@ -183,7 +183,7 @@ Expected: same result, proving the build-then-test split used by CI works locall
 Run: `dotnet format MQDFramework.sln --verify-no-changes --severity warn`
 Expected: exits 0 with no output about changes needed (fix and re-run if it reports any).
 
-- [ ] **Step 12: Tick milestone 1 in `PROGRESS.md`, append unticked milestones `7. Release workflow`, `8. Docs pipeline (DocFX)`, `9. Thorough docs`, commit**
+- [x] **Step 12: Tick milestone 1 in `PROGRESS.md`, append unticked milestones `7. Release workflow`, `8. Docs pipeline (DocFX)`, `9. Thorough docs`, commit**
 
 ```bash
 git add -A
@@ -577,7 +577,7 @@ Expected: `0 Error(s)`.
 ### Task 12: Release workflow
 
 **Files:**
-- Create: `.github/workflows/release.yml`, `scripts/check-tag-version.sh`, `scripts/package.sh`, `CHANGELOG.md`
+- Create: `.github/workflows/release.yml`, `scripts/check-tag-version.sh`, `scripts/package.sh`, `CHANGELOG.md`, `.gitattributes`
 - Modify: `CLAUDE.md`, `PROGRESS.md`
 
 **Interfaces:**
@@ -590,6 +590,8 @@ Expected: `0 Error(s)`.
 **Security flag:** `none`
 
 **Does NOT cover:** pre-release/`-beta` tag names (the trigger pattern `?*.?*.?*` matches them but the exact-equality version check requires the plugin version to carry the same suffix); publishing to Nexus/Thunderstore; signing.
+
+- [ ] **Step 0: Write `.gitattributes`** (exact text): `* text=auto`, `*.sh text eol=lf`, `*.cs text eol=crlf`. This makes line endings deterministic for the `.editorconfig` `end_of_line = crlf` lint rule on any OS and keeps shell scripts LF (CRLF breaks `bash` on Linux and Git Bash). Run `git add --renormalize .` and commit any resulting changes; confirm `dotnet format MQDFramework.sln --verify-no-changes --severity warn` still exits 0.
 
 - [ ] **Step 1: Write `scripts/check-tag-version.sh` and verify locally**
 
