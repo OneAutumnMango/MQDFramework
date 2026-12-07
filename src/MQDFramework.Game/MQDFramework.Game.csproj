@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>$(UnityTargetFramework)</TargetFramework>
     <RootNamespace>MQDFramework.Game</RootNamespace>
-    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1570;CS1572;CS1573;CS1574</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MQDFramework\MQDFramework.csproj" />

@@ -18,7 +18,7 @@ docfx build docfx/docfx.json --warningsAsErrors
 
 `docfx metadata` extracts the API pages into `docfx/api`; `docfx build` (which does not extract metadata itself in this version) renders them together with the articles into `docfx/_site`. Both directories are generated and gitignored. Open `docfx/_site/index.html` through a local web server (for example `docfx serve docfx/_site`) to browse the site with working search.
 
-`--warningsAsErrors` is only on the `build` step. `docfx metadata` always reports one benign Roslyn workspace warning ("Found project reference without a matching metadata reference" for `MQDFramework.Core`), which would fail the step, so it is not gated; broken links, broken `cref`/xref targets and invalid article front matter are all reported by `build` and do fail it.
+`--warningsAsErrors` is only on the `build` step. `docfx metadata` always reports one benign Roslyn workspace warning ("Found project reference without a matching metadata reference" for `MQDFramework.Core`), which would fail the step, so locally it is not gated (CI captures the output, fails on a non-zero exit code or on any other warning, and ignores only that known one); broken links, broken `cref`/xref targets and invalid article front matter are all reported by `build` and do fail it.
 
 ## Layout
 

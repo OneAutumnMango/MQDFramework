@@ -3,7 +3,7 @@
     <TargetFramework>$(UnityTargetFramework)</TargetFramework>
     <RootNamespace>MQDFramework</RootNamespace>
     <AssemblyName>MQDFramework</AssemblyName>
-    <WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1570;CS1572;CS1573;CS1574</WarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MQDFramework.Core\MQDFramework.Core.csproj" />
