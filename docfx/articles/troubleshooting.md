@@ -19,7 +19,7 @@ Symptom: no `MQDFramework <version> loaded` line in `LogOutput.log`, and F6 does
 - **Initialization failed.** If the log shows `MQDFramework failed to initialize: ...`, the exception follows. The overlay and registries are then unavailable; the `Mods`, `UIRegistry`, `Settings` and `LogBuffer` properties of <xref:MQDFramework.FrameworkPlugin> may be `null`, and mods that depend on them log that the framework did not initialize.
 - **Mods do not show up.** A mod needs `[BepInDependency("com.mqdframework.core")]`, and its own DLL must be loaded too.
 - **IL2CPP game.** Not supported; see [Getting started](getting-started.md#prerequisites).
-- **`Could not load file or assembly 'netstandard, Version=2.0.0.0'`.** `MQDFramework.Core.dll` targets netstandard2.0, so the game's `<Game>_Data/Managed` folder must contain `netstandard.dll`. Most Unity 2018.4 Mono games ship it; if yours does not, the fallback is to build Core for net472 as well (`<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>` in `MQDFramework.Core.csproj`) so the plugin uses a net472 Core build. This fallback is not set up or tested yet; it is listed in `docs/known-issues.md` in the repository.
+- **`Could not load file or assembly 'netstandard, Version=2.0.0.0'`.** `MQDFramework.Core.dll` targets netstandard2.0, so the game's `<Game>_Data/Managed` folder must contain `netstandard.dll`. Check whether your game ships it before the first in-game test; if it does not, the fallback is to build Core for net472 as well (`<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>` in `MQDFramework.Core.csproj`) so the plugin uses a net472 Core build. This fallback is not set up or tested yet; it is listed in `docs/known-issues.md` in the repository.
 
 ## The overlay key does nothing
 
