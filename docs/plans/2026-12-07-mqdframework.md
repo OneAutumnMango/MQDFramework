@@ -436,7 +436,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 Run: `dotnet build MQDFramework.sln -c Release`
 Expected: `0 Error(s)`.
 
-- [x] **Step 4: Manual M1** (with the user's go-ahead): **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder. Set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
+- [ ] **Step 4: Manual M1 (PENDING — controller/user, in-game)** (with the user's go-ahead): **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder. Set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
 
 - [x] **Step 5: Commit** `Add BepInEx plugin skeleton, config binding and log capture`
 
@@ -460,23 +460,23 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** the overlay does not block game input while visible (not in spec); the window position is saved to config only when the overlay is closed, not on every drag.
 
-- [ ] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. If `FrameworkPlugin.Settings`, `UIRegistry` or `LogBuffer` is null (Awake failed partway), `Update` and `OnGUI` return immediately. `OnGUI` (try/catch) takes the `GetAllMods()` list once per call and iterates that snapshot; it draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
+- [x] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. If `FrameworkPlugin.Settings`, `UIRegistry` or `LogBuffer` is null (Awake failed partway), `Update` and `OnGUI` return immediately. `OnGUI` (try/catch) takes the `GetAllMods()` list once per call and iterates that snapshot; it draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
 
-- [ ] **Step 2: Safe drawing.** Each entry's `Draw` runs in try/catch; on exception, show a red `UIComponents.Label("<ModName> UI error: <message>")` row instead, and log via `FrameworkPlugin.Log.LogError` only when a per-mod `ErrorRateLimiter(TimeSpan.FromSeconds(1))` allows it. Unbalanced IMGUI layout groups after an exception are closed by the overlay (`GUILayout.EndVertical`/`EndScrollView` in a finally block of the section drawer).
+- [x] **Step 2: Safe drawing.** Each entry's `Draw` runs in try/catch; on exception, show a red `UIComponents.Label("<ModName> UI error: <message>")` row instead, and log via `FrameworkPlugin.Log.LogError` only when a per-mod `ErrorRateLimiter(TimeSpan.FromSeconds(1))` allows it. Unbalanced IMGUI layout groups after an exception are closed by the overlay (`GUILayout.EndVertical`/`EndScrollView` in a finally block of the section drawer).
 
-- [ ] **Step 3: Implement `LogPanel`.** Level filter buttons (Debug/Info/Warning/Error, default from `Settings.MinLogLevel`), Clear button (`LogBuffer.Clear()`), auto-scroll toggle (scroll to bottom when `LogBuffer.TotalAdded` changed), lines coloured by level, formatted `[HH:mm:ss] [Source] message`. Show only the last 200 matching lines in the panel for IMGUI performance.
+- [x] **Step 3: Implement `LogPanel`.** Level filter buttons (Debug/Info/Warning/Error, default from `Settings.MinLogLevel`), Clear button (`LogBuffer.Clear()`), auto-scroll toggle (scroll to bottom when `LogBuffer.TotalAdded` changed), lines coloured by level, formatted `[HH:mm:ss] [Source] message`. Show only the last 200 matching lines in the panel for IMGUI performance.
 
-- [ ] **Step 4: Self-test entry.** When `Settings.EnableSelfTest` is true, `FrameworkPlugin` registers a UI entry "MQDFramework Self-Test" with a button, a toggle, a slider, and a second entry "Self-Test (throws)" whose draw callback always throws `InvalidOperationException`.
+- [x] **Step 4: Self-test entry.** When `Settings.EnableSelfTest` is true, `FrameworkPlugin` registers a UI entry "MQDFramework Self-Test" with a button, a toggle, a slider, and a second entry "Self-Test (throws)" whose draw callback always throws `InvalidOperationException`.
 
-- [ ] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
+- [x] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
   - **M2** F6 toggles the overlay; window is draggable; closing and reopening in a later session restores position.
   - **M3** With `EnableSelfTest = true`: self-test widgets work; "Self-Test (throws)" shows a red error row, the rest of the window keeps working, and `LogOutput.log` has about one error per second for it, not one per frame.
   - **M4** Log panel shows MQDFramework startup lines; level filter hides lower levels; Clear empties it; the panel keeps working after the game logs 2000+ lines (buffer capped at 1000).
   - **M5** With many registered entries the window scrolls at 800 px height instead of growing off-screen.
 
-- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M2–M5** on the test bed (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
+- [ ] **Step 6: Build (done) + manual M2–M5, M3b (PENDING — controller/user, in-game)** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M2–M5** on the test bed (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
-- [ ] **Step 7: Tick milestone 3 in `PROGRESS.md`, commit** `Add IMGUI overlay, UI components and log panel`
+- [x] **Step 7: Tick milestone 3 in `PROGRESS.md`, commit** `Add IMGUI overlay, UI components and log panel`
 
 ---
 
