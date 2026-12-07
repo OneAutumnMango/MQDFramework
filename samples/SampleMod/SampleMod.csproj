@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(UnityTargetFramework)</TargetFramework>
+    <AssemblyName>SampleMod</AssemblyName>
+    <RootNamespace>SampleMod</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MQDFramework\MQDFramework.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="$(BepInExVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="HarmonyX" Version="$(HarmonyXVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="UnityEngine.Modules" Version="$(UnityVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <!-- Optional hot-reload deploy: set ScriptsDeployDir to the game's BepInEx/scripts folder (not plugins). Only SampleMod.dll is copied. -->
+  <Target Name="DeployToScripts" AfterTargets="Build" Condition="'$(ScriptsDeployDir)' != '' And Exists('$(ScriptsDeployDir)')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ScriptsDeployDir)" />
+  </Target>
+</Project>

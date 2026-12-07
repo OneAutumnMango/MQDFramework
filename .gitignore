@@ -7,3 +7,6 @@ Directory.Build.props.user
 lib/
 TestResults/
 coverage-report/
+dist/
+docfx/api/
+docfx/_site/

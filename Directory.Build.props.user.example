@@ -1,0 +1,8 @@
+<!-- Copy to Directory.Build.props.user (gitignored) and set your BepInEx plugins folder. -->
+<Project>
+  <PropertyGroup>
+    <DeployDir>C:\path\to\Game\BepInEx\plugins</DeployDir>
+    <!-- Optional: BepInEx/scripts folder for hot-reloading samples/SampleMod with ScriptEngine (not plugins). -->
+    <!-- <ScriptsDeployDir>C:\path\to\Game\BepInEx\scripts</ScriptsDeployDir> -->
+  </PropertyGroup>
+</Project>

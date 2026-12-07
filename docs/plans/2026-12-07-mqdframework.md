@@ -19,12 +19,12 @@
 - `MQDFramework.Core` targets `netstandard2.0` and references **no** Unity, BepInEx or Harmony assemblies. Tests exercise Core only.
 - `MQDFramework`, `MQDFramework.Game`, tests, and samples target `$(UnityTargetFramework)` (= `net472`), defined once in `Directory.Build.props`, along with `UnityVersion` (= `2018.4.0`).
 - Dependencies come from NuGet only. No third-party or game DLLs are committed. Game assemblies, when needed later, live in a gitignored `lib/`.
-- No game-specific names, classes or DLLs from MageQuit or the target game anywhere in the repo.
+- No game-specific code, classes, DLLs or names from MageQuit or the target game in `src/`, `tests/`, `samples/` or `docfx/`. Development docs (`docs/`, `CLAUDE.md`, `PROGRESS.md`) may name the local test bed where needed (setup paths, manual checks).
 - Language features must work on net472/netstandard2.0: no `record`, `init`, ranges/indices, default interface members, `Span<T>`.
 - Plugin GUID `com.mqdframework.core` (must differ from the old framework's `com.magequit.modframework`); default overlay toggle key `F6`; default log buffer 1000 lines; default max overlay height 800 px.
 - No exception may escape a Unity callback (`Awake`, `Update`, `OnGUI`, `OnDestroy`) from framework code; failures are logged with context.
 - A throwing mod draw callback is logged at most once per second per mod and shown as an error row.
-- Duplicate registration warns and returns the existing entry.
+- Duplicate mod/module registration warns and returns the existing entry. `ModUIRegistry.RegisterMod` is the exception: it upserts (re-registering keeps `IsExpanded`/`IsEnabled`) and throws `ArgumentException`/`ArgumentNullException` for an empty name or null draw callback, so framework callers (`FrameworkPlugin`, `ReloadableMod.RegisterMod`) catch and log, never letting it escape a Unity callback.
 - Log buffer, scene dump and reflection dump are bounded (lines, depth, nodes, value length).
 - Every public type and member in `src/` has an XML doc comment: `CS1591` is an error in the `src` projects (`<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>`); tests and samples set `<NoWarn>$(NoWarn);1591</NoWarn>`.
 - Docs: code samples in articles are included from compiled files (never pasted); `docfx build --warningsAsErrors` must pass; generated output (`docfx/api`, `docfx/_site`) is gitignored.
@@ -93,7 +93,7 @@ docs/specs/  docs/plans/  docs/manual-test.md
 
 **Does NOT cover:** the deploy target runs only when `DeployDir` is set and exists; with it unset, build never touches any game folder.
 
-- [ ] **Step 1: Write `Directory.Build.props`** (content step, exact text):
+- [x] **Step 1: Write `Directory.Build.props`** (content step, exact text):
 
 ```xml
 <Project>
@@ -110,7 +110,7 @@ docs/specs/  docs/plans/  docs/manual-test.md
 </Project>
 ```
 
-- [ ] **Step 2: Write `Directory.Build.props.user.example`** (exact text):
+- [x] **Step 2: Write `Directory.Build.props.user.example`** (exact text):
 
 ```xml
 <!-- Copy to Directory.Build.props.user (gitignored) and set your BepInEx plugins folder. -->
@@ -121,16 +121,16 @@ docs/specs/  docs/plans/  docs/manual-test.md
 </Project>
 ```
 
-- [ ] **Step 3: Write `NuGet.config`** with two sources: `nuget.org` (`https://api.nuget.org/v3/index.json`) and `bepinex` (`https://nuget.bepinex.dev/v3/index.json`).
+- [x] **Step 3: Write `NuGet.config`** with two sources: `nuget.org` (`https://api.nuget.org/v3/index.json`) and `bepinex` (`https://nuget.bepinex.dev/v3/index.json`).
 
-- [ ] **Step 4: Write the four csproj files** (content step):
+- [x] **Step 4: Write the four csproj files** (content step):
   - Every `src/` csproj also sets `<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>` (missing XML docs fail the build); the tests csproj sets `<NoWarn>$(NoWarn);1591</NoWarn>`.
   - `MQDFramework.Core.csproj`: `Microsoft.NET.Sdk`, `TargetFramework` `netstandard2.0`, `RootNamespace` `MQDFramework`, no package references.
   - `MQDFramework.csproj`: `TargetFramework` `$(UnityTargetFramework)`, `RootNamespace` `MQDFramework`, `AssemblyName` `MQDFramework`; `ProjectReference` to Core; `PackageReference` `BepInEx.Core` `$(BepInExVersion)`, `HarmonyX` `$(HarmonyXVersion)`, `UnityEngine.Modules` `$(UnityVersion)`, each with `PrivateAssets="all"` and `ExcludeAssets="runtime"` so nothing third-party is copied to output; a target `DeployToGame` (`AfterTargets="Build"`, `Condition="'$(DeployDir)' != '' And Exists('$(DeployDir)')"`) that copies `$(TargetPath)` and the `MQDFramework.Core.dll` from `$(OutDir)` into `$(DeployDir)`.
   - `MQDFramework.Game.csproj`: `$(UnityTargetFramework)`, `RootNamespace` `MQDFramework.Game`, `ProjectReference` to `MQDFramework`.
   - `MQDFramework.Tests.csproj`: `$(UnityTargetFramework)`, `IsPackable` false, packages `Microsoft.NET.Test.Sdk` 17.12.0, `xunit` 2.9.2, `xunit.runner.visualstudio` 2.8.2, `ProjectReference` to Core only.
 
-- [ ] **Step 5: Write `CLAUDE.md`** (exact text):
+- [x] **Step 5: Write `CLAUDE.md`** (exact text):
 
 ```markdown
 # MQDFramework
@@ -146,21 +146,21 @@ Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Spec:
 - Manual in-game checks: docs/manual-test.md.
 ```
 
-- [ ] **Step 6: Write `LICENSE`** as the standard MIT text, copyright holder `MQDFramework contributors`, year 2026.
+- [x] **Step 6: Write `LICENSE`** as the standard MIT text, copyright holder `MQDFramework contributors`, year 2026.
 
-- [ ] **Step 7: Write `.editorconfig`** (content step): `root = true`; `[*]` with `charset = utf-8`, `end_of_line = crlf`, `insert_final_newline = true`, `trim_trailing_whitespace = true`; `[*.cs]` with `indent_style = space`, `indent_size = 4`, `csharp_style_namespace_declarations = block_scoped:warning`, `dotnet_sort_system_directives_first = true`, `csharp_using_directive_placement = outside_namespace:warning`, `dotnet_style_qualification_for_field = false:warning`, `csharp_new_line_before_open_brace = all`, `dotnet_diagnostic.IDE0005.severity = warning` (unused usings), `dotnet_diagnostic.IDE0044.severity = warning` (make field readonly); `[*.{csproj,props,xml,json,yml}]` with `indent_size = 2`.
+- [x] **Step 7: Write `.editorconfig`** (content step): `root = true`; `[*]` with `charset = utf-8`, `end_of_line = crlf`, `insert_final_newline = true`, `trim_trailing_whitespace = true`; `[*.cs]` with `indent_style = space`, `indent_size = 4`, `csharp_style_namespace_declarations = block_scoped:warning`, `dotnet_sort_system_directives_first = true`, `csharp_using_directive_placement = outside_namespace:warning`, `dotnet_style_qualification_for_field = false:warning`, `csharp_new_line_before_open_brace = all`, `dotnet_diagnostic.IDE0005.severity = warning` (unused usings), `dotnet_diagnostic.IDE0044.severity = warning` (make field readonly); `[*.{csproj,props,xml,json,yml}]` with `indent_size = 2`.
 
-- [ ] **Step 8: Write `.github/workflows/ci.yml`**: name `CI`; triggers `push` to `main`, `pull_request`, `workflow_dispatch` and `workflow_call` (so `release.yml` can reuse it); `concurrency` group `ci-${{ github.ref }}` with `cancel-in-progress: true` only for pull requests. Three jobs on `windows-latest`, each starting with `actions/checkout@v4` and `actions/setup-dotnet@v4` (`dotnet-version: 9.0.x`):
+- [x] **Step 8: Write `.github/workflows/ci.yml`**: name `CI`; triggers `push` to `main`, `pull_request`, `workflow_dispatch` and `workflow_call` (so `release.yml` can reuse it); `concurrency` group `ci-${{ github.ref }}` with `cancel-in-progress: true` only for pull requests. Three jobs on `windows-latest`, each starting with `actions/checkout@v4` and `actions/setup-dotnet@v4` (`dotnet-version: 9.0.x`):
   - `lint`: `dotnet restore MQDFramework.sln` then `dotnet format MQDFramework.sln --verify-no-changes --severity warn --no-restore`. A formatting or style/analyzer violation at warning level fails the job.
   - `build`: `dotnet build MQDFramework.sln -c Release`, then `actions/upload-artifact@v4` named `build-output` with path `**/bin/Release/**`, `retention-days: 7`, `if-no-files-found: error`.
   - `test` (`needs: build`): `dotnet restore MQDFramework.sln`, `actions/download-artifact@v4` (name `build-output`, path `.`), then `dotnet test tests/MQDFramework.Tests -c Release --no-restore --no-build`. Tests therefore run against the exact binaries the `build` job produced and the release workflow packages.
 
-- [ ] **Step 9: Create the solution and add projects**
+- [x] **Step 9: Create the solution and add projects**
 
 Run: `dotnet new sln -n MQDFramework --format sln` then `dotnet sln add src/MQDFramework.Core src/MQDFramework src/MQDFramework.Game tests/MQDFramework.Tests`
 Expected: four "added to the solution" lines.
 
-- [ ] **Step 10: Amend the spec** (content step) so the plan and spec agree. In `docs/specs/2026-12-07-mqdframework-design.md`:
+- [x] **Step 10: Amend the spec** (content step) so the plan and spec agree. In `docs/specs/2026-12-07-mqdframework-design.md`:
   - Core table row: append `, `LogRingBuffer`, `ErrorRateLimiter`, `ReflectionDumper`, `SceneNode`/`SceneNodeFormatter`` (these are Unity-free and therefore tested in Core).
   - Framework table row: replace `helpers (`ObjectFinder`, `SceneDumper`, `ReflectionDumper`, `SafePatch`)` with `helpers (`ObjectFinder`, `SceneDumper`, `SafePatch`)`.
   - Repo layout block: add the line `  samples/SampleMod/       (reloadable sample for hot-reload verification)`.
@@ -172,7 +172,7 @@ Expected: four "added to the solution" lines.
   - Milestones: append `7. Release workflow, 8. Docs pipeline (DocFX), 9. Thorough docs`.
   - Add under "Dependencies come from NuGet only": `A NuGet.config adds the nuget.bepinex.dev feed because nuget.org only carries UnityEngine.Modules 2021.3.33.`
 
-- [ ] **Step 11: Verify**
+- [x] **Step 11: Verify**
 
 Run: `dotnet build MQDFramework.sln -c Release`
 Expected: `Build succeeded.` and `0 Error(s)`; restore pulls `UnityEngine.Modules 2018.4.0` from the bepinex feed.
@@ -183,7 +183,7 @@ Expected: same result, proving the build-then-test split used by CI works locall
 Run: `dotnet format MQDFramework.sln --verify-no-changes --severity warn`
 Expected: exits 0 with no output about changes needed (fix and re-run if it reports any).
 
-- [ ] **Step 12: Tick milestone 1 in `PROGRESS.md`, append unticked milestones `7. Release workflow`, `8. Docs pipeline (DocFX)`, `9. Thorough docs`, commit**
+- [x] **Step 12: Tick milestone 1 in `PROGRESS.md`, append unticked milestones `7. Release workflow`, `8. Docs pipeline (DocFX)`, `9. Thorough docs`, commit**
 
 ```bash
 git add -A
@@ -218,20 +218,20 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** thread safety of module loading (main-thread only by design).
 
-- [ ] **Step 1: Write failing tests** in `BaseModuleTests` using a `TestModule : BaseModule` that counts `OnLoad`/`OnUnload` calls and can be told to throw:
+- [x] **Step 1: Write failing tests** in `BaseModuleTests` using a `TestModule : BaseModule` that counts `OnLoad`/`OnUnload` calls and can be told to throw:
   - `Load_sets_IsLoaded_and_calls_OnLoad_once`
   - `Load_twice_logs_Warning_and_does_not_call_OnLoad_again`
   - `Load_when_OnLoad_throws_leaves_IsLoaded_false_logs_Error_and_rethrows` (`Assert.Throws<InvalidOperationException>`; `Has(Error)`; `IsLoaded == false`)
   - `Unload_when_not_loaded_logs_Warning_and_skips_OnUnload`
   - `Unload_when_OnUnload_throws_sets_IsLoaded_false_logs_Error_and_rethrows`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: build FAIL (types missing).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: build FAIL (types missing).
 
-- [ ] **Step 3: Implement** the types above. Behaviour carried over from the reference: `Unload` sets `IsLoaded = false` *before* calling `OnUnload`, so a throwing unload still leaves the module marked unloaded; `Load` sets `IsLoaded = true` only after `OnLoad` returns. Messages include `ModuleName`.
+- [x] **Step 3: Implement** the types above. Behaviour carried over from the reference: `Unload` sets `IsLoaded = false` *before* calling `OnUnload`, so a throwing unload still leaves the module marked unloaded; `Load` sets `IsLoaded = true` only after `OnLoad` returns. Messages include `ModuleName`.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: 5 passed.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: 5 passed.
 
-- [ ] **Step 5: Commit** `Add Core logging abstraction and BaseModule`
+- [x] **Step 5: Commit** `Add Core logging abstraction and BaseModule`
 
 ---
 
@@ -252,7 +252,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** `LoadModule` returns `false` (no exception) for unknown or already-loaded modules, but **propagates** an exception thrown by the module's own `Load` (the overlay in Task 8 is responsible for catching it). `Clear()` drops registrations without unloading — callers wanting unload use `UnloadAll()` first.
 
-- [ ] **Step 1: Write failing tests.** `ModuleManagerTests`:
+- [x] **Step 1: Write failing tests.** `ModuleManagerTests`:
   - `RegisterModule_duplicate_name_logs_Warning_and_keeps_first`
   - `LoadModule_unknown_returns_false_and_logs_Error`
   - `LoadModule_already_loaded_returns_false_and_logs_Warning`
@@ -269,13 +269,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
   - `IsModuleLoaded_searches_all_registered_mods`
   - `TryGetModuleManager_unknown_returns_false`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error, types missing).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error, types missing).
 
-- [ ] **Step 3: Implement** both classes. `ModuleManager` keeps `Dictionary<string, IModule>` plus a per-module cached `IPatchContext` created lazily via the factory with id `$"{modId}.{moduleName}"`. `UnloadAll` iterates a copy of loaded names and wraps each unload in try/catch → `log.Error`. `ModManager.UnregisterMod` calls `UnloadAll()` on the entry's manager (exceptions already contained) then removes the entry. `ModuleManager`'s `modId` is the mod's `modGuid`.
+- [x] **Step 3: Implement** both classes. `ModuleManager` keeps `Dictionary<string, IModule>` plus a per-module cached `IPatchContext` created lazily via the factory with id `$"{modId}.{moduleName}"`. `UnloadAll` iterates a copy of loaded names and wraps each unload in try/catch → `log.Error`. `ModManager.UnregisterMod` calls `UnloadAll()` on the entry's manager (exceptions already contained) then removes the entry. `ModuleManager`'s `modId` is the mod's `modGuid`.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Commit** `Add ModuleManager and ModManager`
+- [x] **Step 5: Commit** `Add ModuleManager and ModManager`
 
 ---
 
@@ -296,7 +296,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** `Normalize` clamps numbers only; it does not validate `ToggleKey` (the Unity layer does that in Task 7).
 
-- [ ] **Step 1: Write failing tests.** `ModUIRegistryTests`:
+- [x] **Step 1: Write failing tests.** `ModUIRegistryTests`:
   - `GetAllMods_sorts_by_priority_then_name`
   - `RegisterMod_again_preserves_IsExpanded_and_IsEnabled_and_updates_description_draw_priority_and_resorts`
   - `UnregisterMod_removes_entry_and_returns_false_for_unknown`
@@ -307,13 +307,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
   - `Normalize_clamps_LogBufferSize_to_1_and_100000`
   - `Normalize_clamps_WindowWidth_and_MaxWindowHeight_to_at_least_200`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
 
-- [ ] **Step 3: Implement** with a cached sorted list invalidated on every mutation.
+- [x] **Step 3: Implement** with a cached sorted list invalidated on every mutation.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Commit** `Add ModUIRegistry and FrameworkSettings`
+- [x] **Step 5: Commit** `Add ModUIRegistry and FrameworkSettings`
 
 ---
 
@@ -334,7 +334,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** `ErrorRateLimiter` limits per key only; it keeps no history beyond the last-logged time, and does not evict keys (bounded by the number of registered mods).
 
-- [ ] **Step 1: Write failing tests.** `LogRingBufferTests`:
+- [x] **Step 1: Write failing tests.** `LogRingBufferTests`:
   - `Overflow_keeps_last_N_entries_oldest_first`
   - `Capacity_zero_or_negative_is_clamped_to_1`
   - `Snapshot_filters_by_minimum_level`
@@ -350,13 +350,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
   `PatchReportTests`: `Counts_applied_and_failed_results`.
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
 
-- [ ] **Step 3: Implement.** `LogRingBuffer`: circular array guarded by a private lock object; `Snapshot` copies under the lock.
+- [x] **Step 3: Implement.** `LogRingBuffer`: circular array guarded by a private lock object; `Snapshot` copies under the lock.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Commit** `Add LogRingBuffer, ErrorRateLimiter and PatchReport`
+- [x] **Step 5: Commit** `Add LogRingBuffer, ErrorRateLimiter and PatchReport`
 
 ---
 
@@ -378,9 +378,9 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Security flag:** `none`
 
-**Does NOT cover:** `ReflectionDumper` reads instance fields/properties only (no static members, no indexers); it never invokes methods other than property getters.
+**Does NOT cover:** `ReflectionDumper` reads instance fields/properties only (no static members, no indexers); it invokes only property getters and, for `IEnumerable` values, enumerates them (bounded by `MaxCollectionItems` and a 10000-line cap; hard depth cap 64). `SceneNodeFormatter` clamps `MaxDepth` to 256 internally (pinned text indentation is quadratic in depth).
 
-- [ ] **Step 1: Write failing tests.** `ReflectionDumperTests` (output pinned: first line `{TypeName}`, then one line per member `{indent}{Name} = {value}` with 2-space indent per depth; nested objects print `{Name} = {TypeName}` followed by their members one level deeper; `null` prints `null`):
+- [x] **Step 1: Write failing tests.** `ReflectionDumperTests` (output pinned: first line `{TypeName}`, then one line per member `{indent}{Name} = {value}` with 2-space indent per depth; nested objects print `{Name} = {TypeName}` followed by their members one level deeper; `null` prints `null`):
   - `Dumps_public_and_private_fields_and_properties` (`Contains("Count = 3")`, `Contains("_secret = hidden")`)
   - `IncludeNonPublic_false_omits_private_members`
   - `Throwing_getter_prints_throws_marker_and_continues` (`Contains("Bad = <throws InvalidOperationException>")` and a later member still printed)
@@ -398,13 +398,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
   - `ToJson_escapes_quotes_backslashes_newlines_and_control_characters_in_names`
   - `ToJson_reports_truncated_count`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
 
-- [ ] **Step 3: Implement.** `ReflectionDumper`: track visited reference types in a `HashSet<object>` with a reference-equality comparer for cycle detection; catch `TargetInvocationException` from getters and print the inner exception's type name. `SceneNodeFormatter`: iterative or recursive traversal counting visited nodes; an omitted subtree counts all its nodes. JSON is hand-written (no external serializer) with a small escape helper (`\"`, `\\`, `\n`, `\r`, `\t`, other control chars as `\uXXXX`).
+- [x] **Step 3: Implement.** `ReflectionDumper`: track visited reference types in a `HashSet<object>` with a reference-equality comparer for cycle detection; catch `TargetInvocationException` from getters and print the inner exception's type name. `SceneNodeFormatter`: iterative or recursive traversal counting visited nodes; an omitted subtree counts all its nodes. JSON is hand-written (no external serializer) with a small escape helper (`\"`, `\\`, `\n`, `\r`, `\t`, other control chars as `\uXXXX`).
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Tick milestone 2 in `PROGRESS.md`, commit** `Add ReflectionDumper and SceneNodeFormatter; Core complete`
+- [x] **Step 5: Tick milestone 2 in `PROGRESS.md`, commit** `Add ReflectionDumper and SceneNodeFormatter; Core complete`
 
 ---
 
@@ -427,18 +427,18 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** an invalid `ToggleKey` string (not a `KeyCode` name) falls back to `F6` with a Warning log; it does not prompt. Log events from threads other than main are accepted (buffer is thread-safe) but not reordered.
 
-- [ ] **Step 1: Implement** the types above. `Awake` order: set statics → `ConfigBinder.Bind(Config)` → parse `ToggleKey` with `Enum.TryParse<KeyCode>` (fallback `F6`) → create `LogRingBuffer(Settings.LogBufferSize)` and register `LogCapture` via `BepInEx.Logging.Logger.Listeners.Add` → create `ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger))` → `UIRegistry = new ModUIRegistry()` → `Log.LogInfo("MQDFramework 0.1.0 loaded")`. The whole `Awake` body is wrapped in try/catch → `Logger.LogError`. `OnDestroy` removes the listener.
+- [x] **Step 1: Implement** the types above. `Awake` order: set statics → `ConfigBinder.Bind(Config)` → parse `ToggleKey` with `Enum.TryParse<KeyCode>` (fallback `F6`) → create `LogRingBuffer(Settings.LogBufferSize)` and register `LogCapture` via `BepInEx.Logging.Logger.Listeners.Add` → create `ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger))` → `UIRegistry = new ModUIRegistry()` → `Log.LogInfo("MQDFramework 0.1.0 loaded")`. The whole `Awake` body is wrapped in try/catch → `Logger.LogError`. `OnDestroy` removes the listener.
 
-- [ ] **Step 2: Write `docs/manual-test.md`** (content step) with a "Setup" section: how to set `DeployDir`, that the test bed needs `doorstop_config.ini.stop` renamed to `doorstop_config.ini` to enable BepInEx (ask the user first), where `BepInEx/LogOutput.log` is, and that the old framework uses F5. Add a checklist item **M1**: "Launch game; `LogOutput.log` contains `MQDFramework 0.1.0 loaded` and no `[Error` lines from `MQDFramework`."
+- [x] **Step 2: Write `docs/manual-test.md`** (content step) with a "Setup" section: how to set `DeployDir`, that the test bed needs `doorstop_config.ini.stop` renamed to `doorstop_config.ini` to enable BepInEx (ask the user first), where `BepInEx/LogOutput.log` is, and that the old framework uses F5. Add a checklist item **M1**: "Launch game; `LogOutput.log` contains `MQDFramework 0.1.0 loaded` and no `[Error` lines from `MQDFramework`."
 
-- [ ] **Step 3: Verify build**
+- [x] **Step 3: Verify build**
 
 Run: `dotnet build MQDFramework.sln -c Release`
 Expected: `0 Error(s)`.
 
-- [ ] **Step 4: Manual M1** (with the user's go-ahead): set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
+- [ ] **Step 4: Manual M1 (PENDING — controller/user, in-game)** (with the user's go-ahead): **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder. Set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
 
-- [ ] **Step 5: Commit** `Add BepInEx plugin skeleton, config binding and log capture`
+- [x] **Step 5: Commit** `Add BepInEx plugin skeleton, config binding and log capture`
 
 ---
 
@@ -460,23 +460,23 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** the overlay does not block game input while visible (not in spec); the window position is saved to config only when the overlay is closed, not on every drag.
 
-- [ ] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. `OnGUI` (try/catch) draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
+- [x] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. If `FrameworkPlugin.Settings`, `UIRegistry` or `LogBuffer` is null (Awake failed partway), `Update` and `OnGUI` return immediately. `OnGUI` (try/catch) takes the `GetAllMods()` list once per call and iterates that snapshot; it draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
 
-- [ ] **Step 2: Safe drawing.** Each entry's `Draw` runs in try/catch; on exception, show a red `UIComponents.Label("<ModName> UI error: <message>")` row instead, and log via `FrameworkPlugin.Log.LogError` only when a per-mod `ErrorRateLimiter(TimeSpan.FromSeconds(1))` allows it. Unbalanced IMGUI layout groups after an exception are closed by the overlay (`GUILayout.EndVertical`/`EndScrollView` in a finally block of the section drawer).
+- [x] **Step 2: Safe drawing.** Each entry's `Draw` runs in try/catch; on exception, show a red `UIComponents.Label("<ModName> UI error: <message>")` row instead, and log via `FrameworkPlugin.Log.LogError` only when a per-mod `ErrorRateLimiter(TimeSpan.FromSeconds(1))` allows it. Unbalanced IMGUI layout groups after an exception are closed by the overlay (`GUILayout.EndVertical`/`EndScrollView` in a finally block of the section drawer).
 
-- [ ] **Step 3: Implement `LogPanel`.** Level filter buttons (Debug/Info/Warning/Error, default from `Settings.MinLogLevel`), Clear button (`LogBuffer.Clear()`), auto-scroll toggle (scroll to bottom when `LogBuffer.TotalAdded` changed), lines coloured by level, formatted `[HH:mm:ss] [Source] message`. Show only the last 200 matching lines in the panel for IMGUI performance.
+- [x] **Step 3: Implement `LogPanel`.** Level filter buttons (Debug/Info/Warning/Error, default from `Settings.MinLogLevel`), Clear button (`LogBuffer.Clear()`), auto-scroll toggle (scroll to bottom when `LogBuffer.TotalAdded` changed), lines coloured by level, formatted `[HH:mm:ss] [Source] message`. Show only the last 200 matching lines in the panel for IMGUI performance.
 
-- [ ] **Step 4: Self-test entry.** When `Settings.EnableSelfTest` is true, `FrameworkPlugin` registers a UI entry "MQDFramework Self-Test" with a button, a toggle, a slider, and a second entry "Self-Test (throws)" whose draw callback always throws `InvalidOperationException`.
+- [x] **Step 4: Self-test entry.** When `Settings.EnableSelfTest` is true, `FrameworkPlugin` registers a UI entry "MQDFramework Self-Test" with a button, a toggle, a slider, and a second entry "Self-Test (throws)" whose draw callback always throws `InvalidOperationException`.
 
-- [ ] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
+- [x] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
   - **M2** F6 toggles the overlay; window is draggable; closing and reopening in a later session restores position.
   - **M3** With `EnableSelfTest = true`: self-test widgets work; "Self-Test (throws)" shows a red error row, the rest of the window keeps working, and `LogOutput.log` has about one error per second for it, not one per frame.
   - **M4** Log panel shows MQDFramework startup lines; level filter hides lower levels; Clear empties it; the panel keeps working after the game logs 2000+ lines (buffer capped at 1000).
   - **M5** With many registered entries the window scrolls at 800 px height instead of growing off-screen.
 
-- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M2–M5** on the test bed (with the user's go-ahead); record results.
+- [ ] **Step 6: Build (done) + manual M2–M5, M3b (PENDING — controller/user, in-game)** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M2–M5** on the test bed (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
-- [ ] **Step 7: Tick milestone 3 in `PROGRESS.md`, commit** `Add IMGUI overlay, UI components and log panel`
+- [x] **Step 7: Tick milestone 3 in `PROGRESS.md`, commit** `Add IMGUI overlay, UI components and log panel`
 
 ---
 
@@ -496,17 +496,17 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** reloading `MQDFramework.dll` or `MQDFramework.Core.dll` themselves (stay in `plugins/`, not hot-reloaded). Static fields held by a mod outside `ReloadableMod`'s tracking (e.g. its own statics or third-party event subscriptions) are not cleaned automatically.
 
-- [ ] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored.
+- [x] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored. Registry calls (which throw on an empty name or null draw) are wrapped in try/catch → log. If `FrameworkPlugin.Mods` or `UIRegistry` is null (framework Awake failed), log an Error and skip registration.
 
-- [ ] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`, and `<NoWarn>$(NoWarn);1591</NoWarn>`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Task 14 includes this file in the docs. Add it to the solution.
+- [x] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`, and `<NoWarn>$(NoWarn);1591</NoWarn>`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Task 14 includes this file in the docs. Add it to the solution.
 
-- [ ] **Step 3: Document in `docs/manual-test.md`** a "Hot-reload setup" section: download ScriptEngine from the BepInEx.Debug releases, put `ScriptEngine.dll` in `BepInEx/plugins`, put `SampleMod.dll` in `BepInEx/scripts` (not `plugins`), enable `ScriptEngine` auto-reload in its config. Add checklist items:
+- [x] **Step 3: Document in `docs/manual-test.md`** a "Hot-reload setup" section: download ScriptEngine from the BepInEx.Debug releases, put `ScriptEngine.dll` in `BepInEx/plugins`, put `SampleMod.dll` in `BepInEx/scripts` (not `plugins`), enable `ScriptEngine` auto-reload in its config. Add checklist items:
   - **M6** Edit the label to `Sample build 2`, rebuild (output copied to `BepInEx/scripts`), without restarting the game: the overlay shows `Sample build 2` and the log shows exactly one "Sample Module loaded" per reload.
   - **M7** Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the "Sample Module" shows as unloaded then loaded (no duplicates, no stale entries).
 
-- [ ] **Step 4: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M6, M7** (with the user's go-ahead to install ScriptEngine in the test bed); record results.
+- [ ] **Step 4: Build (done) + manual M6, M7 (PENDING — controller/user, in-game)** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M6, M7** (with the user's go-ahead to install ScriptEngine in the test bed); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
-- [ ] **Step 5: Tick milestone 4 in `PROGRESS.md`, commit** `Add ReloadableMod, sample mod and hot-reload checks`
+- [x] **Step 5: Tick milestone 4 in `PROGRESS.md`, commit** `Add ReloadableMod, sample mod and hot-reload checks`
 
 ---
 
@@ -527,22 +527,22 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** `ObjectFinder` and `SceneDumper` see only scene objects (not prefab assets or other non-scene objects); `FindByPath` matches the slash-joined names exactly and returns the first match when names are duplicated. Dumps are run on demand, never automatically.
 
-- [ ] **Step 1: Implement `SafePatch.Apply`.** For each type, call `harmony.CreateClassProcessor(type).Patch()` inside try/catch; record a `PatchResult` (applied or the exception message), log each failure at Error and one summary line at Info (`Applied X/Y patches, Z failed`); never stop on a failure; return the report.
+- [x] **Step 1: Implement `SafePatch.Apply`.** For each type, call `harmony.CreateClassProcessor(type).Patch()` inside try/catch; record a `PatchResult` (applied or the exception message), log each failure at Error and one summary line at Info (`Applied X/Y patches, Z failed`); never stop on a failure; return the report.
 
-- [ ] **Step 2: Implement `ObjectFinder`.** Enumerate `Resources.FindObjectsOfTypeAll<GameObject>()` (or `<T>()`), keeping only objects with `go.scene.IsValid()` (this excludes assets/prefabs and includes `DontDestroyOnLoad` and inactive objects) and skipping destroyed objects (`obj == null` using Unity's overloaded comparison). When `includeInactive` is false, filter by `activeInHierarchy`. `GetPath` joins ancestor names with `/`.
+- [x] **Step 2: Implement `ObjectFinder`.** Enumerate `Resources.FindObjectsOfTypeAll<GameObject>()` (or `<T>()`), keeping only objects with `go.scene.IsValid()` (this excludes assets/prefabs and includes `DontDestroyOnLoad` and inactive objects) and skipping destroyed objects (`obj == null` using Unity's overloaded comparison). When `includeInactive` is false, filter by `activeInHierarchy`. `GetPath` joins ancestor names with `/`.
 
-- [ ] **Step 3: Implement `SceneDumper`.** `BuildNodes` creates `SceneNode`s from root GameObjects of every valid scene up to `maxDepth` (component names = `GetType().Name` of non-null components; skip null/missing components), then `Dump` formats via `SceneNodeFormatter`. `DumpToFile` creates the directory and writes UTF-8, returning the full path; failures are caught, logged, and return `null`.
+- [x] **Step 3: Implement `SceneDumper`.** `BuildNodes` creates `SceneNode`s from root GameObjects of every valid scene up to `maxDepth` (component names = `GetType().Name` of non-null components; skip null/missing components), then `Dump` formats via `SceneNodeFormatter`. `BuildNodes`/`Dump` pass the caller's depth through to `SceneNodeFormatter`, which clamps it to 256 (document this on the method). `DumpToFile` creates the directory and writes UTF-8, returning the full path; failures are caught, logged, and return `null`.
 
-- [ ] **Step 4: Implement `ToolsPanel`.** Registers a UI entry "MQDFramework Tools" (priority 900) with buttons: "Dump scene (text)", "Dump scene (JSON)" (each logs the written file path), and "Dump overlay settings" (logs `ReflectionDumper.Dump(FrameworkPlugin.Settings)`). Registered from `FrameworkPlugin.Awake`.
+- [x] **Step 4: Implement `ToolsPanel`.** Registers a UI entry "MQDFramework Tools" (priority 900) with buttons: "Dump scene (text)", "Dump scene (JSON)" (each logs the written file path), and "Dump overlay settings" (logs `ReflectionDumper.Dump(FrameworkPlugin.Settings)`). Each button handler wraps its work in try/catch → log (`ReflectionDumper.Dump` can throw `TypeLoadException` on odd Mono types). Registered from `FrameworkPlugin.Awake`.
 
-- [ ] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
+- [x] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
   - **M8** "Dump scene (text)" writes a file under `BepInEx/MQDFramework/dumps`, containing inactive objects marked `[inactive]` and `DontDestroyOnLoad` objects (e.g. `MQDFrameworkOverlay`); the JSON file parses with any JSON validator.
   - **M9** In a scene with >20000 objects (or with MaxNodes lowered to 50 temporarily), the dump ends with `(truncated: N nodes omitted)` and the game does not freeze noticeably.
   - **M10** `SafePatch` check: in `SampleMod`, temporarily add a patch class targeting a non-existent method; the log shows one Error for it, an `Applied X/Y` summary, and the other patches still apply.
 
-- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M8–M10** (with the user's go-ahead); record results.
+- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M8–M10 (PENDING — controller/user, in-game)** (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
-- [ ] **Step 7: Tick milestone 5 in `PROGRESS.md`, commit** `Add SafePatch, ObjectFinder, SceneDumper and Tools panel`
+- [x] **Step 7: Tick milestone 5 in `PROGRESS.md`, commit** `Add SafePatch, ObjectFinder, SceneDumper and Tools panel`
 
 ---
 
@@ -560,24 +560,24 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** any game-specific API; the bridge's members are designed only after decompiling a real build.
 
-- [ ] **Step 1: Write the two source files** with an XML doc comment on each stating: "Intentionally empty. Members are designed after decompiling a real build of the target game."
+- [x] **Step 1: Write the two source files** with an XML doc comment on each stating: "Intentionally empty. Members are designed after decompiling a real build of the target game."
 
-- [ ] **Step 2: Write `src/MQDFramework.Game/README.md`** (content step): what belongs here (wrappers around game classes, game-specific Harmony patches as `HarmonyModule`s), what does not (generic helpers → `MQDFramework`), the rule that game DLLs are referenced from the gitignored `lib/` folder only.
+- [x] **Step 2: Write `src/MQDFramework.Game/README.md`** (content step): what belongs here (wrappers around game classes, game-specific Harmony patches as `HarmonyModule`s), what does not (generic helpers → `MQDFramework`), the rule that game DLLs are referenced from the gitignored `lib/` folder only.
 
-- [ ] **Step 3: Write `docs/first-day-with-a-real-build.md`** (content step), a checklist: (1) check the game's Unity version (`globalgamemanagers`/`UnityPlayer.dll` file version) and that it is Mono (`Managed/Assembly-CSharp.dll` exists); (2) if not net472-compatible, change `UnityTargetFramework`/`UnityVersion` in `Directory.Build.props`; (3) install BepInEx 5 and confirm the shell loads (manual checks M1–M5 from `docs/manual-test.md`); (4) decompile `Assembly-CSharp.dll` (ILSpy) and check for obfuscation (unreadable names) and anti-cheat (EasyAntiCheat/BattlEye/Denuvo files); (5) commit to the game layer only if unobfuscated and no anti-cheat; (6) use `SceneDumper` and `ReflectionDumper` on the live game to map objects; (7) design `IGameBridge` members from what was found, never before.
+- [x] **Step 3: Write `docs/first-day-with-a-real-build.md`** (content step), a checklist: (1) check the game's Unity version (`globalgamemanagers`/`UnityPlayer.dll` file version) and that it is Mono (`Managed/Assembly-CSharp.dll` exists); (2) if not net472-compatible, change `UnityTargetFramework`/`UnityVersion` in `Directory.Build.props`; (3) install BepInEx 5 and confirm the shell loads (manual checks M1–M5 from `docs/manual-test.md`); (4) decompile `Assembly-CSharp.dll` (ILSpy) and check for obfuscation (unreadable names) and anti-cheat (EasyAntiCheat/BattlEye/Denuvo files); (5) commit to the game layer only if unobfuscated and no anti-cheat; (6) use `SceneDumper` and `ReflectionDumper` on the live game to map objects; (7) design `IGameBridge` members from what was found, never before.
 
-- [ ] **Step 4: Update the root `README.md`** with the real status (what is built, how to build/test/deploy, link to `docs/manual-test.md`).
+- [x] **Step 4: Update the root `README.md`** with the real status (what is built, how to build/test/deploy, link to `docs/manual-test.md`).
 
-- [ ] **Step 5: Verify** — `dotnet build MQDFramework.sln -c Release` and `dotnet test tests/MQDFramework.Tests -c Release` — Expected `0 Error(s)` and all tests pass. Then run `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected exit 0 (run `dotnet format MQDFramework.sln --severity warn` to fix, then commit the fixes).
+- [x] **Step 5: Verify** — `dotnet build MQDFramework.sln -c Release` and `dotnet test tests/MQDFramework.Tests -c Release` — Expected `0 Error(s)` and all tests pass. Then run `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected exit 0 (run `dotnet format MQDFramework.sln --severity warn` to fix, then commit the fixes).
 
-- [ ] **Step 6: Tick milestone 6 in `PROGRESS.md`, commit** `Add Game placeholder and first-day docs`
+- [x] **Step 6: Tick milestone 6 in `PROGRESS.md`, commit** `Add Game placeholder and first-day docs`
 
 ---
 
 ### Task 12: Release workflow
 
 **Files:**
-- Create: `.github/workflows/release.yml`, `scripts/check-tag-version.sh`, `scripts/package.sh`, `CHANGELOG.md`
+- Create: `.github/workflows/release.yml`, `scripts/check-tag-version.sh`, `scripts/package.sh`, `CHANGELOG.md`, `.gitattributes`
 - Modify: `CLAUDE.md`, `PROGRESS.md`
 
 **Interfaces:**
@@ -591,26 +591,28 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** pre-release/`-beta` tag names (the trigger pattern `?*.?*.?*` matches them but the exact-equality version check requires the plugin version to carry the same suffix); publishing to Nexus/Thunderstore; signing.
 
-- [ ] **Step 1: Write `scripts/check-tag-version.sh` and verify locally**
+- [x] **Step 0: Write `.gitattributes`** (exact text): `* text=auto`, `*.sh text eol=lf`, `*.cs text eol=crlf`. This makes line endings deterministic for the `.editorconfig` `end_of_line = crlf` lint rule on any OS and keeps shell scripts LF (CRLF breaks `bash` on Linux and Git Bash). Run `git add --renormalize .` and commit any resulting changes; confirm `dotnet format MQDFramework.sln --verify-no-changes --severity warn` still exits 0.
+
+- [x] **Step 1: Write `scripts/check-tag-version.sh` and verify locally**
 
 Run: `bash scripts/check-tag-version.sh 0.1.0` — Expected: exit 0.
 Run: `bash scripts/check-tag-version.sh 9.9.9; echo $?` — Expected: the mismatch message and `1` (Review Focus 3).
 
-- [ ] **Step 2: Write `scripts/package.sh` and verify locally**
+- [x] **Step 2: Write `scripts/package.sh` and verify locally**
 
 Run: `dotnet build MQDFramework.sln -c Release` then `bash scripts/package.sh 0.1.0 dist` then `python -m zipfile -l dist/MQDFramework-0.1.0-BepInEx.zip`
 Expected: the listing shows `BepInEx/plugins/MQDFramework/MQDFramework.dll`, `.../MQDFramework.Core.dll` and `.../LICENSE`; `dist/` also holds the four loose files. Add `dist/` to `.gitignore`.
 Run: `bash scripts/package.sh 0.1.0 dist` after temporarily renaming `MQDFramework.Core.dll` — Expected: non-zero exit naming the missing file; restore it.
 
-- [ ] **Step 3: Write `.github/workflows/release.yml`**: name `Release`; triggers `push` tags `'?*.?*.?*'` (no `v` prefix, as in the reference project) and `workflow_dispatch`; `permissions: contents: write`. Jobs:
+- [x] **Step 3: Write `.github/workflows/release.yml`**: name `Release`; triggers `push` tags `'?*.?*.?*'` (no `v` prefix, as in the reference project) and `workflow_dispatch`; `permissions: contents: write`. Jobs:
   - `ci`: `uses: ./.github/workflows/ci.yml`.
   - `package` (`needs: ci`, `ubuntu-latest`): checkout; `actions/download-artifact@v4` (`build-output`, path `.`); step `version` that sets output `version` from the same grep as the script; if `startsWith(github.ref, 'refs/tags/')` run `bash scripts/check-tag-version.sh "${{ github.ref_name }}"`; run `bash scripts/package.sh "<version>" dist`; when **not** a tag, `actions/upload-artifact@v4` named `release-assets` with `dist/*`; when a tag, `ncipollo/release-action@v1` with `tag: ${{ github.ref_name }}`, `artifacts: "dist/*"`, `generateReleaseNotes: true`.
 
-- [ ] **Step 4: Write `CHANGELOG.md`** (Keep a Changelog format): title, one-line format note, `## [Unreleased]` with `### Added` listing the shell features from the spec (module system, overlay and log panel, config, hot-reload support, helpers, docs site).
+- [x] **Step 4: Write `CHANGELOG.md`** (Keep a Changelog format): title, one-line format note, `## [Unreleased]` with `### Added` listing the shell features from the spec (module system, overlay and log panel, config, hot-reload support, helpers, docs site).
 
-- [ ] **Step 5: Add a "Release" section to `CLAUDE.md`** (exact text): `To release: bump the version in [BepInPlugin] (src/MQDFramework/FrameworkPlugin.cs), move CHANGELOG.md Unreleased entries under the new version, commit, tag with exactly that version (no v prefix) and push the tag. release.yml refuses a tag that differs from the plugin version.`
+- [x] **Step 5: Add a "Release" section to `CLAUDE.md`** (exact text): `To release: bump the version in [BepInPlugin] (src/MQDFramework/FrameworkPlugin.cs), move CHANGELOG.md Unreleased entries under the new version, commit, tag with exactly that version (no v prefix) and push the tag. release.yml refuses a tag that differs from the plugin version.`
 
-- [ ] **Step 6: Tick milestone 7 in `PROGRESS.md`, commit** `Add release workflow and packaging scripts`
+- [x] **Step 6: Tick milestone 7 in `PROGRESS.md`, commit** `Add release workflow and packaging scripts`
 
 ---
 
@@ -628,29 +630,29 @@ Run: `bash scripts/package.sh 0.1.0 dist` after temporarily renaming `MQDFramewo
 
 **Does NOT cover:** versioned docs per release (one site, from `main`); a custom domain; search beyond DocFX's built-in client-side search.
 
-- [ ] **Step 1: Install and record the tool version**
+- [x] **Step 1: Install and record the tool version**
 
 Run: `dotnet tool update -g docfx` then `docfx --version`
 Expected: a version number. Record it in `docfx/README.md` along with the local build command; CI pins the same version.
 
-- [ ] **Step 2: Write `docfx/docfx.json`** (content step): `metadata` → `src` from `..\src` with `files: ["**/*.csproj"]`, `output: "api"`; `build` → `content` files `["articles/**/*.md","api/**/*.yml","api/index.md","index.md","toc.yml","articles/toc.yml"]`, `resource` `["images/**"]`, `output: "_site"`, `template: ["default","modern"]`, `globalMetadata` `_appName` and `_appTitle` = `MQDFramework`, `_enableSearch: true`. Specs and plans under `docs/` are not in the site.
+- [x] **Step 2: Write `docfx/docfx.json`** (content step): `metadata` → `src` from `..\src` with `files: ["**/*.csproj"]`, `output: "api"`; `build` → `content` files `["articles/**/*.md","api/**/*.yml","api/index.md","index.md","toc.yml","articles/toc.yml"]`, `resource` `["images/**"]`, `output: "_site"`, `template: ["default","modern"]`, `globalMetadata` `_appName` and `_appTitle` = `MQDFramework`, `_enableSearch: true`. Specs and plans under `docs/` are not in the site.
 
-- [ ] **Step 3: Write `docfx/toc.yml`** (entries `Articles` → `articles/`, `API Reference` → `api/`) and a landing page `docfx/index.md` (front matter `_layout: landing`, title, one-paragraph description, links to Getting started and API). Real article content comes in Task 14. Add `docfx/api/` and `docfx/_site/` to `.gitignore`.
+- [x] **Step 3: Write `docfx/toc.yml`** (entries `Articles` → `articles/`, `API Reference` → `api/`) and a landing page `docfx/index.md` (front matter `_layout: landing`, title, one-paragraph description, links to Getting started and API). Real article content comes in Task 14. Add `docfx/api/` and `docfx/_site/` to `.gitignore`.
 
-- [ ] **Step 4: Build locally**
+- [x] **Step 4: Build locally**
 
 Run: `docfx build docfx/docfx.json --warningsAsErrors`
 Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Modding.ModuleManager.html` exist. If warnings appear (usually unresolved `<see cref>` or invalid XML in comments), fix the comments in `src/` and re-run.
 
-- [ ] **Step 5: Prove the gate works.** Temporarily add `[broken](missing-page.md)` to `docfx/index.md`; run the same build — Expected: non-zero exit with an invalid-file-link warning. Remove the link and re-run to exit 0.
+- [x] **Step 5: Prove the gate works.** Temporarily add `[broken](missing-page.md)` to `docfx/index.md`; run the same build — Expected: non-zero exit with an invalid-file-link warning. Remove the link and re-run to exit 0.
 
-- [ ] **Step 6: Write `.github/workflows/docs.yml`** modelled on the reference project's proven workflow: name `Docs`; triggers `push` to `main`, `pull_request`, `workflow_dispatch`, all filtered to paths `docfx/**`, `src/**`, `samples/**`, `.github/workflows/docs.yml`; permissions `contents: read`, `pages: write`, `id-token: write`; `concurrency` group `pages`. Jobs on `ubuntu-latest`:
+- [x] **Step 6: Write `.github/workflows/docs.yml`** modelled on the reference project's proven workflow: name `Docs`; triggers `push` to `main`, `pull_request`, `workflow_dispatch`, all filtered to paths `docfx/**`, `src/**`, `samples/**`, `.github/workflows/docs.yml`; permissions `contents: read`, `pages: write`, `id-token: write`; `concurrency` group `pages`. Jobs on `ubuntu-latest`:
   - `build`: checkout, `actions/setup-dotnet@v4` (9.0.x), `sudo apt-get install -y mono-complete`, `dotnet tool install -g docfx --version <recorded version>`, `docfx build docfx/docfx.json --warningsAsErrors`, `touch docfx/_site/.nojekyll`; on pull requests `actions/upload-artifact@v4` (`docs-site`, `docfx/_site`) for preview; otherwise `actions/configure-pages@v5` and `actions/upload-pages-artifact@v3` (`docfx/_site`).
   - `deploy` (`needs: build`, `if: github.event_name != 'pull_request'`, environment `github-pages`): `actions/deploy-pages@v4`.
 
-- [ ] **Step 7: Add to `CLAUDE.md`** (exact line): `- Docs: `docfx build docfx/docfx.json --warningsAsErrors` (needs `dotnet tool update -g docfx`); output in docfx/_site, gitignored. Public API needs XML doc comments.`
+- [x] **Step 7: Add to `CLAUDE.md`** (exact line): `- Docs: `docfx build docfx/docfx.json --warningsAsErrors` (needs `dotnet tool update -g docfx`); output in docfx/_site, gitignored. Public API needs XML doc comments.`
 
-- [ ] **Step 8: Tick milestone 8 in `PROGRESS.md`, commit** `Add DocFX docs pipeline`
+- [x] **Step 8: Tick milestone 8 in `PROGRESS.md`, commit** `Add DocFX docs pipeline`
 
 ---
 
@@ -670,15 +672,15 @@ Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Mod
 
 **Does NOT cover:** tutorials for game-specific modding (no game API exists yet); translated docs.
 
-- [ ] **Step 1: Write failing test** `ConfigurationDocsTests` — locates the repo root by walking up from `AppContext.BaseDirectory` to the folder containing `MQDFramework.sln`, reads `docfx/articles/configuration.md`, and asserts:
+- [x] **Step 1: Write failing test** `ConfigurationDocsTests` — locates the repo root by walking up from `AppContext.BaseDirectory` to the folder containing `MQDFramework.sln`, reads `docfx/articles/configuration.md`, and asserts:
   - `Every_FrameworkSettings_member_has_a_row` (each public field/property of `FrameworkSettings` appears as a table row starting `` | `Name` | ``)
   - `Documented_default_matches_FrameworkSettings_default` (the row's second cell is `` `<default>` `` using invariant formatting: `F6`, `20`, `500`, `800`, `1000`, `Info`, `false`)
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (file missing / rows missing).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (file missing / rows missing).
 
-- [ ] **Step 3: Add `#region` markers** to `SampleModPlugin.cs` (`register-mod`, `draw-ui`, `harmony-module`) so articles include real, compiled code with `[!code-csharp[](../../samples/SampleMod/SampleModPlugin.cs#register-mod)]`. Confirm `dotnet build MQDFramework.sln -c Release` still passes.
+- [x] **Step 3: Add `#region` markers** to `SampleModPlugin.cs` (`register-mod`, `draw-ui`, `harmony-module`) so articles include real, compiled code with `[!code-csharp[](../../samples/SampleMod/SampleModPlugin.cs#register-mod)]`. Confirm `dotnet build MQDFramework.sln -c Release` still passes.
 
-- [ ] **Step 4: Write the articles** (content step). Required content per article — every first mention of an API type uses `<xref:Full.Type.Name>`:
+- [x] **Step 4: Write the articles** (content step). Required content per article — every first mention of an API type uses `<xref:Full.Type.Name>`:
   - `getting-started.md`: prerequisites (Unity Mono game, BepInEx 5.4.x, .NET SDK); installing BepInEx; installing the framework from a release zip (both DLLs in `BepInEx/plugins/MQDFramework/`); building from source; `DeployDir` setup; confirming the load line `MQDFramework 0.1.0 loaded` in `LogOutput.log`; pressing F6.
   - `concepts.md`: the three projects and dependency direction, why Core is Unity-free, the data flow from the spec (steps 1–4), glossary (mod, module, patch context, overlay entry).
   - `writing-a-mod.md`: creating a plugin project (net472, package refs, `[BepInDependency("com.mqdframework.core")]`), a first mod end-to-end using the sample's `register-mod`/`draw-ui` regions, deploying, seeing it in the overlay.
@@ -686,23 +688,23 @@ Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Mod
   - `overlay-and-ui.md`: registry (`ModUIRegistry`, priority and ordering), every `UIComponents` widget with its signature, `StyleManager` colours, the log panel (levels, buffer size, clear, auto-scroll), error rows for throwing draw callbacks (and the once-per-second log limit), the self-test entries.
   - `configuration.md`: where the config file lives (`BepInEx/config/com.mqdframework.core.cfg`), then a table with columns `Key | Default | Section | Meaning` — one row per `FrameworkSettings` member with the key in backticks in column 1 and the default in backticks in column 2 (format pinned by the test) — and notes on clamping (`Normalize`) and the invalid-`ToggleKey` fallback.
   - `hot-reload.md`: ScriptEngine install, `scripts/` vs `plugins/`, `ReloadableMod` cleanup order, what is not cleaned automatically (statics, event subscriptions), a reload-safe checklist for mod authors.
-  - `debugging-helpers.md`: `ObjectFinder`, `SceneDumper` (where files go, text vs JSON formats with a short real example each, truncation footer), `ReflectionDumper` (output format and options), `SafePatch` (`PatchReport`, log lines).
+  - `debugging-helpers.md`: `ObjectFinder`, `SceneDumper` (where files go, text vs JSON formats with a short real example each, truncation footer), `ReflectionDumper` (output format and options; it enumerates `IEnumerable` values instead of listing their members, hard caps 64 levels / 10000 lines), scene dumps clamp depth to 256, `SafePatch` (`PatchReport`, log lines).
   - `testing.md`: Core unit tests (how to run, what they cover), `docs/manual-test.md` checklist summary, how to write tests against `ILog`/`IPatchContextFactory` fakes.
   - `contributing.md`: build/test/lint/docs commands, code-style rules (`.editorconfig`, XML docs required), CI jobs explained (`lint`, `build`, `test` using `build-output`), release process (version bump, CHANGELOG, tag), enabling GitHub Pages once a remote exists.
   - `troubleshooting.md`: framework not loading (BepInEx disabled, `.stop` files, missing Core DLL), overlay key conflicts, log panel empty, hot-reload duplicates, `UnityEngine` version mismatch, and where logs are.
   - `first-day-with-a-real-build.md`: moved as-is, plus a front-matter title.
   - `toc.yml` lists the articles in the order above; add `Articles`/`API Reference` links to `docfx/index.md` and a docs link in `README.md`.
 
-- [ ] **Step 5: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass, including the two docs tests.
+- [x] **Step 5: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass, including the two docs tests.
 
-- [ ] **Step 6: Verify docs build and content accuracy**
+- [x] **Step 6: Verify docs build and content accuracy**
 
 Run: `docfx build docfx/docfx.json --warningsAsErrors` — Expected: exit 0 (no broken links, xrefs or code-include regions). Open `docfx/_site/index.html` and one article in the browser and confirm the sample code renders and API links resolve.
 Then re-read `overlay-and-ui.md`, `hot-reload.md` and `debugging-helpers.md` against the actual signatures in `src/` and fix any mismatch.
 
-- [ ] **Step 7: Run** `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected: exit 0.
+- [x] **Step 7: Run** `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected: exit 0.
 
-- [ ] **Step 8: Tick milestone 9 in `PROGRESS.md`, commit** `Add thorough documentation`
+- [x] **Step 8: Tick milestone 9 in `PROGRESS.md`, commit** `Add thorough documentation`
 
 ---
 

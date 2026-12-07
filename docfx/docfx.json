@@ -1,0 +1,39 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../src",
+          "files": [ "**/*.csproj" ]
+        }
+      ],
+      "output": "api"
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": [
+          "articles/**/*.md",
+          "api/**/*.yml",
+          "api/index.md",
+          "index.md",
+          "toc.yml",
+          "articles/toc.yml"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "files": [ "images/**" ]
+      }
+    ],
+    "output": "_site",
+    "template": [ "default", "modern" ],
+    "globalMetadata": {
+      "_appName": "MQDFramework",
+      "_appTitle": "MQDFramework",
+      "_enableSearch": true
+    }
+  }
+}

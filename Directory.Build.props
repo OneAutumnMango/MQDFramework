@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <UnityTargetFramework>net472</UnityTargetFramework>
+    <UnityVersion>2018.4.0</UnityVersion>
+    <BepInExVersion>5.4.21</BepInExVersion>
+    <HarmonyXVersion>2.7.0</HarmonyXVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.props.user"
+          Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.props.user')" />
+</Project>
