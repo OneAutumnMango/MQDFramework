@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+Directory.Build.props.user
+lib/
+TestResults/
+coverage-report/
