@@ -218,20 +218,20 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** thread safety of module loading (main-thread only by design).
 
-- [ ] **Step 1: Write failing tests** in `BaseModuleTests` using a `TestModule : BaseModule` that counts `OnLoad`/`OnUnload` calls and can be told to throw:
+- [x] **Step 1: Write failing tests** in `BaseModuleTests` using a `TestModule : BaseModule` that counts `OnLoad`/`OnUnload` calls and can be told to throw:
   - `Load_sets_IsLoaded_and_calls_OnLoad_once`
   - `Load_twice_logs_Warning_and_does_not_call_OnLoad_again`
   - `Load_when_OnLoad_throws_leaves_IsLoaded_false_logs_Error_and_rethrows` (`Assert.Throws<InvalidOperationException>`; `Has(Error)`; `IsLoaded == false`)
   - `Unload_when_not_loaded_logs_Warning_and_skips_OnUnload`
   - `Unload_when_OnUnload_throws_sets_IsLoaded_false_logs_Error_and_rethrows`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: build FAIL (types missing).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: build FAIL (types missing).
 
-- [ ] **Step 3: Implement** the types above. Behaviour carried over from the reference: `Unload` sets `IsLoaded = false` *before* calling `OnUnload`, so a throwing unload still leaves the module marked unloaded; `Load` sets `IsLoaded = true` only after `OnLoad` returns. Messages include `ModuleName`.
+- [x] **Step 3: Implement** the types above. Behaviour carried over from the reference: `Unload` sets `IsLoaded = false` *before* calling `OnUnload`, so a throwing unload still leaves the module marked unloaded; `Load` sets `IsLoaded = true` only after `OnLoad` returns. Messages include `ModuleName`.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: 5 passed.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: 5 passed.
 
-- [ ] **Step 5: Commit** `Add Core logging abstraction and BaseModule`
+- [x] **Step 5: Commit** `Add Core logging abstraction and BaseModule`
 
 ---
 
