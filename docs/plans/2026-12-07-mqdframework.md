@@ -630,29 +630,29 @@ Run: `bash scripts/package.sh 0.1.0 dist` after temporarily renaming `MQDFramewo
 
 **Does NOT cover:** versioned docs per release (one site, from `main`); a custom domain; search beyond DocFX's built-in client-side search.
 
-- [ ] **Step 1: Install and record the tool version**
+- [x] **Step 1: Install and record the tool version**
 
 Run: `dotnet tool update -g docfx` then `docfx --version`
 Expected: a version number. Record it in `docfx/README.md` along with the local build command; CI pins the same version.
 
-- [ ] **Step 2: Write `docfx/docfx.json`** (content step): `metadata` → `src` from `..\src` with `files: ["**/*.csproj"]`, `output: "api"`; `build` → `content` files `["articles/**/*.md","api/**/*.yml","api/index.md","index.md","toc.yml","articles/toc.yml"]`, `resource` `["images/**"]`, `output: "_site"`, `template: ["default","modern"]`, `globalMetadata` `_appName` and `_appTitle` = `MQDFramework`, `_enableSearch: true`. Specs and plans under `docs/` are not in the site.
+- [x] **Step 2: Write `docfx/docfx.json`** (content step): `metadata` → `src` from `..\src` with `files: ["**/*.csproj"]`, `output: "api"`; `build` → `content` files `["articles/**/*.md","api/**/*.yml","api/index.md","index.md","toc.yml","articles/toc.yml"]`, `resource` `["images/**"]`, `output: "_site"`, `template: ["default","modern"]`, `globalMetadata` `_appName` and `_appTitle` = `MQDFramework`, `_enableSearch: true`. Specs and plans under `docs/` are not in the site.
 
-- [ ] **Step 3: Write `docfx/toc.yml`** (entries `Articles` → `articles/`, `API Reference` → `api/`) and a landing page `docfx/index.md` (front matter `_layout: landing`, title, one-paragraph description, links to Getting started and API). Real article content comes in Task 14. Add `docfx/api/` and `docfx/_site/` to `.gitignore`.
+- [x] **Step 3: Write `docfx/toc.yml`** (entries `Articles` → `articles/`, `API Reference` → `api/`) and a landing page `docfx/index.md` (front matter `_layout: landing`, title, one-paragraph description, links to Getting started and API). Real article content comes in Task 14. Add `docfx/api/` and `docfx/_site/` to `.gitignore`.
 
-- [ ] **Step 4: Build locally**
+- [x] **Step 4: Build locally**
 
 Run: `docfx build docfx/docfx.json --warningsAsErrors`
 Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Modding.ModuleManager.html` exist. If warnings appear (usually unresolved `<see cref>` or invalid XML in comments), fix the comments in `src/` and re-run.
 
-- [ ] **Step 5: Prove the gate works.** Temporarily add `[broken](missing-page.md)` to `docfx/index.md`; run the same build — Expected: non-zero exit with an invalid-file-link warning. Remove the link and re-run to exit 0.
+- [x] **Step 5: Prove the gate works.** Temporarily add `[broken](missing-page.md)` to `docfx/index.md`; run the same build — Expected: non-zero exit with an invalid-file-link warning. Remove the link and re-run to exit 0.
 
-- [ ] **Step 6: Write `.github/workflows/docs.yml`** modelled on the reference project's proven workflow: name `Docs`; triggers `push` to `main`, `pull_request`, `workflow_dispatch`, all filtered to paths `docfx/**`, `src/**`, `samples/**`, `.github/workflows/docs.yml`; permissions `contents: read`, `pages: write`, `id-token: write`; `concurrency` group `pages`. Jobs on `ubuntu-latest`:
+- [x] **Step 6: Write `.github/workflows/docs.yml`** modelled on the reference project's proven workflow: name `Docs`; triggers `push` to `main`, `pull_request`, `workflow_dispatch`, all filtered to paths `docfx/**`, `src/**`, `samples/**`, `.github/workflows/docs.yml`; permissions `contents: read`, `pages: write`, `id-token: write`; `concurrency` group `pages`. Jobs on `ubuntu-latest`:
   - `build`: checkout, `actions/setup-dotnet@v4` (9.0.x), `sudo apt-get install -y mono-complete`, `dotnet tool install -g docfx --version <recorded version>`, `docfx build docfx/docfx.json --warningsAsErrors`, `touch docfx/_site/.nojekyll`; on pull requests `actions/upload-artifact@v4` (`docs-site`, `docfx/_site`) for preview; otherwise `actions/configure-pages@v5` and `actions/upload-pages-artifact@v3` (`docfx/_site`).
   - `deploy` (`needs: build`, `if: github.event_name != 'pull_request'`, environment `github-pages`): `actions/deploy-pages@v4`.
 
-- [ ] **Step 7: Add to `CLAUDE.md`** (exact line): `- Docs: `docfx build docfx/docfx.json --warningsAsErrors` (needs `dotnet tool update -g docfx`); output in docfx/_site, gitignored. Public API needs XML doc comments.`
+- [x] **Step 7: Add to `CLAUDE.md`** (exact line): `- Docs: `docfx build docfx/docfx.json --warningsAsErrors` (needs `dotnet tool update -g docfx`); output in docfx/_site, gitignored. Public API needs XML doc comments.`
 
-- [ ] **Step 8: Tick milestone 8 in `PROGRESS.md`, commit** `Add DocFX docs pipeline`
+- [x] **Step 8: Tick milestone 8 in `PROGRESS.md`, commit** `Add DocFX docs pipeline`
 
 ---
 
