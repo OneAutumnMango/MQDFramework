@@ -378,9 +378,9 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Security flag:** `none`
 
-**Does NOT cover:** `ReflectionDumper` reads instance fields/properties only (no static members, no indexers); it never invokes methods other than property getters.
+**Does NOT cover:** `ReflectionDumper` reads instance fields/properties only (no static members, no indexers); it invokes only property getters and, for `IEnumerable` values, enumerates them (bounded by `MaxCollectionItems` and a 10000-line cap; hard depth cap 64). `SceneNodeFormatter` clamps `MaxDepth` to 256 internally (pinned text indentation is quadratic in depth).
 
-- [ ] **Step 1: Write failing tests.** `ReflectionDumperTests` (output pinned: first line `{TypeName}`, then one line per member `{indent}{Name} = {value}` with 2-space indent per depth; nested objects print `{Name} = {TypeName}` followed by their members one level deeper; `null` prints `null`):
+- [x] **Step 1: Write failing tests.** `ReflectionDumperTests` (output pinned: first line `{TypeName}`, then one line per member `{indent}{Name} = {value}` with 2-space indent per depth; nested objects print `{Name} = {TypeName}` followed by their members one level deeper; `null` prints `null`):
   - `Dumps_public_and_private_fields_and_properties` (`Contains("Count = 3")`, `Contains("_secret = hidden")`)
   - `IncludeNonPublic_false_omits_private_members`
   - `Throwing_getter_prints_throws_marker_and_continues` (`Contains("Bad = <throws InvalidOperationException>")` and a later member still printed)
@@ -398,13 +398,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
   - `ToJson_escapes_quotes_backslashes_newlines_and_control_characters_in_names`
   - `ToJson_reports_truncated_count`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
 
-- [ ] **Step 3: Implement.** `ReflectionDumper`: track visited reference types in a `HashSet<object>` with a reference-equality comparer for cycle detection; catch `TargetInvocationException` from getters and print the inner exception's type name. `SceneNodeFormatter`: iterative or recursive traversal counting visited nodes; an omitted subtree counts all its nodes. JSON is hand-written (no external serializer) with a small escape helper (`\"`, `\\`, `\n`, `\r`, `\t`, other control chars as `\uXXXX`).
+- [x] **Step 3: Implement.** `ReflectionDumper`: track visited reference types in a `HashSet<object>` with a reference-equality comparer for cycle detection; catch `TargetInvocationException` from getters and print the inner exception's type name. `SceneNodeFormatter`: iterative or recursive traversal counting visited nodes; an omitted subtree counts all its nodes. JSON is hand-written (no external serializer) with a small escape helper (`\"`, `\\`, `\n`, `\r`, `\t`, other control chars as `\uXXXX`).
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Tick milestone 2 in `PROGRESS.md`, commit** `Add ReflectionDumper and SceneNodeFormatter; Core complete`
+- [x] **Step 5: Tick milestone 2 in `PROGRESS.md`, commit** `Add ReflectionDumper and SceneNodeFormatter; Core complete`
 
 ---
 
@@ -436,7 +436,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 Run: `dotnet build MQDFramework.sln -c Release`
 Expected: `0 Error(s)`.
 
-- [ ] **Step 4: Manual M1** (with the user's go-ahead): set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
+- [ ] **Step 4: Manual M1** (with the user's go-ahead): **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder. Set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
 
 - [ ] **Step 5: Commit** `Add BepInEx plugin skeleton, config binding and log capture`
 
@@ -474,7 +474,7 @@ Expected: `0 Error(s)`.
   - **M4** Log panel shows MQDFramework startup lines; level filter hides lower levels; Clear empties it; the panel keeps working after the game logs 2000+ lines (buffer capped at 1000).
   - **M5** With many registered entries the window scrolls at 800 px height instead of growing off-screen.
 
-- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M2–M5** on the test bed (with the user's go-ahead); record results.
+- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M2–M5** on the test bed (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
 - [ ] **Step 7: Tick milestone 3 in `PROGRESS.md`, commit** `Add IMGUI overlay, UI components and log panel`
 
@@ -504,7 +504,7 @@ Expected: `0 Error(s)`.
   - **M6** Edit the label to `Sample build 2`, rebuild (output copied to `BepInEx/scripts`), without restarting the game: the overlay shows `Sample build 2` and the log shows exactly one "Sample Module loaded" per reload.
   - **M7** Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the "Sample Module" shows as unloaded then loaded (no duplicates, no stale entries).
 
-- [ ] **Step 4: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M6, M7** (with the user's go-ahead to install ScriptEngine in the test bed); record results.
+- [ ] **Step 4: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M6, M7** (with the user's go-ahead to install ScriptEngine in the test bed); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
 - [ ] **Step 5: Tick milestone 4 in `PROGRESS.md`, commit** `Add ReloadableMod, sample mod and hot-reload checks`
 
@@ -531,16 +531,16 @@ Expected: `0 Error(s)`.
 
 - [ ] **Step 2: Implement `ObjectFinder`.** Enumerate `Resources.FindObjectsOfTypeAll<GameObject>()` (or `<T>()`), keeping only objects with `go.scene.IsValid()` (this excludes assets/prefabs and includes `DontDestroyOnLoad` and inactive objects) and skipping destroyed objects (`obj == null` using Unity's overloaded comparison). When `includeInactive` is false, filter by `activeInHierarchy`. `GetPath` joins ancestor names with `/`.
 
-- [ ] **Step 3: Implement `SceneDumper`.** `BuildNodes` creates `SceneNode`s from root GameObjects of every valid scene up to `maxDepth` (component names = `GetType().Name` of non-null components; skip null/missing components), then `Dump` formats via `SceneNodeFormatter`. `DumpToFile` creates the directory and writes UTF-8, returning the full path; failures are caught, logged, and return `null`.
+- [ ] **Step 3: Implement `SceneDumper`.** `BuildNodes` creates `SceneNode`s from root GameObjects of every valid scene up to `maxDepth` (component names = `GetType().Name` of non-null components; skip null/missing components), then `Dump` formats via `SceneNodeFormatter`. `BuildNodes`/`Dump` pass the caller's depth through to `SceneNodeFormatter`, which clamps it to 256 (document this on the method). `DumpToFile` creates the directory and writes UTF-8, returning the full path; failures are caught, logged, and return `null`.
 
-- [ ] **Step 4: Implement `ToolsPanel`.** Registers a UI entry "MQDFramework Tools" (priority 900) with buttons: "Dump scene (text)", "Dump scene (JSON)" (each logs the written file path), and "Dump overlay settings" (logs `ReflectionDumper.Dump(FrameworkPlugin.Settings)`). Registered from `FrameworkPlugin.Awake`.
+- [ ] **Step 4: Implement `ToolsPanel`.** Registers a UI entry "MQDFramework Tools" (priority 900) with buttons: "Dump scene (text)", "Dump scene (JSON)" (each logs the written file path), and "Dump overlay settings" (logs `ReflectionDumper.Dump(FrameworkPlugin.Settings)`). Each button handler wraps its work in try/catch → log (`ReflectionDumper.Dump` can throw `TypeLoadException` on odd Mono types). Registered from `FrameworkPlugin.Awake`.
 
 - [ ] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
   - **M8** "Dump scene (text)" writes a file under `BepInEx/MQDFramework/dumps`, containing inactive objects marked `[inactive]` and `DontDestroyOnLoad` objects (e.g. `MQDFrameworkOverlay`); the JSON file parses with any JSON validator.
   - **M9** In a scene with >20000 objects (or with MaxNodes lowered to 50 temporarily), the dump ends with `(truncated: N nodes omitted)` and the game does not freeze noticeably.
   - **M10** `SafePatch` check: in `SampleMod`, temporarily add a patch class targeting a non-existent method; the log shows one Error for it, an `Applied X/Y` summary, and the other patches still apply.
 
-- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M8–M10** (with the user's go-ahead); record results.
+- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M8–M10** (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
 - [ ] **Step 7: Tick milestone 5 in `PROGRESS.md`, commit** `Add SafePatch, ObjectFinder, SceneDumper and Tools panel`
 
@@ -688,7 +688,7 @@ Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Mod
   - `overlay-and-ui.md`: registry (`ModUIRegistry`, priority and ordering), every `UIComponents` widget with its signature, `StyleManager` colours, the log panel (levels, buffer size, clear, auto-scroll), error rows for throwing draw callbacks (and the once-per-second log limit), the self-test entries.
   - `configuration.md`: where the config file lives (`BepInEx/config/com.mqdframework.core.cfg`), then a table with columns `Key | Default | Section | Meaning` — one row per `FrameworkSettings` member with the key in backticks in column 1 and the default in backticks in column 2 (format pinned by the test) — and notes on clamping (`Normalize`) and the invalid-`ToggleKey` fallback.
   - `hot-reload.md`: ScriptEngine install, `scripts/` vs `plugins/`, `ReloadableMod` cleanup order, what is not cleaned automatically (statics, event subscriptions), a reload-safe checklist for mod authors.
-  - `debugging-helpers.md`: `ObjectFinder`, `SceneDumper` (where files go, text vs JSON formats with a short real example each, truncation footer), `ReflectionDumper` (output format and options), `SafePatch` (`PatchReport`, log lines).
+  - `debugging-helpers.md`: `ObjectFinder`, `SceneDumper` (where files go, text vs JSON formats with a short real example each, truncation footer), `ReflectionDumper` (output format and options; it enumerates `IEnumerable` values instead of listing their members, hard caps 64 levels / 10000 lines), scene dumps clamp depth to 256, `SafePatch` (`PatchReport`, log lines).
   - `testing.md`: Core unit tests (how to run, what they cover), `docs/manual-test.md` checklist summary, how to write tests against `ILog`/`IPatchContextFactory` fakes.
   - `contributing.md`: build/test/lint/docs commands, code-style rules (`.editorconfig`, XML docs required), CI jobs explained (`lint`, `build`, `test` using `build-output`), release process (version bump, CHANGELOG, tag), enabling GitHub Pages once a remote exists.
   - `troubleshooting.md`: framework not loading (BepInEx disabled, `.stop` files, missing Core DLL), overlay key conflicts, log panel empty, hot-reload duplicates, `UnityEngine` version mismatch, and where logs are.
