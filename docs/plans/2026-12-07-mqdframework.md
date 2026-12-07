@@ -252,7 +252,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** `LoadModule` returns `false` (no exception) for unknown or already-loaded modules, but **propagates** an exception thrown by the module's own `Load` (the overlay in Task 8 is responsible for catching it). `Clear()` drops registrations without unloading — callers wanting unload use `UnloadAll()` first.
 
-- [ ] **Step 1: Write failing tests.** `ModuleManagerTests`:
+- [x] **Step 1: Write failing tests.** `ModuleManagerTests`:
   - `RegisterModule_duplicate_name_logs_Warning_and_keeps_first`
   - `LoadModule_unknown_returns_false_and_logs_Error`
   - `LoadModule_already_loaded_returns_false_and_logs_Warning`
@@ -269,13 +269,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
   - `IsModuleLoaded_searches_all_registered_mods`
   - `TryGetModuleManager_unknown_returns_false`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error, types missing).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error, types missing).
 
-- [ ] **Step 3: Implement** both classes. `ModuleManager` keeps `Dictionary<string, IModule>` plus a per-module cached `IPatchContext` created lazily via the factory with id `$"{modId}.{moduleName}"`. `UnloadAll` iterates a copy of loaded names and wraps each unload in try/catch → `log.Error`. `ModManager.UnregisterMod` calls `UnloadAll()` on the entry's manager (exceptions already contained) then removes the entry. `ModuleManager`'s `modId` is the mod's `modGuid`.
+- [x] **Step 3: Implement** both classes. `ModuleManager` keeps `Dictionary<string, IModule>` plus a per-module cached `IPatchContext` created lazily via the factory with id `$"{modId}.{moduleName}"`. `UnloadAll` iterates a copy of loaded names and wraps each unload in try/catch → `log.Error`. `ModManager.UnregisterMod` calls `UnloadAll()` on the entry's manager (exceptions already contained) then removes the entry. `ModuleManager`'s `modId` is the mod's `modGuid`.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Commit** `Add ModuleManager and ModManager`
+- [x] **Step 5: Commit** `Add ModuleManager and ModManager`
 
 ---
 
