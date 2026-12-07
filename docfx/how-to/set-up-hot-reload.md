@@ -18,15 +18,18 @@ Rebuild a mod and see the change in the running game without restarting it, by l
 2. Put your mod DLL in `BepInEx/scripts`, not in `plugins`. ScriptEngine loads DLLs from `scripts`; a DLL in `plugins` is loaded once by BepInEx and never reloaded.
 3. Launch the game once so ScriptEngine writes its config file under `BepInEx/config/`, then quit. The file name has not been confirmed on a real install.
 4. In that file, set `LoadOnStart` to `true` in `[General]` (default `false`; otherwise the scripts are loaded on the first reload).
-5. In that file, set `EnableFileSystemWatcher` to `true` in `[AutoReload]` (default `false`). A rebuilt DLL is then applied shortly after the file changes.
+5. In that file, set `EnableFileSystemWatcher` to `true` in `[AutoReload]` (default `false`). A rebuilt DLL is then applied shortly after the file changes (about 3 seconds with the default delay).
 6. If ScriptEngine's `ReloadKey` (default `F6`) clashes with the framework's overlay key, change one of them: set `ReloadKey` to another key such as `F7`, or change `ToggleKey` as described in [Work with settings](work-with-settings.md).
 7. Keep `MQDFramework.dll` and `MQDFramework.Core.dll` in `plugins`. They are never reloaded; only your mod's DLL is.
 
 ## Deploy the sample mod to the scripts folder
 
-1. In `Directory.Build.props.user`, set `ScriptsDeployDir` to the game's `BepInEx/scripts` folder. Create the file as described in [Deploy the framework automatically](deploy-automatically.md).
-2. Build `samples/SampleMod`. Each build copies only `SampleMod.dll` there.
-3. Start the game and rebuild the sample. The section "Sample Mod" updates without a restart.
+1. Create the `BepInEx/scripts` folder in the game folder if it does not exist. The build copies the DLL only into an existing folder and otherwise skips the copy silently.
+2. In `Directory.Build.props.user`, set `ScriptsDeployDir` to that folder. Create the file as described in [Deploy the framework automatically](deploy-automatically.md).
+3. Build the sample with `dotnet build samples/SampleMod -c Release`. Each build copies only `SampleMod.dll` there.
+4. Start the game, open the overlay and expand the "Sample Mod" section. It shows the label "Sample build 1".
+5. In `samples/SampleMod/SampleModPlugin.cs`, change `"Sample build 1"` in `DrawUI` to `"Sample build 2"` and run the build command again.
+6. Wait for ScriptEngine to apply the new DLL. The section "Sample Mod" now shows "Sample build 2" without a restart.
 
 To make your own mod survive reloads without leftovers, see [Make a mod reload-safe](make-a-mod-reload-safe.md). If you see duplicates or a "mod name already registered by another mod" error after a reload, see [Troubleshoot problems](troubleshoot.md).
 
@@ -36,7 +39,7 @@ A plain `BaseUnityPlugin` can use the framework's registries directly, but it mu
 
 1. Read `FrameworkPlugin.Mods` (<xref:MQDFramework.Modding.ModManager>) and `FrameworkPlugin.UIRegistry` (<xref:MQDFramework.UI.ModUIRegistry>), both static properties of <xref:MQDFramework.FrameworkPlugin>.
 2. Check both for `null` before use. They are `null` when the framework failed to initialize.
-3. Call `UIRegistry.RegisterMod` inside a `try`/`catch` and log the exception. It throws `ArgumentException` for an empty name and `ArgumentNullException` for a null draw callback, and an exception escaping `Awake` is an unhandled error in your plugin.
-4. Call `Mods.RegisterMod` with your name and your plugin GUID to get a `ModuleManager` for your modules.
-5. In `OnDestroy`, call `UIRegistry.UnregisterMod` and `Mods.UnregisterMod` with your name. `Mods.UnregisterMod` also unloads the modules.
+3. Call `UIRegistry.RegisterMod` inside a `try`/`catch` and log the exception, so that an exception does not escape `Awake`. When it throws is listed in [Overlay and UI](../reference/overlay-and-ui.md).
+4. Call `Mods.RegisterMod` with your name and your plugin GUID to get a <xref:MQDFramework.Modding.ModuleManager> for your modules.
+5. In `OnDestroy`, call `UIRegistry.UnregisterMod` and `Mods.UnregisterMod` with your name (what `UnregisterMod` does is in [Modules and mods](../reference/modules-and-mods.md)).
 6. Remove everything else the plugin created, as listed in [Make a mod reload-safe](make-a-mod-reload-safe.md).

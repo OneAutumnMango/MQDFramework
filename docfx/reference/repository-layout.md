@@ -10,7 +10,7 @@ title: Repository layout
 | --- | --- |
 | `src/MQDFramework.Core` | The Unity-free library (`netstandard2.0`). |
 | `src/MQDFramework` | The BepInEx plugin (`net472`, GUID `com.mqdframework.core`). |
-| `src/MQDFramework.Game` | The placeholder for game-specific code (`net472`); only `IGameBridge` and `GameBridge`, with no members. |
+| `src/MQDFramework.Game` | The placeholder for game-specific code (`net472`); only <xref:MQDFramework.Game.IGameBridge> and <xref:MQDFramework.Game.GameBridge>, with no members. |
 | `samples/SampleMod` | An example mod, compiled with the solution and included into the documentation. |
 | `tests/MQDFramework.Tests` | Unit tests of Core, including the tests that check the documentation. |
 | `scripts/` | `package.sh` and `check-tag-version.sh`. |

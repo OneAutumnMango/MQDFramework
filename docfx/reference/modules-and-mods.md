@@ -12,7 +12,7 @@ A module is a unit of mod functionality with an explicit load and unload lifecyc
 | --- | --- |
 | <xref:MQDFramework.Modding.IModule> | The contract: `ModuleName` (unique within a mod), `IsLoaded`, and `Load` and `Unload`, which each take an <xref:MQDFramework.Modding.IPatchContext>. |
 | <xref:MQDFramework.Modding.BaseModule> | Implements `OnLoad` and `OnUnload` and manages the load state. |
-| <xref:MQDFramework.HarmonyModule> | A `BaseModule` for Harmony. Implement `ApplyPatches(Harmony)`; `RemovePatches(Harmony)` can be overridden. |
+| <xref:MQDFramework.HarmonyModule> | A `BaseModule` for Harmony. `ApplyPatches(Harmony)` is abstract; `RemovePatches(Harmony)` is virtual. |
 | <xref:MQDFramework.Modding.ModuleManager> | The registry of one mod's modules. |
 | <xref:MQDFramework.Modding.ModManager> | The global registry of mods, each with its own `ModuleManager`. |
 | <xref:MQDFramework.Modding.ModEntry> | A registered mod: its name, its GUID and its `ModuleManager`. |
@@ -82,8 +82,8 @@ The default `RemovePatches` calls `UnpatchSelf()`, which removes every patch mad
 
 | Member | Behaviour |
 | --- | --- |
-| `RegisterMod(name, description, drawUI, priority = 100)` | Registers the mod with the framework's `ModManager` (through `RegisterOrReplace`, with the plugin GUID) and the overlay registry. Problems are logged, never thrown. A call after an earlier call that recorded the mod name logs a warning (`RegisterMod was already called for '<name>'; ignoring the call for '<name>'.`) and is ignored. |
-| `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Reading `Modules` before `RegisterMod` leaves a standalone registry that the framework does not list, and `RegisterMod` then logs a warning (`Modules was used before RegisterMod; '<name>' keeps its own module registry, which the framework does not list.`). Never `null`. |
+| `RegisterMod(name, description, drawUI, priority = 100)` | Registers the mod with the framework's `ModManager` (through `RegisterOrReplace`, with the plugin GUID) and the overlay registry. Problems are logged, never thrown. A call after an earlier call that recorded the mod name logs a warning (`RegisterMod was already called for '<registered name>'; ignoring the call for '<new name>'.`) and is ignored. |
+| `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Reading `Modules` before `RegisterMod` leaves a standalone registry that the framework does not list. In that case `RegisterMod` logs a warning (`Modules was used before RegisterMod; '<name>' keeps its own module registry, which the framework does not list.`), provided the framework's `ModManager` is available and the name is not taken by another mod. Never `null`. |
 | `Harmony` | The plugin's Harmony instance, created on first use. Patches made with it are removed on destroy. |
 | `CreateOwnedObject(name)` | Creates a game object that is destroyed on destroy. |
 | `OnBeforeCleanup()` | Virtual; called first during cleanup. Exceptions are logged. |
@@ -109,6 +109,15 @@ Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden 
 | `RegisterMod` took over the registration of an earlier build of the same plugin (`Replaced`) | Info | `'<name>' took over the registration of an earlier build of this plugin; its modules were unloaded.` |
 | The mod name is held by a mod with a different GUID (`NameTaken`) | Error | `mod name already registered by another mod: <name>` |
 | The overlay entry of that name belongs to another mod | Error | `mod name already registered by another mod (overlay): <name>` |
+| `RegisterMod` got a `null` or empty name | Error | `RegisterMod needs a non-empty name; nothing was registered.` |
+| `RegisterMod` got a `null` draw callback | Error | `RegisterMod for '<name>' needs a draw callback; nothing was registered.` |
+| `FrameworkPlugin.Mods` is `null` | Error | `MQDFramework did not initialize (no mod manager); '<name>' is not registered with it.` |
+| `FrameworkPlugin.UIRegistry` is `null` | Error | `MQDFramework did not initialize (no overlay registry); '<name>' has no overlay entry.` |
+| Registering with the mod manager threw | Error | `Could not register '<name>' with the mod manager: <exception>` |
+| Registering with the overlay threw | Error | `Could not register '<name>' with the overlay: <exception>` |
+| Any other exception inside `RegisterMod` | Error | `RegisterMod failed: <exception>` |
+| An owned object could not be destroyed | Error | `Could not destroy owned object: <exception>` |
+| The hidden cleanup component could not be added (logged once) | Warning | `Could not add the cleanup component; relying on OnDestroy of <class name>, which must not be hidden: <message>` |
 
 Outcome of each clash:
 
@@ -124,5 +133,7 @@ Outcome of each clash:
 | The `Harmony` property of a `ReloadableMod` | `<GUID>.<generation>` |
 | Patch contexts of the modules of a `ReloadableMod` | `<GUID>#<generation>.<module name>` |
 | Patch contexts of the modules of a mod registered with `ModManager.RegisterMod(name, guid)` | `<mod GUID>.<module name>` |
+
+`<GUID>` is the plugin GUID from `[BepInPlugin]`. If the plugin has no GUID metadata, the full name of the plugin class is used instead; the same value is the GUID that `RegisterMod` passes to the `ModManager`.
 
 The generation is a number taken, once per plugin instance, from a counter in the framework assembly. The counter is not reset when a mod is reloaded.

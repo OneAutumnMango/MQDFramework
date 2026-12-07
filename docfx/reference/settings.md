@@ -31,7 +31,7 @@ The file is created the first time the game runs with the framework installed. E
 
 The `Default` column is checked against `new FrameworkSettings()` by a unit test (`ConfigurationDocsTests`). Floating point values are written without a decimal part (`20`, not `20.0`).
 
-The bound, normalized settings are exposed to code through the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>; see [Work with settings](../how-to/work-with-settings.md).
+The bound, normalized settings are exposed to code through the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>; see [Work with settings](../how-to/work-with-settings.md). When the overlay saves its position (when it is hidden and when the game quits), it also assigns the rounded values to the `WindowX` and `WindowY` fields of that object; no other field changes while the game runs.
 
 ## Normalization
 

@@ -26,8 +26,8 @@ If the Tools panel does not show the line, see [Troubleshoot problems](troublesh
 Use this to change the limits or to get the dump as a string.
 
 1. Add `using MQDFramework.Helpers;` and `using MQDFramework.Diagnostics;` to the file.
-2. To write a file, call `SceneDumper.DumpToFile(options, json)`. It returns the full path of the file, or `null` if the dump failed (the failure is logged).
-3. To get the text instead of a file, call `SceneDumper.Dump(options, json)`. It returns the dump as a string.
+2. To write a file, call `DumpToFile(options, json)` on <xref:MQDFramework.Helpers.SceneDumper>. It returns the path of the file; its return value on failure is in [Diagnostics formats](../reference/diagnostics-formats.md).
+3. To get the text instead of a file, call `SceneDumper.Dump(options, json)`.
 4. For `options`, pass `null` for the defaults, or a <xref:MQDFramework.Diagnostics.SceneFormatOptions> with the limits you want. The limits and their defaults are in [Diagnostics formats](../reference/diagnostics-formats.md).
 5. To work with the nodes yourself, call one of the `SceneDumper.BuildNodes` overloads, which return a list of <xref:MQDFramework.Diagnostics.SceneNode>.
 

@@ -4,7 +4,7 @@ title: Troubleshoot problems
 
 # Troubleshoot problems
 
-Find the symptom you see and follow the fixes under it. Start with the log: `BepInEx/LogOutput.log` in the game folder (see [Where to look](#where-to-look)). These fixes follow from the code; the in-game behaviour is unverified, see [Status and known issues](../reference/status-and-known-issues.md).
+Find the symptom you see and follow the fixes under it. Start with the log: `BepInEx/LogOutput.log` in the game folder (see [Where to look](#where-to-look)).
 
 ## The framework does not load
 
@@ -62,4 +62,4 @@ Mods and the framework are compiled against one `UnityEngine.Modules` version, s
 
 When you ask for help, include the relevant part of `LogOutput.log` and the framework version.
 
-Known limitations and deferred items are listed in [Status and known issues](../reference/status-and-known-issues.md).
+These fixes follow from the code and are unverified in a running game. Known limitations and deferred items are listed in [Status and known issues](../reference/status-and-known-issues.md).

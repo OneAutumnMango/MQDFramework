@@ -8,7 +8,7 @@ Follow these steps to get BepInEx 5 and MQDFramework running in a Unity game and
 
 ## Prerequisites
 
-- A Unity game that uses the Mono scripting backend, with a BepInEx and .NET combination listed in [Compatibility](../reference/compatibility.md).
+- A Unity game that uses the Mono scripting backend. BepInEx 5.4.x is installed below; the supported versions are in [Compatibility](../reference/compatibility.md).
 - To build the framework from source: the .NET SDK version listed in Compatibility.
 
 ## Install BepInEx
@@ -21,7 +21,7 @@ Follow these steps to get BepInEx 5 and MQDFramework running in a Unity game and
 ## Install the framework from a release
 
 1. Download the BepInEx zip from the project's releases. The release file names are in the `scripts/package.sh` row of [Repository layout](../reference/repository-layout.md).
-2. Extract the zip into the game folder. It contains a ready-made `BepInEx/plugins/MQDFramework/` folder.
+2. Extract the zip into the game folder.
 3. Check that both `MQDFramework.dll` and `MQDFramework.Core.dll` are in `BepInEx/plugins/MQDFramework/`. Both must be present; the plugin cannot start without the Core library.
 
 ## Build the framework from source
@@ -45,7 +45,7 @@ To copy the files on every build instead, see [Deploy the framework automaticall
 
 1. Press the overlay key in the running game (`ToggleKey`; its default is in [Settings](../reference/settings.md)). The "MQDFramework" window appears.
 2. Drag the window by its title bar.
-3. Press the key again to hide it. The window position is saved to the config file.
+3. Press the key again to hide it.
 
 To use another key, change `ToggleKey` as described in [Work with settings](work-with-settings.md).
 

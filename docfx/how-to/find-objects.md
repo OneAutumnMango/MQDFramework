@@ -10,7 +10,7 @@ Find scene objects by component type, by name or by hierarchy path with <xref:MQ
 
 - A mod project that references `MQDFramework.dll` and `UnityEngine.Modules` (see [Write your first mod](../tutorials/first-mod.md)).
 - A scene that is loaded in the game. Only objects that live in a scene are found; prefab assets and other non-scene objects are never returned.
-- A place in your mod that runs on Unity's main thread, such as the handler of an overlay button (see [Add a section and widgets to the overlay](add-an-overlay-section.md)).
+- Somewhere in your mod to call the finders from, such as the handler of an overlay button (see [Add a section and widgets to the overlay](add-an-overlay-section.md)).
 
 ## Steps
 

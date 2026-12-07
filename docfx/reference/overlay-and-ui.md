@@ -35,6 +35,8 @@ The returned <xref:MQDFramework.UI.ModUIEntry> exposes `IsExpanded`, `IsEnabled`
 
 ## Widgets
 
+A section's draw callback runs on every IMGUI event (layout, repaint and input events) while the overlay is open and the section is expanded and enabled. It is not called while the overlay is hidden or the section is collapsed or disabled.
+
 All widgets are static methods of <xref:MQDFramework.UI.UIComponents> and are valid only inside a draw callback.
 
 | Signature | Behaviour |

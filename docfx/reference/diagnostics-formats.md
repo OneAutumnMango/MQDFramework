@@ -4,7 +4,7 @@ title: Diagnostics formats
 
 # Diagnostics formats
 
-The scene dump, the reflection dump and the patch report are produced on demand and are bounded so that they cannot stall the game. This page describes their outputs, limits and outcomes. Their behaviour in a running game is unverified; see [Status and known issues](status-and-known-issues.md).
+The scene dump, the reflection dump and the patch report are produced on demand and are bounded. This page describes their outputs, limits and outcomes. Their behaviour in a running game is unverified; see [Status and known issues](status-and-known-issues.md).
 
 ## SceneDumper
 
@@ -53,7 +53,7 @@ Compact JSON with a `truncated` count and the root nodes. Each node has `name`, 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `MaxDepth` | 8 | Deepest level shown (roots are depth 0). Values above 256 are clamped, and `SceneDumper` applies that clamp before it builds the tree. |
-| `MaxNodes` | 20000 | Maximum number of nodes shown. `SceneDumper` builds at most this many nodes, so memory stays bounded in huge scenes. |
+| `MaxNodes` | 20000 | Maximum number of nodes shown. `SceneDumper` builds at most this many nodes. |
 | `OmittedNodes` | 0 | Nodes the caller already left out when building the tree; added to the omitted count. |
 
 When anything is left out, the text dump ends with a footer and the JSON dump reports the same number in `truncated`:

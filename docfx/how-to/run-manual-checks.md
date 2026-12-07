@@ -18,7 +18,7 @@ Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 install
 | M7 | Repeated reloads leave no stale entries |
 | M8 | Scene dump files |
 | M9 | Dumps stay bounded in large scenes |
-| M10 | <xref:MQDFramework.Patching.SafePatch> isolates a bad patch |
+| M10 | `SafePatch` isolates a bad patch |
 
 ## Prerequisites
 

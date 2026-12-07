@@ -11,7 +11,7 @@ Apply Harmony patch classes one at a time with <xref:MQDFramework.Patching.SafeP
 - A mod project that references `MQDFramework.dll` and Harmony (see [Write your first mod](../tutorials/first-mod.md)).
 - One or more patch classes, each annotated with `[HarmonyPatch]`.
 - A `Harmony` instance to patch with. Inside a module, `ApplyPatches` receives one (see [Write a module](write-a-module.md)).
-- Optionally an <xref:MQDFramework.Logging.ILog>. With a `null` log the patches are still applied and reported, only nothing is logged.
+- Optionally an <xref:MQDFramework.Logging.ILog>; the `log` argument may be `null`.
 
 ## Steps
 
@@ -33,8 +33,8 @@ protected override void ApplyPatches(Harmony harmony)
 }
 ```
 
-4. Read the report. It has one `PatchResult` per class, in the order you passed them: `Name` is the class, `Applied` tells whether it applied, and `Error` holds the message when it did not. `Applied` can be `true` while `Error` still carries a note, so check `Error` as well when you need every detail. `AppliedCount` and `FailedCount` give the totals.
+4. Read the returned <xref:MQDFramework.Diagnostics.PatchReport>. It has one <xref:MQDFramework.Diagnostics.PatchResult> per class, in the order you passed them. Check `Applied`, and read `Error` for the reason. All fields, including the note an applied class can carry, are in [Diagnostics formats](../reference/diagnostics-formats.md).
 5. Read the log. Each failed class logs an error with its reason, and one summary line closes the call. The outcome of every situation, the exact log texts and what a rollback does are in [Diagnostics formats](../reference/diagnostics-formats.md).
-6. If a class failed, fix it and apply that class again on its own. The classes that applied stay applied.
+6. If a class failed, fix it and rebuild the mod. Run it in the game again to see the new report.
 
-`SafePatch` throws `ArgumentNullException` only for a `null` Harmony instance; a `null` list of classes is treated as empty. Whether Harmony isolates a failing patch the same way in a running game is unverified, see [Status and known issues](../reference/status-and-known-issues.md).
+Whether Harmony isolates a failing patch the same way in a running game is unverified, see [Status and known issues](../reference/status-and-known-issues.md).

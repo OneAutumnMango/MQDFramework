@@ -14,7 +14,7 @@ Print the fields and properties of any object as indented text with <xref:MQDFra
 ## Steps
 
 1. Add `using MQDFramework.Diagnostics;` to the file.
-2. Call `ReflectionDumper.Dump(target)`. It returns the text, without a trailing newline. A `null` target gives the string `"null"`.
+2. Call `ReflectionDumper.Dump(target)`. It returns the text; the exact return values are in [Diagnostics formats](../reference/diagnostics-formats.md).
 3. Write the text somewhere you can read it, for example the log:
 
 ```csharp
