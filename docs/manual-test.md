@@ -15,6 +15,18 @@ Record the result next to each item (`PASS`, `FAIL` with notes, or `NOT RUN`).
 4. The old framework (`com.magequit.modframework`) is bound to F5 and can be loaded at the
    same time; MQDFramework uses F6 by default and a different plugin GUID, so they do not clash.
 
+## Hot-reload setup
+
+Needed for M6 and M7 (ask the user before installing anything in the game folder):
+
+1. Download ScriptEngine from the BepInEx.Debug releases (`ScriptEngine.dll`) and put it in `BepInEx/plugins`.
+2. Put `SampleMod.dll` (built from `samples/SampleMod`) in `BepInEx/scripts`, not in `plugins`.
+   To have each build copy it there, set `ScriptsDeployDir` in `Directory.Build.props.user`
+   (see `Directory.Build.props.user.example`); only `SampleMod.dll` is copied.
+3. Enable auto-reload in ScriptEngine's config (`BepInEx/config/com.bepis.bepinex.scriptengine.cfg`,
+   `EnableFileSystemWatcher = true`), then launch the game. `MQDFramework.dll` and
+   `MQDFramework.Core.dll` stay in `plugins` and are not reloaded.
+
 ## Checklist
 
 ### M1: plugin loads
@@ -47,3 +59,12 @@ Record the result next to each item (`PASS`, `FAIL` with notes, or `NOT RUN`).
 - With many registered entries the window scrolls at 800 px height instead of growing off-screen.
 - Status: `NOT RUN`
 
+### M6: hot reload picks up a new build
+
+- Edit the label in `samples/SampleMod/SampleModPlugin.cs` to `Sample build 2` and rebuild (output copied to `BepInEx/scripts`) without restarting the game: the overlay shows `Sample build 2` and `LogOutput.log` shows exactly one "Sample Module loaded" per reload.
+- Status: `NOT RUN`
+
+### M7: repeated reloads leave no stale entries
+
+- Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the log shows "Sample Module unloaded" then "Sample Module loaded" for each reload (no duplicates, no stale entries).
+- Status: `NOT RUN`
