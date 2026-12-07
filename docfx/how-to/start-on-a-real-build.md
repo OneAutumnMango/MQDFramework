@@ -1,8 +1,17 @@
 ---
-title: First day with a real build
+title: Start on a real game build
 ---
 
-# First day with a real build
+# Start on a real game build
+
+Check a real Unity game in order, from its engine version to a first look at its objects, before you write any game-specific code.
+
+## Prerequisites
+
+- A Unity game you own, installed on your machine.
+- The framework source (see [Install BepInEx and the framework](install-framework.md)).
+
+## Steps
 
 Do these in order. Do not write game-specific code until step 5 says you may.
 
@@ -11,9 +20,7 @@ Do these in order. Do not write game-specific code until step 5 says you may.
    must exist. An IL2CPP game (`GameAssembly.dll`, no `Assembly-CSharp.dll`) is out of scope.
 2. [ ] If the game is not net472-compatible, change `UnityTargetFramework` and `UnityVersion`
    in `Directory.Build.props`. They are defined only there.
-3. [ ] Install BepInEx 5 and confirm the shell loads: run manual checks M1 to M5 from
-   `docs/manual-test.md` in the repository and record the results there (`PASS`, `FAIL` with notes, or `NOT RUN`).
-   See [Testing](testing.md#manual-in-game-checks) for what each check covers.
+3. [ ] Install BepInEx 5 and confirm the shell loads: run manual checks M1 to M5 (see [Run the manual in-game checks](run-manual-checks.md)) and record the results in [Status and known issues](../reference/status-and-known-issues.md) (`PASS`, `FAIL` with notes, or `NOT RUN`). To install, see [Install BepInEx and the framework](install-framework.md).
 4. [ ] Decompile `Assembly-CSharp.dll` (for example with ILSpy). Check for obfuscation
    (unreadable or meaningless type and member names) and for anti-cheat (EasyAntiCheat,
    BattlEye or Denuvo files in the game folder).
@@ -23,6 +30,7 @@ Do these in order. Do not write game-specific code until step 5 says you may.
    <xref:MQDFramework.Helpers.SceneDumper> and <xref:MQDFramework.Diagnostics.ReflectionDumper> on the game's
    objects. The overlay's Tools panel only runs the scene dump (text or JSON) and the dump of the
    framework's own overlay settings; it does not call `ReflectionDumper` on game objects.
-   See [Debugging helpers](debugging-helpers.md).
+   See [Find objects in the running game](find-objects.md), [Dump the scene hierarchy](dump-a-scene.md)
+   and [Dump the fields and properties of an object](dump-a-type.md).
 7. [ ] Design the <xref:MQDFramework.Game.IGameBridge> members from what steps 4 and 6 found, never before.
    Reference game DLLs only from the gitignored `lib/` folder.

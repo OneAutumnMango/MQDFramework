@@ -1,0 +1,29 @@
+---
+title: Dump the fields and properties of an object
+---
+
+# Dump the fields and properties of an object
+
+Print the fields and properties of any object as indented text with <xref:MQDFramework.Diagnostics.ReflectionDumper>, to learn what a game object holds.
+
+## Prerequisites
+
+- A mod project that references `MQDFramework.Core.dll` (see [Write your first mod](../tutorials/first-mod.md)). `ReflectionDumper` is in the Core library and needs no Unity.
+- The object you want to look at. To get one from the running game, see [Find objects in the running game](find-objects.md).
+
+## Steps
+
+1. Add `using MQDFramework.Diagnostics;` to the file.
+2. Call `ReflectionDumper.Dump(target)`. It returns the text, without a trailing newline. A `null` target gives the string `"null"`.
+3. Write the text somewhere you can read it, for example the log:
+
+```csharp
+string text = ReflectionDumper.Dump(target);
+Logger.LogInfo("State of target:\n" + text);
+```
+
+4. To see more or less, pass a <xref:MQDFramework.Diagnostics.ReflectionDumpOptions> as the second argument and set the limit you want to change, for example `new ReflectionDumpOptions { MaxDepth = 4 }`. The options, their defaults and the hard caps are in [Diagnostics formats](../reference/diagnostics-formats.md).
+5. Read the output with the format description in [Diagnostics formats](../reference/diagnostics-formats.md), which covers nested objects, collections and the markers for cycles and failing getters.
+6. Dump objects whose getters and enumerators you understand, and keep the depth small. The dump runs every property getter and enumerates every collection it reaches, and those can have side effects or be expensive on game objects.
+
+To see the output format without a game object, click "Dump overlay settings" in the "MQDFramework Tools" section of the overlay. It dumps the framework's own settings and logs the result; the panel never dumps game objects (see [Overlay and UI](../reference/overlay-and-ui.md)). The dumper is unverified in a running game, see [Status and known issues](../reference/status-and-known-issues.md).

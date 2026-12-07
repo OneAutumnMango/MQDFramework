@@ -15,3 +15,9 @@ How-to guides give the steps for one specific goal. Use them when you already kn
 - [Write a module](write-a-module.md): create a Harmony module and register and load it.
 - [Set up hot reload](set-up-hot-reload.md): configure ScriptEngine, deploy a mod to the scripts folder and use a mod without `ReloadableMod`.
 - [Make a mod reload-safe](make-a-mod-reload-safe.md): clean up everything a mod creates so a reload leaves nothing behind.
+- [Find objects in the running game](find-objects.md): find scene objects by type, name or path.
+- [Dump the scene hierarchy](dump-a-scene.md): write the scene hierarchy to a text or JSON file from the overlay or from code.
+- [Dump the fields and properties of an object](dump-a-type.md): print an object's members as text.
+- [Apply a patch safely](apply-a-patch-safely.md): apply Harmony patch classes one at a time and read the report.
+- [Troubleshoot problems](troubleshoot.md): fixes for the framework not loading, a silent overlay key, an empty log panel and reload errors.
+- [Start on a real game build](start-on-a-real-build.md): check a real game's engine, loader and anti-cheat before writing game code.

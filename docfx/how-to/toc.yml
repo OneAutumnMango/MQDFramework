@@ -14,3 +14,15 @@
   href: set-up-hot-reload.md
 - name: Make a mod reload-safe
   href: make-a-mod-reload-safe.md
+- name: Find objects in the running game
+  href: find-objects.md
+- name: Dump the scene hierarchy
+  href: dump-a-scene.md
+- name: Dump the fields and properties of an object
+  href: dump-a-type.md
+- name: Apply a patch safely
+  href: apply-a-patch-safely.md
+- name: Troubleshoot problems
+  href: troubleshoot.md
+- name: Start on a real game build
+  href: start-on-a-real-build.md
