@@ -560,17 +560,17 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** any game-specific API; the bridge's members are designed only after decompiling a real build.
 
-- [ ] **Step 1: Write the two source files** with an XML doc comment on each stating: "Intentionally empty. Members are designed after decompiling a real build of the target game."
+- [x] **Step 1: Write the two source files** with an XML doc comment on each stating: "Intentionally empty. Members are designed after decompiling a real build of the target game."
 
-- [ ] **Step 2: Write `src/MQDFramework.Game/README.md`** (content step): what belongs here (wrappers around game classes, game-specific Harmony patches as `HarmonyModule`s), what does not (generic helpers → `MQDFramework`), the rule that game DLLs are referenced from the gitignored `lib/` folder only.
+- [x] **Step 2: Write `src/MQDFramework.Game/README.md`** (content step): what belongs here (wrappers around game classes, game-specific Harmony patches as `HarmonyModule`s), what does not (generic helpers → `MQDFramework`), the rule that game DLLs are referenced from the gitignored `lib/` folder only.
 
-- [ ] **Step 3: Write `docs/first-day-with-a-real-build.md`** (content step), a checklist: (1) check the game's Unity version (`globalgamemanagers`/`UnityPlayer.dll` file version) and that it is Mono (`Managed/Assembly-CSharp.dll` exists); (2) if not net472-compatible, change `UnityTargetFramework`/`UnityVersion` in `Directory.Build.props`; (3) install BepInEx 5 and confirm the shell loads (manual checks M1–M5 from `docs/manual-test.md`); (4) decompile `Assembly-CSharp.dll` (ILSpy) and check for obfuscation (unreadable names) and anti-cheat (EasyAntiCheat/BattlEye/Denuvo files); (5) commit to the game layer only if unobfuscated and no anti-cheat; (6) use `SceneDumper` and `ReflectionDumper` on the live game to map objects; (7) design `IGameBridge` members from what was found, never before.
+- [x] **Step 3: Write `docs/first-day-with-a-real-build.md`** (content step), a checklist: (1) check the game's Unity version (`globalgamemanagers`/`UnityPlayer.dll` file version) and that it is Mono (`Managed/Assembly-CSharp.dll` exists); (2) if not net472-compatible, change `UnityTargetFramework`/`UnityVersion` in `Directory.Build.props`; (3) install BepInEx 5 and confirm the shell loads (manual checks M1–M5 from `docs/manual-test.md`); (4) decompile `Assembly-CSharp.dll` (ILSpy) and check for obfuscation (unreadable names) and anti-cheat (EasyAntiCheat/BattlEye/Denuvo files); (5) commit to the game layer only if unobfuscated and no anti-cheat; (6) use `SceneDumper` and `ReflectionDumper` on the live game to map objects; (7) design `IGameBridge` members from what was found, never before.
 
-- [ ] **Step 4: Update the root `README.md`** with the real status (what is built, how to build/test/deploy, link to `docs/manual-test.md`).
+- [x] **Step 4: Update the root `README.md`** with the real status (what is built, how to build/test/deploy, link to `docs/manual-test.md`).
 
-- [ ] **Step 5: Verify** — `dotnet build MQDFramework.sln -c Release` and `dotnet test tests/MQDFramework.Tests -c Release` — Expected `0 Error(s)` and all tests pass. Then run `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected exit 0 (run `dotnet format MQDFramework.sln --severity warn` to fix, then commit the fixes).
+- [x] **Step 5: Verify** — `dotnet build MQDFramework.sln -c Release` and `dotnet test tests/MQDFramework.Tests -c Release` — Expected `0 Error(s)` and all tests pass. Then run `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected exit 0 (run `dotnet format MQDFramework.sln --severity warn` to fix, then commit the fixes).
 
-- [ ] **Step 6: Tick milestone 6 in `PROGRESS.md`, commit** `Add Game placeholder and first-day docs`
+- [x] **Step 6: Tick milestone 6 in `PROGRESS.md`, commit** `Add Game placeholder and first-day docs`
 
 ---
 
