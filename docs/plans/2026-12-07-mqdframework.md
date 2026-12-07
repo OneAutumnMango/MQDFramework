@@ -527,22 +527,22 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** `ObjectFinder` and `SceneDumper` see only scene objects (not prefab assets or other non-scene objects); `FindByPath` matches the slash-joined names exactly and returns the first match when names are duplicated. Dumps are run on demand, never automatically.
 
-- [ ] **Step 1: Implement `SafePatch.Apply`.** For each type, call `harmony.CreateClassProcessor(type).Patch()` inside try/catch; record a `PatchResult` (applied or the exception message), log each failure at Error and one summary line at Info (`Applied X/Y patches, Z failed`); never stop on a failure; return the report.
+- [x] **Step 1: Implement `SafePatch.Apply`.** For each type, call `harmony.CreateClassProcessor(type).Patch()` inside try/catch; record a `PatchResult` (applied or the exception message), log each failure at Error and one summary line at Info (`Applied X/Y patches, Z failed`); never stop on a failure; return the report.
 
-- [ ] **Step 2: Implement `ObjectFinder`.** Enumerate `Resources.FindObjectsOfTypeAll<GameObject>()` (or `<T>()`), keeping only objects with `go.scene.IsValid()` (this excludes assets/prefabs and includes `DontDestroyOnLoad` and inactive objects) and skipping destroyed objects (`obj == null` using Unity's overloaded comparison). When `includeInactive` is false, filter by `activeInHierarchy`. `GetPath` joins ancestor names with `/`.
+- [x] **Step 2: Implement `ObjectFinder`.** Enumerate `Resources.FindObjectsOfTypeAll<GameObject>()` (or `<T>()`), keeping only objects with `go.scene.IsValid()` (this excludes assets/prefabs and includes `DontDestroyOnLoad` and inactive objects) and skipping destroyed objects (`obj == null` using Unity's overloaded comparison). When `includeInactive` is false, filter by `activeInHierarchy`. `GetPath` joins ancestor names with `/`.
 
-- [ ] **Step 3: Implement `SceneDumper`.** `BuildNodes` creates `SceneNode`s from root GameObjects of every valid scene up to `maxDepth` (component names = `GetType().Name` of non-null components; skip null/missing components), then `Dump` formats via `SceneNodeFormatter`. `BuildNodes`/`Dump` pass the caller's depth through to `SceneNodeFormatter`, which clamps it to 256 (document this on the method). `DumpToFile` creates the directory and writes UTF-8, returning the full path; failures are caught, logged, and return `null`.
+- [x] **Step 3: Implement `SceneDumper`.** `BuildNodes` creates `SceneNode`s from root GameObjects of every valid scene up to `maxDepth` (component names = `GetType().Name` of non-null components; skip null/missing components), then `Dump` formats via `SceneNodeFormatter`. `BuildNodes`/`Dump` pass the caller's depth through to `SceneNodeFormatter`, which clamps it to 256 (document this on the method). `DumpToFile` creates the directory and writes UTF-8, returning the full path; failures are caught, logged, and return `null`.
 
-- [ ] **Step 4: Implement `ToolsPanel`.** Registers a UI entry "MQDFramework Tools" (priority 900) with buttons: "Dump scene (text)", "Dump scene (JSON)" (each logs the written file path), and "Dump overlay settings" (logs `ReflectionDumper.Dump(FrameworkPlugin.Settings)`). Each button handler wraps its work in try/catch → log (`ReflectionDumper.Dump` can throw `TypeLoadException` on odd Mono types). Registered from `FrameworkPlugin.Awake`.
+- [x] **Step 4: Implement `ToolsPanel`.** Registers a UI entry "MQDFramework Tools" (priority 900) with buttons: "Dump scene (text)", "Dump scene (JSON)" (each logs the written file path), and "Dump overlay settings" (logs `ReflectionDumper.Dump(FrameworkPlugin.Settings)`). Each button handler wraps its work in try/catch → log (`ReflectionDumper.Dump` can throw `TypeLoadException` on odd Mono types). Registered from `FrameworkPlugin.Awake`.
 
-- [ ] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
+- [x] **Step 5: Add manual checklist items to `docs/manual-test.md`:**
   - **M8** "Dump scene (text)" writes a file under `BepInEx/MQDFramework/dumps`, containing inactive objects marked `[inactive]` and `DontDestroyOnLoad` objects (e.g. `MQDFrameworkOverlay`); the JSON file parses with any JSON validator.
   - **M9** In a scene with >20000 objects (or with MaxNodes lowered to 50 temporarily), the dump ends with `(truncated: N nodes omitted)` and the game does not freeze noticeably.
   - **M10** `SafePatch` check: in `SampleMod`, temporarily add a patch class targeting a non-existent method; the log shows one Error for it, an `Applied X/Y` summary, and the other patches still apply.
 
-- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M8–M10** (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
+- [ ] **Step 6: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M8–M10 (PENDING — controller/user, in-game)** (with the user's go-ahead); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
-- [ ] **Step 7: Tick milestone 5 in `PROGRESS.md`, commit** `Add SafePatch, ObjectFinder, SceneDumper and Tools panel`
+- [x] **Step 7: Tick milestone 5 in `PROGRESS.md`, commit** `Add SafePatch, ObjectFinder, SceneDumper and Tools panel`
 
 ---
 
