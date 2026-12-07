@@ -22,7 +22,8 @@ namespace MQDFramework.Helpers
         /// <summary>
         /// Builds nodes for the root objects of every loaded scene plus the <c>DontDestroyOnLoad</c> objects,
         /// down to <paramref name="maxDepth"/> (roots are depth 0), without a node limit. Components are listed
-        /// by type name; missing components are skipped. <see cref="SceneNodeFormatter"/> clamps the depth to 256
+        /// by type name; missing components are skipped. <see cref="SceneNode.Active"/> is the object's <c>activeSelf</c>,
+        /// not its active-in-hierarchy state, so children of an inactive parent show as active. <see cref="SceneNodeFormatter"/> clamps the depth to 256
         /// when formatting, so deeper levels never show up in a dump.
         /// </summary>
         /// <param name="maxDepth">Deepest level included; a negative value yields no nodes.</param>

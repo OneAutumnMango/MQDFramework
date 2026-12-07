@@ -11,7 +11,10 @@ namespace MQDFramework.Diagnostics
         /// <summary>Display name of the node.</summary>
         public string Name;
 
-        /// <summary>Whether the node is active. Defaults to <c>true</c>.</summary>
+        /// <summary>
+        /// Whether the node itself is active. Defaults to <c>true</c>. The plugin's <c>SceneDumper</c> fills it from
+        /// <c>activeSelf</c>, not active-in-hierarchy, so a child of an inactive parent is still reported as active.
+        /// </summary>
         public bool Active = true;
 
         /// <summary>Type names of the components attached to the node.</summary>

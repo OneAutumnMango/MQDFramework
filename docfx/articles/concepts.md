@@ -32,7 +32,7 @@ Code that needs `UnityEngine` or `HarmonyLib` therefore lives in the plugin proj
 
 ## Data flow
 
-1. BepInEx loads <xref:MQDFramework.FrameworkPlugin>. Its `Awake` binds the config, hooks log capture into a ring buffer, creates the `ModManager` and `ModUIRegistry`, creates the overlay game object (kept alive with `DontDestroyOnLoad`) and logs `MQDFramework 0.1.0 loaded`.
+1. BepInEx loads <xref:MQDFramework.FrameworkPlugin>. Its `Awake` binds the config, hooks log capture into a ring buffer, creates the `ModManager` and `ModUIRegistry`, creates the overlay game object (kept alive with `DontDestroyOnLoad`) and logs `MQDFramework <version> loaded`, with the version from its `[BepInPlugin]` attribute.
 2. Mods are separate plugins that depend on the framework GUID. They register themselves with `ModManager.RegisterMod` (modules) and `ModUIRegistry.RegisterMod` (overlay section). <xref:MQDFramework.Reload.ReloadableMod> does both in one call.
 3. The user presses the toggle key and the overlay draws each registered entry. Loading or unloading a module calls `ModuleManager.LoadModule` / `UnloadModule`; a Harmony-based module applies or removes its patches, typically through <xref:MQDFramework.Patching.SafePatch>. Results appear in the log panel.
 4. With BepInEx ScriptEngine, rebuilding a mod DLL destroys the old plugin instance, `ReloadableMod` cleans up everything it created, and the new DLL loads and registers again. See [Hot reload](hot-reload.md).

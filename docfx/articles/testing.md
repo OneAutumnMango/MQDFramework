@@ -33,7 +33,7 @@ Not covered by unit tests, because they need Unity or Harmony in a running game:
 
 | Check | What it verifies |
 | --- | --- |
-| M1 | The plugin loads (`MQDFramework 0.1.0 loaded`, no errors in the log) |
+| M1 | The plugin loads (`MQDFramework <version> loaded`, no errors in the log) |
 | M2 | Overlay toggle, drag, and position persistence |
 | M3, M3b | Self-test entries, error isolation, and a throw inside open layout groups |
 | M4 | Log panel: level filter, clear, bounded buffer |

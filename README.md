@@ -36,4 +36,4 @@ The output is in `docfx/_site` (gitignored). See [docfx/README.md](docfx/README.
 
 ## Status of verification
 
-The three workflows (`ci.yml`, `release.yml`, `docs.yml` in `.github/workflows/`) exist but none of them has run: there is no remote yet. Build, unit tests, formatting and the docs build (`docfx metadata` and `docfx build --warningsAsErrors`) are verified locally. The in-game checks in [docs/manual-test.md](docs/manual-test.md) are NOT RUN pending a session on a local test bed, so nothing here is verified in a running game.
+The three workflows (`ci.yml`, `release.yml`, `docs.yml` in `.github/workflows/`) exist but none of them has run: there is no remote yet. Build, unit tests, formatting and the docs build (`docfx metadata` and `docfx build --warningsAsErrors`) are verified locally. The in-game checks in [docs/manual-test.md](docs/manual-test.md) are NOT RUN pending a session on a local test bed, so nothing here is verified in a running game. Known limitations and deferred items are listed in [docs/known-issues.md](docs/known-issues.md).

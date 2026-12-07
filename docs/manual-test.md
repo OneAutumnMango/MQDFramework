@@ -36,7 +36,7 @@ Needed for M6 and M7 (ask the user before installing anything in the game folder
 
 ### M1: plugin loads
 
-- Launch the game; `LogOutput.log` contains `MQDFramework 0.1.0 loaded` and no `[Error` lines from `MQDFramework`.
+- Launch the game; `LogOutput.log` contains `MQDFramework <version> loaded` (the version from `[BepInPlugin]` in `FrameworkPlugin.cs`, for example `MQDFramework 0.1.0 loaded`) and no `[Error` lines from `MQDFramework`.
 - Status: `NOT RUN`
 
 ### M2: overlay toggle, drag and position
@@ -67,11 +67,21 @@ Needed for M6 and M7 (ask the user before installing anything in the game folder
 ### M6: hot reload picks up a new build
 
 - Edit the label in `samples/SampleMod/SampleModPlugin.cs` to `Sample build 2` and rebuild (output copied to `BepInEx/scripts`) without restarting the game: the overlay shows `Sample build 2` and `LogOutput.log` shows exactly one "Sample Module loaded" per reload.
+- Both orders in which ScriptEngine may swap the plugin are handled (old instance destroyed first, or new instance added
+  first and the old one's deferred `OnDestroy` running later; see `docfx/articles/hot-reload.md`, "Reload order"). Note
+  which one happened: a line `'Sample Mod' took over the registration of an earlier build of this plugin` means the new
+  instance was added first; its absence means the old one was destroyed first.
 - Status: `NOT RUN`
 
 ### M7: repeated reloads leave no stale entries
 
-- Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the log shows "Sample Module unloaded" then "Sample Module loaded" for each reload (no duplicates, no stale entries). No `already registered by another mod` error appears in the log after the 5 reloads.
+- Reload 5 times: the overlay still lists exactly one "Sample Mod" section (present, not missing, and no duplicate
+  sections), and the log shows "Sample Module unloaded" then "Sample Module loaded" exactly once each per reload (no
+  duplicates, no stale entries), in either reload order. No `already registered by another mod` error appears in the log
+  after the 5 reloads.
+- SampleMod applies no Harmony patches, so this check does not cover patch survival across reloads (that a new build's
+  patches stay applied after the old build's cleanup). That is covered only by code review of the per-generation
+  Harmony ids.
 - Status: `NOT RUN`
 
 ### M8: scene dump files

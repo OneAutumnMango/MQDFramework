@@ -56,10 +56,10 @@ The same file has an optional `ScriptsDeployDir` for hot-reloading the sample mo
 Start the game and open `BepInEx/LogOutput.log` in the game folder (it is rewritten on every launch). Look for:
 
 ```
-[Info   :MQDFramework] MQDFramework 0.1.0 loaded
+[Info   :MQDFramework] MQDFramework <version> loaded
 ```
 
-The prefix is BepInEx's own formatting; the message is `MQDFramework 0.1.0 loaded`. If you see `MQDFramework failed to initialize` instead, the message that follows names the failure. The loaded line does not mean the in-game checks passed; it only means `Awake` finished.
+The prefix is BepInEx's own formatting; the message is `MQDFramework <version> loaded`, where `<version>` is the plugin version from `[BepInPlugin]` (for example `MQDFramework 0.1.0 loaded`). If you see `MQDFramework failed to initialize` instead, the message that follows names the failure. The loaded line does not mean the in-game checks passed; it only means `Awake` finished.
 
 Also, the config file `BepInEx/config/com.mqdframework.core.cfg` should now exist; see [Configuration](configuration.md).
 

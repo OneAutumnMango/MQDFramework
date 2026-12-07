@@ -57,6 +57,8 @@ The time stamp is the local time in invariant formatting. Files are UTF-8 withou
 
 One line per node, indented two spaces per level: the name, then ` [inactive]` for an inactive object, then the component type names in parentheses.
 
+`[inactive]` (and `active` in JSON) reflects the object's own `activeSelf` flag, not whether it is active in the hierarchy: a child of an inactive parent, such as `Button` below, is shown without `[inactive]` even though it is not active in the scene.
+
 ```
 Main Camera (Transform, Camera)
 Canvas (RectTransform, Canvas)
