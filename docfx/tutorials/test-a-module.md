@@ -6,7 +6,7 @@ title: Unit-test a module without a game
 
 In this tutorial you create an xUnit project that references only `MQDFramework.Core.dll`, copy the two test fakes, and write one test of a module whose load fails. You finish with `dotnet test` reporting the test as passed. No game, Unity, BepInEx or Harmony is involved.
 
-You need the .NET SDK and a copy of the MQDFramework source folder (see [Install BepInEx and the framework](../how-to/install-framework.md) for how to get it, and [Compatibility](../reference/compatibility.md) for supported versions). On Windows `dotnet test` runs the project on the .NET Framework runtime. The module types are described in [Modules and mods](../reference/modules-and-mods.md).
+You need the .NET SDK and a copy of the MQDFramework source folder (see [Install BepInEx and the framework](../how-to/install-framework.md) for how to get it, and [Compatibility](../reference/compatibility.md) for supported versions). The paths and commands in this tutorial assume Windows, where `dotnet test` runs the project on the .NET Framework runtime. The module types are described in [Modules and mods](../reference/modules-and-mods.md).
 
 ## 1. Build the framework
 
@@ -16,7 +16,7 @@ In the MQDFramework source folder, run:
 dotnet build MQDFramework.sln -c Release
 ```
 
-The output ends with `Build succeeded.` and `0 Error(s)`. This file now exists, relative to that folder:
+The output contains `Build succeeded.` and `0 Error(s)`. This file now exists, relative to that folder:
 
 - `src/MQDFramework.Core/bin/Release/netstandard2.0/MQDFramework.Core.dll`
 
@@ -52,7 +52,7 @@ Replace `C:\path\to\MQDFramework` with the full path you noted in step 1. Then r
 dotnet restore
 ```
 
-The output ends with `Restored` followed by the path of `ModuleTests.csproj`.
+The output contains `Restored` followed by the path of `ModuleTests.csproj`.
 
 ## 3. Copy the fakes
 
@@ -70,7 +70,7 @@ Run:
 dotnet build
 ```
 
-The output ends with `0 Error(s)`.
+The output contains `0 Error(s)`.
 
 ## 4. Add a module that fails to load
 
@@ -118,13 +118,15 @@ namespace ModuleTests
 }
 ```
 
-Run `dotnet build`. The output ends with `0 Error(s)`.
+Run `dotnet build`. The output contains `0 Error(s)`.
 
 ## 5. Write the test
 
 Paste this test inside the `LoadFailureTests` class, after `NewContext`:
 
 [!code-csharp[](../../tests/MQDFramework.Tests/Modding/BaseModuleTests.cs#failing-load-test)]
+
+Run `dotnet build`. The output contains `0 Error(s)`.
 
 ## 6. Run the test
 
@@ -134,7 +136,7 @@ Run:
 dotnet test
 ```
 
-The output ends with a line like the following, and the exit code is 0:
+The output contains a line like the following, and the exit code is 0:
 
 ```
 Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1
