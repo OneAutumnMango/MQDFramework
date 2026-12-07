@@ -31,4 +31,4 @@ Publish a new version of the framework by bumping the version, moving the change
 
 ## If the release workflow fails
 
-If the tag does not match the plugin version, delete the tag locally and on the remote, fix the version, commit, and tag again. Re-running a failed tag release also fails on the existing release; see [Status and known issues](../reference/status-and-known-issues.md).
+If the version check step fails, no release was created, because that step runs before the release is created. Delete the tag (`git tag -d <tag>`, `git push origin --delete <tag>`) and push the correct tag. Re-running a failed tag release also fails on the existing release if a release was already created; see [Status and known issues](../reference/status-and-known-issues.md).

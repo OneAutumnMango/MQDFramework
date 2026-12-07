@@ -4,7 +4,7 @@ title: Run the manual in-game checks
 
 # Run the manual in-game checks
 
-Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the [unit tests](run-unit-tests.md) cannot: the overlay, UI components, log panel, hot reload, scene dumps, `SafePatch` and the config binding. CI cannot run them either, because they need a game.
+Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the [unit tests](run-unit-tests.md) cannot: the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch> and the config binding. CI cannot run them either, because they need a game.
 
 | Check | What it verifies |
 | --- | --- |
@@ -18,7 +18,7 @@ Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 install
 | M7 | Repeated reloads leave no stale entries |
 | M8 | Scene dump files |
 | M9 | Dumps stay bounded in large scenes |
-| M10 | `SafePatch` isolates a bad patch |
+| M10 | <xref:MQDFramework.Patching.SafePatch> isolates a bad patch |
 
 ## Prerequisites
 
