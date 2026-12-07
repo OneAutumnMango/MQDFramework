@@ -672,15 +672,15 @@ Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Mod
 
 **Does NOT cover:** tutorials for game-specific modding (no game API exists yet); translated docs.
 
-- [ ] **Step 1: Write failing test** `ConfigurationDocsTests` — locates the repo root by walking up from `AppContext.BaseDirectory` to the folder containing `MQDFramework.sln`, reads `docfx/articles/configuration.md`, and asserts:
+- [x] **Step 1: Write failing test** `ConfigurationDocsTests` — locates the repo root by walking up from `AppContext.BaseDirectory` to the folder containing `MQDFramework.sln`, reads `docfx/articles/configuration.md`, and asserts:
   - `Every_FrameworkSettings_member_has_a_row` (each public field/property of `FrameworkSettings` appears as a table row starting `` | `Name` | ``)
   - `Documented_default_matches_FrameworkSettings_default` (the row's second cell is `` `<default>` `` using invariant formatting: `F6`, `20`, `500`, `800`, `1000`, `Info`, `false`)
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (file missing / rows missing).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (file missing / rows missing).
 
-- [ ] **Step 3: Add `#region` markers** to `SampleModPlugin.cs` (`register-mod`, `draw-ui`, `harmony-module`) so articles include real, compiled code with `[!code-csharp[](../../samples/SampleMod/SampleModPlugin.cs#register-mod)]`. Confirm `dotnet build MQDFramework.sln -c Release` still passes.
+- [x] **Step 3: Add `#region` markers** to `SampleModPlugin.cs` (`register-mod`, `draw-ui`, `harmony-module`) so articles include real, compiled code with `[!code-csharp[](../../samples/SampleMod/SampleModPlugin.cs#register-mod)]`. Confirm `dotnet build MQDFramework.sln -c Release` still passes.
 
-- [ ] **Step 4: Write the articles** (content step). Required content per article — every first mention of an API type uses `<xref:Full.Type.Name>`:
+- [x] **Step 4: Write the articles** (content step). Required content per article — every first mention of an API type uses `<xref:Full.Type.Name>`:
   - `getting-started.md`: prerequisites (Unity Mono game, BepInEx 5.4.x, .NET SDK); installing BepInEx; installing the framework from a release zip (both DLLs in `BepInEx/plugins/MQDFramework/`); building from source; `DeployDir` setup; confirming the load line `MQDFramework 0.1.0 loaded` in `LogOutput.log`; pressing F6.
   - `concepts.md`: the three projects and dependency direction, why Core is Unity-free, the data flow from the spec (steps 1–4), glossary (mod, module, patch context, overlay entry).
   - `writing-a-mod.md`: creating a plugin project (net472, package refs, `[BepInDependency("com.mqdframework.core")]`), a first mod end-to-end using the sample's `register-mod`/`draw-ui` regions, deploying, seeing it in the overlay.
@@ -695,16 +695,16 @@ Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Mod
   - `first-day-with-a-real-build.md`: moved as-is, plus a front-matter title.
   - `toc.yml` lists the articles in the order above; add `Articles`/`API Reference` links to `docfx/index.md` and a docs link in `README.md`.
 
-- [ ] **Step 5: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass, including the two docs tests.
+- [x] **Step 5: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass, including the two docs tests.
 
-- [ ] **Step 6: Verify docs build and content accuracy**
+- [x] **Step 6: Verify docs build and content accuracy**
 
 Run: `docfx build docfx/docfx.json --warningsAsErrors` — Expected: exit 0 (no broken links, xrefs or code-include regions). Open `docfx/_site/index.html` and one article in the browser and confirm the sample code renders and API links resolve.
 Then re-read `overlay-and-ui.md`, `hot-reload.md` and `debugging-helpers.md` against the actual signatures in `src/` and fix any mismatch.
 
-- [ ] **Step 7: Run** `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected: exit 0.
+- [x] **Step 7: Run** `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected: exit 0.
 
-- [ ] **Step 8: Tick milestone 9 in `PROGRESS.md`, commit** `Add thorough documentation`
+- [x] **Step 8: Tick milestone 9 in `PROGRESS.md`, commit** `Add thorough documentation`
 
 ---
 
