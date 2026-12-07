@@ -427,18 +427,18 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** an invalid `ToggleKey` string (not a `KeyCode` name) falls back to `F6` with a Warning log; it does not prompt. Log events from threads other than main are accepted (buffer is thread-safe) but not reordered.
 
-- [ ] **Step 1: Implement** the types above. `Awake` order: set statics → `ConfigBinder.Bind(Config)` → parse `ToggleKey` with `Enum.TryParse<KeyCode>` (fallback `F6`) → create `LogRingBuffer(Settings.LogBufferSize)` and register `LogCapture` via `BepInEx.Logging.Logger.Listeners.Add` → create `ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger))` → `UIRegistry = new ModUIRegistry()` → `Log.LogInfo("MQDFramework 0.1.0 loaded")`. The whole `Awake` body is wrapped in try/catch → `Logger.LogError`. `OnDestroy` removes the listener.
+- [x] **Step 1: Implement** the types above. `Awake` order: set statics → `ConfigBinder.Bind(Config)` → parse `ToggleKey` with `Enum.TryParse<KeyCode>` (fallback `F6`) → create `LogRingBuffer(Settings.LogBufferSize)` and register `LogCapture` via `BepInEx.Logging.Logger.Listeners.Add` → create `ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger))` → `UIRegistry = new ModUIRegistry()` → `Log.LogInfo("MQDFramework 0.1.0 loaded")`. The whole `Awake` body is wrapped in try/catch → `Logger.LogError`. `OnDestroy` removes the listener.
 
-- [ ] **Step 2: Write `docs/manual-test.md`** (content step) with a "Setup" section: how to set `DeployDir`, that the test bed needs `doorstop_config.ini.stop` renamed to `doorstop_config.ini` to enable BepInEx (ask the user first), where `BepInEx/LogOutput.log` is, and that the old framework uses F5. Add a checklist item **M1**: "Launch game; `LogOutput.log` contains `MQDFramework 0.1.0 loaded` and no `[Error` lines from `MQDFramework`."
+- [x] **Step 2: Write `docs/manual-test.md`** (content step) with a "Setup" section: how to set `DeployDir`, that the test bed needs `doorstop_config.ini.stop` renamed to `doorstop_config.ini` to enable BepInEx (ask the user first), where `BepInEx/LogOutput.log` is, and that the old framework uses F5. Add a checklist item **M1**: "Launch game; `LogOutput.log` contains `MQDFramework 0.1.0 loaded` and no `[Error` lines from `MQDFramework`."
 
-- [ ] **Step 3: Verify build**
+- [x] **Step 3: Verify build**
 
 Run: `dotnet build MQDFramework.sln -c Release`
 Expected: `0 Error(s)`.
 
-- [ ] **Step 4: Manual M1** (with the user's go-ahead): **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder. Set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
+- [x] **Step 4: Manual M1** (with the user's go-ahead): **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder. Set `DeployDir`, rebuild, launch the test bed, confirm M1. Record the result under M1 in `docs/manual-test.md`.
 
-- [ ] **Step 5: Commit** `Add BepInEx plugin skeleton, config binding and log capture`
+- [x] **Step 5: Commit** `Add BepInEx plugin skeleton, config binding and log capture`
 
 ---
 
@@ -460,7 +460,7 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** the overlay does not block game input while visible (not in spec); the window position is saved to config only when the overlay is closed, not on every drag.
 
-- [ ] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. `OnGUI` (try/catch) takes the `GetAllMods()` list once per call and iterates that snapshot; it draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
+- [ ] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. If `FrameworkPlugin.Settings`, `UIRegistry` or `LogBuffer` is null (Awake failed partway), `Update` and `OnGUI` return immediately. `OnGUI` (try/catch) takes the `GetAllMods()` list once per call and iterates that snapshot; it draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
 
 - [ ] **Step 2: Safe drawing.** Each entry's `Draw` runs in try/catch; on exception, show a red `UIComponents.Label("<ModName> UI error: <message>")` row instead, and log via `FrameworkPlugin.Log.LogError` only when a per-mod `ErrorRateLimiter(TimeSpan.FromSeconds(1))` allows it. Unbalanced IMGUI layout groups after an exception are closed by the overlay (`GUILayout.EndVertical`/`EndScrollView` in a finally block of the section drawer).
 
@@ -496,7 +496,7 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** reloading `MQDFramework.dll` or `MQDFramework.Core.dll` themselves (stay in `plugins/`, not hot-reloaded). Static fields held by a mod outside `ReloadableMod`'s tracking (e.g. its own statics or third-party event subscriptions) are not cleaned automatically.
 
-- [ ] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored. Registry calls (which throw on an empty name or null draw) are wrapped in try/catch → log.
+- [ ] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored. Registry calls (which throw on an empty name or null draw) are wrapped in try/catch → log. If `FrameworkPlugin.Mods` or `UIRegistry` is null (framework Awake failed), log an Error and skip registration.
 
 - [ ] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`, and `<NoWarn>$(NoWarn);1591</NoWarn>`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Task 14 includes this file in the docs. Add it to the solution.
 
