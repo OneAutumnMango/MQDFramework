@@ -8,5 +8,5 @@ lib/
 TestResults/
 coverage-report/
 dist/
-docfx/api/
+docfx/reference/api/
 docfx/_site/
