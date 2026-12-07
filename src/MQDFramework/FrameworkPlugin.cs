@@ -101,6 +101,7 @@ namespace MQDFramework
             {
                 UIRegistry.RegisterMod("MQDFramework Self-Test", "Checks that the overlay widgets work.", DrawSelfTest, 1000);
                 UIRegistry.RegisterMod("Self-Test (throws)", "Always throws; checks that errors stay isolated.", DrawThrowingSelfTest, 1001);
+                UIRegistry.RegisterMod("Self-Test (throws in group)", "Throws while layout groups are open; checks that the layout is restored.", DrawThrowingInGroupSelfTest, 1002);
             }
             catch (Exception ex)
             {
@@ -123,6 +124,14 @@ namespace MQDFramework
         private void DrawThrowingSelfTest()
         {
             throw new InvalidOperationException("Self-test failure (intentional).");
+        }
+
+        private void DrawThrowingInGroupSelfTest()
+        {
+            GUILayout.BeginVertical();
+            GUILayout.BeginHorizontal();
+            UIComponents.Label("About to throw inside two open groups.");
+            throw new InvalidOperationException("Self-test failure inside open layout groups (intentional).");
         }
 
         private void OnDestroy()

@@ -34,6 +34,7 @@ namespace MQDFramework.UI
         private bool _useScroll;
         private float _maxHeight;
         private bool _logExpanded;
+        private bool _warnedNoLayoutRecovery;
         private IReadOnlyList<ModUIEntry> _mods;
 
         /// <summary>Gets a value indicating whether the overlay window is currently shown.</summary>
@@ -263,17 +264,26 @@ namespace MQDFramework.UI
 
         /// <summary>
         /// Runs a draw callback in its own layout group. A throwing callback is replaced by a red error row and logged
-        /// at most once per second per name; the group is always closed so the rest of the window keeps working.
+        /// at most once per second per name; layout groups the callback left open are closed (see <see cref="LayoutGuard"/>)
+        /// and the group opened here is always closed, so the rest of the window keeps working.
         /// </summary>
         private void DrawGuarded(string name, Action draw)
         {
             GUILayout.BeginVertical();
+            var depth = LayoutGuard.Depth();
             try
             {
                 draw();
             }
             catch (Exception ex)
             {
+                // Close groups the callback left open before drawing the error row and before the finally below
+                // closes the group opened above; otherwise every outer End* call would be off by one.
+                if (!LayoutGuard.Restore(depth))
+                {
+                    WarnNoLayoutRecovery();
+                }
+
                 var message = ex.Message ?? ex.GetType().Name;
                 if (message.Length > MaxErrorMessageLength)
                 {
@@ -286,6 +296,28 @@ namespace MQDFramework.UI
             finally
             {
                 GUILayout.EndVertical();
+            }
+        }
+
+        private void WarnNoLayoutRecovery()
+        {
+            if (_warnedNoLayoutRecovery)
+            {
+                return;
+            }
+
+            _warnedNoLayoutRecovery = true;
+            try
+            {
+                var log = FrameworkPlugin.Log;
+                if (log != null)
+                {
+                    log.LogWarning("Mod layout recovery is unavailable on this Unity version; a mod UI that throws while it has layout groups open can break the overlay.");
+                }
+            }
+            catch
+            {
+                // Reporting a warning must never raise an error.
             }
         }
 

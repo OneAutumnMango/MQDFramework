@@ -32,6 +32,11 @@ Record the result next to each item (`PASS`, `FAIL` with notes, or `NOT RUN`).
 - With `EnableSelfTest = true`: the self-test widgets (button, toggle, slider) work; "Self-Test (throws)" shows a red error row, the rest of the window keeps working, and `LogOutput.log` has about one error per second for it, not one per frame.
 - Status: `NOT RUN`
 
+### M3b: throwing inside open layout groups
+
+- With `EnableSelfTest = true`: "Self-Test (throws in group)" shows a red error row; the rest of the window and the other mods keep working; `LogOutput.log` has no Unity layout errors ("EndLayoutGroup: BeginLayoutGroup must be called first" / "Invalid GUILayout state") beyond the rate-limited MQDFramework error line, and no "layout recovery is unavailable" warning.
+- Status: `NOT RUN`
+
 ### M4: log panel
 
 - The log panel shows the MQDFramework startup lines; the level filter hides lower levels; Clear empties it; the panel keeps working after the game logs 2000+ lines (buffer capped at 1000).
