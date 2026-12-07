@@ -16,6 +16,13 @@ namespace MQDFramework.Diagnostics
 
         /// <summary>Maximum number of nodes shown in total; further nodes are omitted. Defaults to 20000.</summary>
         public int MaxNodes = 20000;
+
+        /// <summary>
+        /// Number of nodes the caller already left out when it built the tree (for example to bound memory).
+        /// It is added to the omitted count shown in the <c>(truncated: N nodes omitted)</c> footer and the JSON
+        /// <c>truncated</c> field. Defaults to 0; negative values are treated as 0.
+        /// </summary>
+        public int OmittedNodes;
     }
 
     /// <summary>
@@ -181,7 +188,7 @@ namespace MQDFramework.Diagnostics
             var stack = new Stack<Frame>();
             stack.Push(new Frame { Node = null, Children = roots == null ? new List<SceneNode>() : new List<SceneNode>(roots), Depth = -1 });
             int shown = 0;
-            int omitted = 0;
+            int omitted = Math.Max(0, effective.OmittedNodes);
 
             while (stack.Count > 0)
             {

@@ -109,6 +109,18 @@ namespace MQDFramework.Tests.Diagnostics
         }
 
         [Fact]
+        public void OmittedNodes_is_added_to_the_truncated_count_in_text_and_json()
+        {
+            var roots = new[] { Node("A") };
+            var options = new SceneFormatOptions { OmittedNodes = 5 };
+
+            Assert.Equal("A\n(truncated: 5 nodes omitted)", SceneNodeFormatter.ToText(roots, options));
+            Assert.StartsWith("{\"truncated\":5,", SceneNodeFormatter.ToJson(roots, options));
+            Assert.Equal("A\n(truncated: 6 nodes omitted)", SceneNodeFormatter.ToText(new[] { Node("A", true, null, Node("B")) }, new SceneFormatOptions { MaxDepth = 0, OmittedNodes = 5 }));
+            Assert.Equal("A", SceneNodeFormatter.ToText(roots, new SceneFormatOptions { OmittedNodes = -3 }));
+        }
+
+        [Fact]
         public void ToText_without_truncation_has_no_footer()
         {
             var text = SceneNodeFormatter.ToText(new[] { Node("A", true, null, Node("B")) });
