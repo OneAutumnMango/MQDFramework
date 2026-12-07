@@ -496,17 +496,17 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** reloading `MQDFramework.dll` or `MQDFramework.Core.dll` themselves (stay in `plugins/`, not hot-reloaded). Static fields held by a mod outside `ReloadableMod`'s tracking (e.g. its own statics or third-party event subscriptions) are not cleaned automatically.
 
-- [ ] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored. Registry calls (which throw on an empty name or null draw) are wrapped in try/catch → log. If `FrameworkPlugin.Mods` or `UIRegistry` is null (framework Awake failed), log an Error and skip registration.
+- [x] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored. Registry calls (which throw on an empty name or null draw) are wrapped in try/catch → log. If `FrameworkPlugin.Mods` or `UIRegistry` is null (framework Awake failed), log an Error and skip registration.
 
-- [ ] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`, and `<NoWarn>$(NoWarn);1591</NoWarn>`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Task 14 includes this file in the docs. Add it to the solution.
+- [x] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`, and `<NoWarn>$(NoWarn);1591</NoWarn>`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Task 14 includes this file in the docs. Add it to the solution.
 
-- [ ] **Step 3: Document in `docs/manual-test.md`** a "Hot-reload setup" section: download ScriptEngine from the BepInEx.Debug releases, put `ScriptEngine.dll` in `BepInEx/plugins`, put `SampleMod.dll` in `BepInEx/scripts` (not `plugins`), enable `ScriptEngine` auto-reload in its config. Add checklist items:
+- [x] **Step 3: Document in `docs/manual-test.md`** a "Hot-reload setup" section: download ScriptEngine from the BepInEx.Debug releases, put `ScriptEngine.dll` in `BepInEx/plugins`, put `SampleMod.dll` in `BepInEx/scripts` (not `plugins`), enable `ScriptEngine` auto-reload in its config. Add checklist items:
   - **M6** Edit the label to `Sample build 2`, rebuild (output copied to `BepInEx/scripts`), without restarting the game: the overlay shows `Sample build 2` and the log shows exactly one "Sample Module loaded" per reload.
   - **M7** Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the "Sample Module" shows as unloaded then loaded (no duplicates, no stale entries).
 
-- [ ] **Step 4: Build** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M6, M7** (with the user's go-ahead to install ScriptEngine in the test bed); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
+- [ ] **Step 4: Build (done) + manual M6, M7 (PENDING — controller/user, in-game)** — `dotnet build MQDFramework.sln -c Release` — Expected `0 Error(s)`. **Manual M6, M7** (with the user's go-ahead to install ScriptEngine in the test bed); record results. **Implementers skip this step:** the controller runs it with the user; until then record the item as `NOT RUN` in `docs/manual-test.md`. Never touch the game folder.
 
-- [ ] **Step 5: Tick milestone 4 in `PROGRESS.md`, commit** `Add ReloadableMod, sample mod and hot-reload checks`
+- [x] **Step 5: Tick milestone 4 in `PROGRESS.md`, commit** `Add ReloadableMod, sample mod and hot-reload checks`
 
 ---
 
