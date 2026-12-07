@@ -1,2 +1,16 @@
 - name: Overview
   href: index.md
+- name: Install BepInEx and the framework
+  href: install-framework.md
+- name: Deploy the framework automatically
+  href: deploy-automatically.md
+- name: Work with settings
+  href: work-with-settings.md
+- name: Add a section and widgets to the overlay
+  href: add-an-overlay-section.md
+- name: Write a module
+  href: write-a-module.md
+- name: Set up hot reload
+  href: set-up-hot-reload.md
+- name: Make a mod reload-safe
+  href: make-a-mod-reload-safe.md
