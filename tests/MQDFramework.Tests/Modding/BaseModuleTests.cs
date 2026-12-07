@@ -73,6 +73,7 @@ namespace MQDFramework.Tests.Modding
             Assert.Contains("Test", log.Entries[0].Message);
         }
 
+        #region failing-load-test
         [Fact]
         public void Load_when_OnLoad_throws_leaves_IsLoaded_false_logs_Error_and_rethrows()
         {
@@ -84,6 +85,7 @@ namespace MQDFramework.Tests.Modding
             Assert.False(module.IsLoaded);
             Assert.True(log.Has(LogLevel.Error));
         }
+        #endregion
 
         [Fact]
         public void Unload_when_not_loaded_logs_Warning_and_skips_OnUnload()

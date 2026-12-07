@@ -7,6 +7,7 @@ using MQDFramework.UI;
 
 namespace SampleMod
 {
+    #region harmony-module
     /// <summary>A module that applies no patches; it only logs when it is loaded and unloaded.</summary>
     public sealed class SampleModule : HarmonyModule
     {
@@ -31,12 +32,14 @@ namespace SampleMod
             _log.Info("Sample Module unloaded");
         }
     }
+    #endregion
 
     /// <summary>A minimal hot-reloadable mod: one overlay entry and one module.</summary>
     [BepInPlugin("com.mqdframework.samplemod", "Sample Mod", "1.0.0")]
     [BepInDependency("com.mqdframework.core")]
     public class SampleModPlugin : ReloadableMod
     {
+        #region register-mod
         private void Awake()
         {
             RegisterMod("Sample Mod", "Shows how a hot-reloadable mod is built.", DrawUI);
@@ -44,7 +47,9 @@ namespace SampleMod
             Modules.RegisterModule(new SampleModule(new BepInExLogAdapter(Logger)));
             Modules.LoadModule("Sample Module");
         }
+        #endregion
 
+        #region draw-ui
         private void DrawUI()
         {
             UIComponents.Label("Sample build 1");
@@ -53,5 +58,6 @@ namespace SampleMod
                 Logger.LogInfo("Sample button clicked");
             }
         }
+        #endregion
     }
 }

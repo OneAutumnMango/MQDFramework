@@ -10,8 +10,9 @@ on purpose, because they are designed only after decompiling a real build of the
 
 ## What does not belong here
 
-- Generic helpers that work in any Unity game (object lookup, dumpers, UI components,
-  patch isolation). They go in `MQDFramework`.
+- Generic helpers that work in any Unity game (object lookup, UI components, patch isolation,
+  scene dumping). They go in `MQDFramework`. Engine-neutral helpers such as the reflection dumper
+  (`ReflectionDumper`) go in `MQDFramework.Core`.
 - Anything that needs no knowledge of the game. If in doubt, it is generic.
 
 ## Game DLLs

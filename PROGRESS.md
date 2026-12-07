@@ -11,4 +11,4 @@ Design: [docs/specs/2026-12-07-mqdframework-design.md](docs/specs/2026-12-07-mqd
 - [x] 6. Game placeholder + "first day with a real build" docs
 - [x] 7. Release workflow
 - [x] 8. Docs pipeline (DocFX)
-- [ ] 9. Thorough docs
+- [x] 9. Thorough docs (articles written; docs build locally; in-game checks M1–M10, M3b still NOT RUN)

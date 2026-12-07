@@ -1,2 +1,24 @@
 - name: Getting started
   href: getting-started.md
+- name: Concepts
+  href: concepts.md
+- name: Writing a mod
+  href: writing-a-mod.md
+- name: Modules
+  href: modules.md
+- name: Overlay and UI
+  href: overlay-and-ui.md
+- name: Configuration
+  href: configuration.md
+- name: Hot reload
+  href: hot-reload.md
+- name: Debugging helpers
+  href: debugging-helpers.md
+- name: Testing
+  href: testing.md
+- name: Contributing
+  href: contributing.md
+- name: Troubleshooting
+  href: troubleshooting.md
+- name: First day with a real build
+  href: first-day-with-a-real-build.md
