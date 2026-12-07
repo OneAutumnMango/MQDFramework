@@ -21,3 +21,7 @@ How-to guides give the steps for one specific goal. Use them when you already kn
 - [Apply a patch safely](apply-a-patch-safely.md): apply Harmony patch classes one at a time and read the report.
 - [Troubleshoot problems](troubleshoot.md): fixes for the framework not loading, a silent overlay key, an empty log panel and reload errors.
 - [Start on a real game build](start-on-a-real-build.md): check a real game's engine, loader and anti-cheat before writing game code.
+- [Run the manual in-game checks](run-manual-checks.md): run the checklist M1 to M10 against a real game and record the results.
+- [Run the unit tests and the lint check](run-unit-tests.md): run the Core tests and the formatting check, and see what the tests cover.
+- [Release a new version](release.md): bump the version, update the changelog and push the tag that creates the release.
+- [Build and publish the documentation](publish-docs.md): build the site, browse it with working search and publish it with GitHub Pages.

@@ -1,0 +1,117 @@
+---
+title: Run the manual in-game checks
+---
+
+# Run the manual in-game checks
+
+Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the [unit tests](run-unit-tests.md) cannot: the overlay, UI components, log panel, hot reload, scene dumps, `SafePatch` and the config binding. CI cannot run them either, because they need a game.
+
+| Check | What it verifies |
+| --- | --- |
+| M1 | The plugin loads (`MQDFramework <version> loaded`, no errors in the log) |
+| M2 | Overlay toggle, drag, and position persistence |
+| M3 | Self-test entries and error isolation |
+| M3b | A throw inside open layout groups |
+| M4 | Log panel: level filter, clear, bounded buffer |
+| M5 | Scrolling with many entries |
+| M6 | Hot reload picks up a new build |
+| M7 | Repeated reloads leave no stale entries |
+| M8 | Scene dump files |
+| M9 | Dumps stay bounded in large scenes |
+| M10 | `SafePatch` isolates a bad patch |
+
+## Prerequisites
+
+- A game with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)) and the framework source (see [Compatibility](../reference/compatibility.md) for the tool versions).
+- Permission from the game's owner before you change anything in the game folder.
+- For M6 and M7 only: ScriptEngine and the sample mod set up as described in [Set up hot reload](set-up-hot-reload.md).
+
+## Prepare the game
+
+1. Copy `Directory.Build.props.user.example` to `Directory.Build.props.user` and set `DeployDir` to the game's `BepInEx/plugins` folder (the folder must already exist). Each build then copies `MQDFramework.dll` and `MQDFramework.Core.dll` there. See [Deploy the framework automatically](deploy-automatically.md).
+2. The local test bed (MageQuit) ships with BepInEx disabled: `doorstop_config.ini.stop` has to be renamed to `doorstop_config.ini` to enable BepInEx. Ask the user before renaming it, and rename it back when the session ends.
+3. Note where the BepInEx log is: `BepInEx/LogOutput.log` in the game folder. It is rewritten on every launch.
+4. If the old framework (`com.magequit.modframework`, bound to F5) is loaded at the same time, that is fine: MQDFramework uses a different plugin GUID and the F6 default overlay key (see [Settings](../reference/settings.md)), so they do not clash.
+5. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (both default to F6), change one of them first. ScriptEngine applies a rebuilt DLL about 3 s after the file changes (its `AutoReloadDelay` default).
+6. Build with `dotnet build MQDFramework.sln -c Release` and launch the game.
+
+## Run the checks
+
+For each check, follow the steps, compare with the expected result, and then [record the result](#record-the-results).
+
+### M1: plugin loads
+
+1. Launch the game.
+2. Open `LogOutput.log`. It contains `MQDFramework <version> loaded`, where `<version>` is the one in `[BepInPlugin]` in `FrameworkPlugin.cs` (for example `MQDFramework 0.1.0 loaded`), and no `[Error` lines from `MQDFramework`.
+
+### M2: overlay toggle, drag and position
+
+1. Press F6 to toggle the overlay.
+2. Drag the window to a new position.
+3. Close and reopen the game. The window is back at the position you left it.
+
+### M3: self-test entries and error isolation
+
+1. Set `EnableSelfTest` to `true` in the config file ([Settings](../reference/settings.md)) and launch the game.
+2. Use the self-test widgets (button, toggle, slider). They work.
+3. Look at "Self-Test (throws)". It shows a red error row, and the rest of the window keeps working.
+4. In `LogOutput.log`, the entry has about one error per second, not one per frame.
+
+### M3b: throwing inside open layout groups
+
+1. With `EnableSelfTest = true`, look at "Self-Test (throws in group)". It shows a red error row.
+2. The rest of the window and the other mods keep working.
+3. `LogOutput.log` has no Unity layout errors ("EndLayoutGroup: BeginLayoutGroup must be called first" or "Invalid GUILayout state") beyond the rate-limited MQDFramework error line, and no "layout recovery is unavailable" warning.
+
+### M4: log panel
+
+1. Open the log panel. It shows the MQDFramework startup lines.
+2. Raise the level filter. Lower levels disappear.
+3. Click Clear. The panel empties.
+4. Make the game log more than 2000 lines. The panel keeps working (the buffer is capped at 1000).
+
+### M5: scrolling with many entries
+
+1. Register many overlay entries.
+2. The window scrolls at 800 px height instead of growing off-screen.
+
+### M6: hot reload picks up a new build
+
+1. Edit the label in `samples/SampleMod/SampleModPlugin.cs` to `Sample build 2`.
+2. Rebuild without restarting the game, with the output copied to `BepInEx/scripts`.
+3. The overlay shows `Sample build 2`, and `LogOutput.log` shows exactly one "Sample Module loaded" per reload.
+4. Note which reload order happened, since both are meant to work (see [Hot reload](../explanation/hot-reload.md)). The line `'Sample Mod' took over the registration of an earlier build of this plugin` means the new instance was added first; its absence means the old one was destroyed first.
+
+### M7: repeated reloads leave no stale entries
+
+1. Reload five times.
+2. The overlay still lists exactly one "Sample Mod" section: present, not missing, and no duplicate sections.
+3. The log shows "Sample Module unloaded" and then "Sample Module loaded" exactly once each per reload, in either reload order.
+4. No `already registered by another mod` error appears in the log after the five reloads.
+
+`SampleMod` applies no Harmony patches, so this check does not show that a new build's patches stay applied after the old build's cleanup. That is covered only by code review of the per-generation Harmony ids.
+
+### M8: scene dump files
+
+1. Open the "MQDFramework Tools" entry and click "Dump scene (text)".
+2. A `scene-<yyyyMMdd-HHmmss>.txt` file appears under `BepInEx/MQDFramework/dumps` and its path is logged. It contains inactive objects marked `[inactive]` and `DontDestroyOnLoad` objects (for example `MQDFrameworkOverlay`).
+3. Click "Dump scene (JSON)". The `.json` file parses with any JSON validator.
+4. Click "Dump overlay settings". The log shows the settings values.
+
+### M9: large scenes are bounded
+
+1. Open a scene with more than 20000 objects, or temporarily lower `MaxNodes` to 50 in `ToolsPanel`.
+2. Dump the scene. The dump ends with `(truncated: N nodes omitted)` and the game does not freeze noticeably.
+
+### M10: SafePatch isolates a bad patch
+
+1. Temporarily (do not commit) add a Harmony patch class to `SampleMod` that targets a method that does not exist, for example `[HarmonyPatch(typeof(UnityEngine.GameObject), "NoSuchMethod")]` with a prefix.
+2. Apply it together with a valid patch from `SampleModule.ApplyPatches`: `SafePatch.Apply(harmony, new[] { typeof(BadPatch), typeof(GoodPatch) }, log)`.
+3. The log shows one Error line for the bad patch and an `Applied 1/2 patches, 1 failed` summary, and the good patch still applies.
+4. Remove the temporary patch class.
+
+## Record the results
+
+1. For each check, note `PASS`, `FAIL` with notes, or `NOT RUN`.
+2. Record the result in the table in [Status and known issues](../reference/status-and-known-issues.md).
+3. Rename `doorstop_config.ini` back to `doorstop_config.ini.stop` if you enabled BepInEx for the session on the test bed.

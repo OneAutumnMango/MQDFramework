@@ -1,13 +1,41 @@
-# Known issues
+---
+title: Status and known issues
+---
 
-Deferred items from the reviews of the first version, grouped by area. Each bullet says how much it matters. Nothing
-here is a known crash; most items are edge cases or unverified assumptions. Update this file when an item is fixed or
-verified.
+# Status and known issues
+
+This page records what has and has not been verified, and lists the known limitations and deferred items from the reviews of the first version. Each known-issue bullet says how much it matters. Nothing listed is a known crash; most items are edge cases or unverified assumptions. The page is updated when an item is fixed or verified.
+
+## Verification status
+
+**Verified locally:** the build, the unit tests, the format check and the docs build (`docfx metadata` and `docfx build --warningsAsErrors`).
+
+**Never run:** the three workflows `ci.yml`, `release.yml` and `docs.yml` in `.github/workflows/` exist, but none of them has run, because the repository has no remote. The CI artifact round trip, the release packaging in the workflow and the Pages deployment are therefore unverified.
+
+**Not run in a game:** the in-game checks are pending a session on a local test bed. Nothing in the framework has been exercised in a running game: loading, the overlay, log capture, hot reload, scene and reflection dumps, and `SafePatch`. Behaviour described elsewhere in this documentation follows from the code, not from observation in a game.
+
+### In-game check results
+
+The checks and their steps are in [Run the manual in-game checks](../how-to/run-manual-checks.md). The result of each is `PASS`, `FAIL` with notes, or `NOT RUN`.
+
+| Check | Result |
+| --- | --- |
+| M1 | `NOT RUN` |
+| M2 | `NOT RUN` |
+| M3 | `NOT RUN` |
+| M3b | `NOT RUN` |
+| M4 | `NOT RUN` |
+| M5 | `NOT RUN` |
+| M6 | `NOT RUN` |
+| M7 | `NOT RUN` |
+| M8 | `NOT RUN` |
+| M9 | `NOT RUN` |
+| M10 | `NOT RUN` |
 
 ## Unverified surface
 
-- **In-game checks not run (high).** M1-M10 and M3b in `docs/manual-test.md` are NOT RUN. Nothing has been exercised in a
-  running game: loading, overlay, log capture, hot reload, dumps.
+- **In-game checks not run (high).** M1-M10 and M3b (see [Run the manual in-game checks](../how-to/run-manual-checks.md))
+  have no result yet, as the table above shows.
 - **Workflows never run (medium).** `ci.yml`, `release.yml` and `docs.yml` have never run because there is no remote.
   Build, tests, format and the docs build are only verified locally.
 - **Runtime profile (medium).** Built for Unity 2018.4 Mono and BepInEx 5.4; the game's actual Unity and Mono versions
@@ -15,7 +43,7 @@ verified.
 - **Hot-reload ordering (medium).** `ReloadableMod` handles both orders in which ScriptEngine may swap a plugin (old
   destroyed first, or new added first), but neither has been observed in a game (M6, M7). M7 does not cover patch
   survival because the sample applies no patches.
-- **`netstandard.dll` presence (medium).** `MQDFramework.Core` targets netstandard2.0, so the game's `Managed` folder
+- **`netstandard.dll` presence (medium).** `MQDFramework.Core` targets netstandard2.0 (see [Compatibility](compatibility.md)), so the game's `Managed` folder
   must contain `netstandard.dll`. If it does not, BepInEx fails with
   `Could not load file or assembly 'netstandard, Version=2.0.0.0'`. Fallback: set
   `<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>` in `MQDFramework.Core.csproj` so the plugin consumes a
