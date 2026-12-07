@@ -10,5 +10,5 @@ Design: [docs/specs/2026-12-07-mqdframework-design.md](docs/specs/2026-12-07-mqd
 - [x] 5. Helpers: ObjectFinder, SceneDumper, ReflectionDumper, SafePatch (build done; in-game M8–M10 pending)
 - [x] 6. Game placeholder + "first day with a real build" docs
 - [x] 7. Release workflow
-- [ ] 8. Docs pipeline (DocFX)
+- [x] 8. Docs pipeline (DocFX)
 - [ ] 9. Thorough docs

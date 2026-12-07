@@ -1,0 +1,87 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docfx/**'
+      - 'src/**'
+      - 'samples/**'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'docfx/**'
+      - 'src/**'
+      - 'samples/**'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Install mono
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mono-complete
+
+      - name: Install DocFX
+        run: dotnet tool install -g docfx --version 2.78.4
+
+      - name: Restore
+        run: dotnet restore MQDFramework.sln
+
+      - name: Extract API metadata
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          docfx metadata docfx/docfx.json
+
+      - name: Build documentation site
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          docfx build docfx/docfx.json --warningsAsErrors
+          touch docfx/_site/.nojekyll
+
+      - name: Upload site preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site
+          path: docfx/_site
+
+      - name: Setup Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docfx/_site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
