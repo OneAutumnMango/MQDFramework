@@ -21,3 +21,24 @@ Record the result next to each item (`PASS`, `FAIL` with notes, or `NOT RUN`).
 
 - Launch the game; `LogOutput.log` contains `MQDFramework 0.1.0 loaded` and no `[Error` lines from `MQDFramework`.
 - Status: `NOT RUN`
+
+### M2: overlay toggle, drag and position
+
+- F6 toggles the overlay; the window is draggable; closing and reopening in a later session restores the position.
+- Status: `NOT RUN`
+
+### M3: self-test entries and error isolation
+
+- With `EnableSelfTest = true`: the self-test widgets (button, toggle, slider) work; "Self-Test (throws)" shows a red error row, the rest of the window keeps working, and `LogOutput.log` has about one error per second for it, not one per frame.
+- Status: `NOT RUN`
+
+### M4: log panel
+
+- The log panel shows the MQDFramework startup lines; the level filter hides lower levels; Clear empties it; the panel keeps working after the game logs 2000+ lines (buffer capped at 1000).
+- Status: `NOT RUN`
+
+### M5: scrolling with many entries
+
+- With many registered entries the window scrolls at 800 px height instead of growing off-screen.
+- Status: `NOT RUN`
+

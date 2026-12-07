@@ -14,6 +14,10 @@ namespace MQDFramework
     public class FrameworkPlugin : BaseUnityPlugin
     {
         private LogCapture _capture;
+        private GameObject _overlayObject;
+        private int _selfTestClicks;
+        private bool _selfTestToggle;
+        private float _selfTestSlider = 0.5f;
 
         /// <summary>Gets the running plugin instance, or null before <c>Awake</c>.</summary>
         public static FrameworkPlugin Instance { get; private set; }
@@ -63,6 +67,12 @@ namespace MQDFramework
                 Mods = new ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger));
                 UIRegistry = new ModUIRegistry();
 
+                CreateOverlay();
+                if (Settings.EnableSelfTest)
+                {
+                    RegisterSelfTest();
+                }
+
                 Log.LogInfo("MQDFramework 0.1.0 loaded");
             }
             catch (Exception ex)
@@ -71,10 +81,60 @@ namespace MQDFramework
             }
         }
 
+        private void CreateOverlay()
+        {
+            try
+            {
+                _overlayObject = new GameObject("MQDFrameworkOverlay");
+                DontDestroyOnLoad(_overlayObject);
+                _overlayObject.AddComponent<OverlayWindow>();
+            }
+            catch (Exception ex)
+            {
+                Log.LogError($"MQDFramework could not create the overlay: {ex}");
+            }
+        }
+
+        private void RegisterSelfTest()
+        {
+            try
+            {
+                UIRegistry.RegisterMod("MQDFramework Self-Test", "Checks that the overlay widgets work.", DrawSelfTest, 1000);
+                UIRegistry.RegisterMod("Self-Test (throws)", "Always throws; checks that errors stay isolated.", DrawThrowingSelfTest, 1001);
+            }
+            catch (Exception ex)
+            {
+                Log.LogError($"MQDFramework could not register the self-test entries: {ex}");
+            }
+        }
+
+        private void DrawSelfTest()
+        {
+            if (UIComponents.Button("Click me"))
+            {
+                _selfTestClicks++;
+            }
+
+            UIComponents.Label("Clicks: " + _selfTestClicks);
+            _selfTestToggle = UIComponents.Toggle("Toggle", _selfTestToggle);
+            _selfTestSlider = UIComponents.Slider("Slider", _selfTestSlider, 0f, 1f);
+        }
+
+        private void DrawThrowingSelfTest()
+        {
+            throw new InvalidOperationException("Self-test failure (intentional).");
+        }
+
         private void OnDestroy()
         {
             try
             {
+                if (_overlayObject != null)
+                {
+                    Destroy(_overlayObject);
+                    _overlayObject = null;
+                }
+
                 if (_capture != null)
                 {
                     BepInEx.Logging.Logger.Listeners.Remove(_capture);

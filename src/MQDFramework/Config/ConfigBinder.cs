@@ -10,6 +10,12 @@ namespace MQDFramework
         private const string LoggingSection = "Logging";
         private const string DebugSection = "Debug";
 
+        /// <summary>Gets the bound <c>WindowX</c> entry, or null before <see cref="Bind"/> ran; the overlay writes the position back through it.</summary>
+        internal static ConfigEntry<float> WindowXEntry { get; private set; }
+
+        /// <summary>Gets the bound <c>WindowY</c> entry, or null before <see cref="Bind"/> ran; the overlay writes the position back through it.</summary>
+        internal static ConfigEntry<float> WindowYEntry { get; private set; }
+
         /// <summary>
         /// Binds every <see cref="FrameworkSettings"/> field as a config entry, reads the current values
         /// (defaults come from a fresh <see cref="FrameworkSettings"/>) and normalizes the result.
@@ -23,10 +29,12 @@ namespace MQDFramework
 
             s.ToggleKey = file.Bind(OverlaySection, "ToggleKey", defaults.ToggleKey,
                 "Name of the UnityEngine.KeyCode that shows or hides the overlay (for example F6).").Value;
-            s.WindowX = file.Bind(OverlaySection, "WindowX", defaults.WindowX,
-                "Initial overlay window X position in pixels.").Value;
-            s.WindowY = file.Bind(OverlaySection, "WindowY", defaults.WindowY,
-                "Initial overlay window Y position in pixels.").Value;
+            WindowXEntry = file.Bind(OverlaySection, "WindowX", defaults.WindowX,
+                "Overlay window X position in pixels; updated when the overlay is closed.");
+            s.WindowX = WindowXEntry.Value;
+            WindowYEntry = file.Bind(OverlaySection, "WindowY", defaults.WindowY,
+                "Overlay window Y position in pixels; updated when the overlay is closed.");
+            s.WindowY = WindowYEntry.Value;
             s.WindowWidth = file.Bind(OverlaySection, "WindowWidth", defaults.WindowWidth,
                 "Initial overlay window width in pixels.").Value;
             s.MaxWindowHeight = file.Bind(OverlaySection, "MaxWindowHeight", defaults.MaxWindowHeight,
