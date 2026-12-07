@@ -24,7 +24,7 @@ Non-goals:
 - Game-class wrappers, hooks, cheats (need a build to decompile)
 - Anti-cheat / DRM / obfuscation handling
 - IL2CPP and BepInEx 6 support
-- Publishing, docs site, GitHub remote
+- Publishing to mod sites (Nexus, Thunderstore) and pushing to a GitHub remote (the workflows are written but unrun until a remote exists)
 - A second test game
 - Hot-reloading the framework DLL itself
 
@@ -38,14 +38,14 @@ Three projects plus tests.
 
 | Project | Target | Responsibility |
 |---|---|---|
-| `MQDFramework.Core` | netstandard2.0, no Unity refs | `IModule`, `BaseModule`, `ModuleManager`, `ModManager`, UI/mod registry data model, config schema types, `ILog` abstraction, `PatchReport` types |
-| `MQDFramework` | net472 | BepInEx plugin `FrameworkPlugin`, IMGUI overlay, log panel, config binding, `ReloadableMod`, helpers (`ObjectFinder`, `SceneDumper`, `ReflectionDumper`, `SafePatch`) |
+| `MQDFramework.Core` | netstandard2.0, no Unity refs | `IModule`, `BaseModule`, `ModuleManager`, `ModManager`, UI/mod registry data model, config schema types, `ILog` abstraction, `PatchReport` types, `LogRingBuffer`, `ErrorRateLimiter`, `ReflectionDumper`, `SceneNode`/`SceneNodeFormatter` |
+| `MQDFramework` | net472 | BepInEx plugin `FrameworkPlugin`, IMGUI overlay, log panel, config binding, `ReloadableMod`, helpers (`ObjectFinder`, `SceneDumper`, `SafePatch`) |
 | `MQDFramework.Game` | net472 | Placeholder: `IGameBridge` marker interface (no members) and a README listing what belongs here. References nothing game-specific yet. |
 | `MQDFramework.Tests` | net472 | xUnit tests for Core (and any Unity-free logic) |
 
 Dependency direction: `Game` → `MQDFramework` → `Core`. Core never references Unity or BepInEx; Harmony types needed by modules are abstracted so Core stays testable (module `Load/Unload` receives an opaque patch context supplied by the Unity layer).
 
-Dependencies come from NuGet only: `BepInEx.Core` 5.x, `HarmonyX`, `UnityEngine.Modules` 2018.4.x. A fresh clone builds with no game files. Game assemblies, when needed, are referenced by the Game project from a gitignored `lib/` folder.
+Dependencies come from NuGet only: `BepInEx.Core` 5.x, `HarmonyX`, `UnityEngine.Modules` 2018.4.x. A `NuGet.config` adds the nuget.bepinex.dev feed because nuget.org only carries UnityEngine.Modules 2021.3.33. A fresh clone builds with no game files. Game assemblies, when needed, are referenced by the Game project from a gitignored `lib/` folder.
 
 `TargetFramework` and the Unity package version are single properties in `Directory.Build.props`, so changing them after the real game's Unity version is known is a one-line edit.
 
@@ -97,7 +97,7 @@ Dependencies come from NuGet only: `BepInEx.Core` 5.x, `HarmonyX`, `UnityEngine.
 
 - xUnit for Core: module lifecycle (load/unload/double-load/failure), manager queries, registry ordering and duplicate handling, config schema defaults, log ring-buffer bounds.
 - Unity-dependent code (overlay, helpers, hot-reload) is verified manually on the test bed; a manual checklist lives in `docs/manual-test.md`.
-- CI (GitHub Actions workflow file, not pushed anywhere yet): `dotnet build` and `dotnet test` on Windows.
+- CI (GitHub Actions workflow files, not pushed anywhere yet): `ci.yml` with `lint` (`dotnet format --verify-no-changes` using `.editorconfig`), `build` (uploads `build-output`) and `test` (downloads `build-output`, runs `dotnet test --no-build`) jobs on Windows, also callable via `workflow_call`; `release.yml` packages tagged releases; `docs.yml` builds and deploys the DocFX site.
 
 ## Repo layout
 
@@ -109,12 +109,22 @@ MQDFramework/
   src/MQDFramework.Core/
   src/MQDFramework/
   src/MQDFramework.Game/
+  samples/SampleMod/       (reloadable sample for hot-reload verification)
   tests/MQDFramework.Tests/
   docs/specs/  docs/manual-test.md
-  .github/workflows/ci.yml
+  .editorconfig  CHANGELOG.md  scripts/  docfx/
+  .github/workflows/{ci,release,docs}.yml
 ```
 
 Post-build deploy copies the framework DLL to `DeployDir` (from the gitignored `Directory.Build.props.user`) when set; no hardcoded game paths.
+
+## Release
+
+Tag (no `v` prefix) must equal the `[BepInPlugin]` version. Assets are `MQDFramework-<version>-BepInEx.zip` (`BepInEx/plugins/MQDFramework/` containing `MQDFramework.dll`, `MQDFramework.Core.dll`, `LICENSE`) plus the loose DLLs and XML docs for mod developers.
+
+## Documentation
+
+DocFX site in `docfx/` combining generated API reference (from XML comments; missing comments fail the build) with handwritten articles; code samples are included from compiled sample files; published to GitHub Pages by `docs.yml`.
 
 ## Risks and accepted limitations
 
@@ -132,3 +142,6 @@ Post-build deploy copies the framework DLL to `DeployDir` (from the gitignored `
 4. Config binding + hot-reload (`ReloadableMod`); verified with ScriptEngine.
 5. Helpers: ObjectFinder, SceneDumper, ReflectionDumper, SafePatch.
 6. Game placeholder + docs for "first day with a real build" (decompile checklist, retarget steps).
+7. Release workflow.
+8. Docs pipeline (DocFX).
+9. Thorough docs.

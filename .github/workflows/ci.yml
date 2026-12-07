@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet restore MQDFramework.sln
+      - run: dotnet format MQDFramework.sln --verify-no-changes --severity warn --no-restore
+
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet build MQDFramework.sln -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: "**/bin/Release/**"
+          retention-days: 7
+          if-no-files-found: error
+
+  test:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet restore MQDFramework.sln
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: .
+      - run: dotnet test tests/MQDFramework.Tests -c Release --no-restore --no-build
