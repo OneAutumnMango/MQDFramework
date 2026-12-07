@@ -24,7 +24,7 @@
 - Plugin GUID `com.mqdframework.core` (must differ from the old framework's `com.magequit.modframework`); default overlay toggle key `F6`; default log buffer 1000 lines; default max overlay height 800 px.
 - No exception may escape a Unity callback (`Awake`, `Update`, `OnGUI`, `OnDestroy`) from framework code; failures are logged with context.
 - A throwing mod draw callback is logged at most once per second per mod and shown as an error row.
-- Duplicate registration warns and returns the existing entry.
+- Duplicate mod/module registration warns and returns the existing entry. `ModUIRegistry.RegisterMod` is the exception: it upserts (re-registering keeps `IsExpanded`/`IsEnabled`) and throws `ArgumentException`/`ArgumentNullException` for an empty name or null draw callback, so framework callers (`FrameworkPlugin`, `ReloadableMod.RegisterMod`) catch and log, never letting it escape a Unity callback.
 - Log buffer, scene dump and reflection dump are bounded (lines, depth, nodes, value length).
 - Every public type and member in `src/` has an XML doc comment: `CS1591` is an error in the `src` projects (`<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>`); tests and samples set `<NoWarn>$(NoWarn);1591</NoWarn>`.
 - Docs: code samples in articles are included from compiled files (never pasted); `docfx build --warningsAsErrors` must pass; generated output (`docfx/api`, `docfx/_site`) is gitignored.
@@ -296,7 +296,7 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
 
 **Does NOT cover:** `Normalize` clamps numbers only; it does not validate `ToggleKey` (the Unity layer does that in Task 7).
 
-- [ ] **Step 1: Write failing tests.** `ModUIRegistryTests`:
+- [x] **Step 1: Write failing tests.** `ModUIRegistryTests`:
   - `GetAllMods_sorts_by_priority_then_name`
   - `RegisterMod_again_preserves_IsExpanded_and_IsEnabled_and_updates_description_draw_priority_and_resorts`
   - `UnregisterMod_removes_entry_and_returns_false_for_unknown`
@@ -307,13 +307,13 @@ git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-B
   - `Normalize_clamps_LogBufferSize_to_1_and_100000`
   - `Normalize_clamps_WindowWidth_and_MaxWindowHeight_to_at_least_200`
 
-- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
+- [x] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (build error).
 
-- [ ] **Step 3: Implement** with a cached sorted list invalidated on every mutation.
+- [x] **Step 3: Implement** with a cached sorted list invalidated on every mutation.
 
-- [ ] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
+- [x] **Step 4: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass.
 
-- [ ] **Step 5: Commit** `Add ModUIRegistry and FrameworkSettings`
+- [x] **Step 5: Commit** `Add ModUIRegistry and FrameworkSettings`
 
 ---
 
@@ -460,7 +460,7 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** the overlay does not block game input while visible (not in spec); the window position is saved to config only when the overlay is closed, not on every drag.
 
-- [ ] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. `OnGUI` (try/catch) draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
+- [ ] **Step 1: Implement `OverlayWindow`.** Created in `FrameworkPlugin.Awake` as a `DontDestroyOnLoad` GameObject named `MQDFrameworkOverlay`. `Update` (try/catch) toggles on `Input.GetKeyDown(FrameworkPlugin.ToggleKey)`. `OnGUI` (try/catch) takes the `GetAllMods()` list once per call and iterates that snapshot; it draws one draggable window (`GUILayout.Window`, id `0x4D5144`) with: one expandable section per `UIRegistry.GetAllMods()` entry (header toggles `IsExpanded`; draws only when expanded and `IsEnabled`), then a built-in "Log" section (`LogPanel.Draw`). Width = `Settings.WindowWidth`; the content is wrapped in a scroll view only when its measured height exceeds `Settings.MaxWindowHeight`. On close, write window position back to the config entries.
 
 - [ ] **Step 2: Safe drawing.** Each entry's `Draw` runs in try/catch; on exception, show a red `UIComponents.Label("<ModName> UI error: <message>")` row instead, and log via `FrameworkPlugin.Log.LogError` only when a per-mod `ErrorRateLimiter(TimeSpan.FromSeconds(1))` allows it. Unbalanced IMGUI layout groups after an exception are closed by the overlay (`GUILayout.EndVertical`/`EndScrollView` in a finally block of the section drawer).
 
@@ -496,7 +496,7 @@ Expected: `0 Error(s)`.
 
 **Does NOT cover:** reloading `MQDFramework.dll` or `MQDFramework.Core.dll` themselves (stay in `plugins/`, not hot-reloaded). Static fields held by a mod outside `ReloadableMod`'s tracking (e.g. its own statics or third-party event subscriptions) are not cleaned automatically.
 
-- [ ] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored.
+- [ ] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored. Registry calls (which throw on an empty name or null draw) are wrapped in try/catch → log.
 
 - [ ] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`, and `<NoWarn>$(NoWarn);1591</NoWarn>`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Task 14 includes this file in the docs. Add it to the solution.
 
