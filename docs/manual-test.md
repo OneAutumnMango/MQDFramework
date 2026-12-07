@@ -73,3 +73,18 @@ Needed for M6 and M7 (ask the user before installing anything in the game folder
 
 - Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the log shows "Sample Module unloaded" then "Sample Module loaded" for each reload (no duplicates, no stale entries). No `already registered by another mod` error appears in the log after the 5 reloads.
 - Status: `NOT RUN`
+
+### M8: scene dump files
+
+- Open the "MQDFramework Tools" entry and click "Dump scene (text)": a `scene-<yyyyMMdd-HHmmss>.txt` file appears under `BepInEx/MQDFramework/dumps` and its path is logged. It contains inactive objects marked `[inactive]` and `DontDestroyOnLoad` objects (for example `MQDFrameworkOverlay`). Click "Dump scene (JSON)": the `.json` file parses with any JSON validator. Click "Dump overlay settings": the log shows the settings values.
+- Status: `NOT RUN`
+
+### M9: large scenes are bounded
+
+- In a scene with more than 20000 objects (or with `MaxNodes` lowered to 50 temporarily in `ToolsPanel`), the dump ends with `(truncated: N nodes omitted)` and the game does not freeze noticeably.
+- Status: `NOT RUN`
+
+### M10: SafePatch isolates a bad patch
+
+- Temporarily (do not commit) add a Harmony patch class to `SampleMod` that targets a method that does not exist, for example `[HarmonyPatch(typeof(UnityEngine.GameObject), "NoSuchMethod")]` with a prefix, and apply it together with a valid patch via `SafePatch.Apply(harmony, new[] { typeof(BadPatch), typeof(GoodPatch) }, log)` from `SampleModule.ApplyPatches`. The log shows one Error line for the bad patch and an `Applied 1/2 patches, 1 failed` summary, and the good patch still applies.
+- Status: `NOT RUN`

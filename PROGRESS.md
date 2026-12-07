@@ -7,7 +7,7 @@ Design: [docs/specs/2026-12-07-mqdframework-design.md](docs/specs/2026-12-07-mqd
 - [x] 2. Core: modules, managers, registries, config schema, ring buffer + tests
 - [x] 3. Overlay + UI components + log panel; verified on test bed (build done; in-game M2–M5 pending)
 - [x] 4. Config binding + hot-reload (`ReloadableMod`); verified with ScriptEngine (build done; in-game M6, M7 pending)
-- [ ] 5. Helpers: ObjectFinder, SceneDumper, ReflectionDumper, SafePatch
+- [x] 5. Helpers: ObjectFinder, SceneDumper, ReflectionDumper, SafePatch (build done; in-game M8–M10 pending)
 - [ ] 6. Game placeholder + "first day with a real build" docs
 - [ ] 7. Release workflow
 - [ ] 8. Docs pipeline (DocFX)

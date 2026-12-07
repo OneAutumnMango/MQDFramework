@@ -68,6 +68,7 @@ namespace MQDFramework
                 UIRegistry = new ModUIRegistry();
 
                 CreateOverlay();
+                ToolsPanel.Register(UIRegistry);
                 if (Settings.EnableSelfTest)
                 {
                     RegisterSelfTest();
