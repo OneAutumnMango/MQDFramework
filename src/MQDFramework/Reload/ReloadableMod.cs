@@ -25,9 +25,13 @@ namespace MQDFramework.Reload
     /// </para>
     /// <para>
     /// The mod and overlay registrations are removed only if they still belong to this instance, so a name clash with
-    /// another mod can never remove or replace that mod's entries. Module patch contexts created through the mod manager
-    /// use the id <c>{guid}.{moduleName}</c> and are shared across reloads; correctness there relies on ScriptEngine
-    /// destroying the old plugin (deferred to the end of the frame) before the new one is added a frame later.
+    /// another mod can never remove or replace that mod's entries. If the name is still registered by an older build of
+    /// the same plugin (same GUID) whose destruction has not run yet, the new build takes the registrations over: the old
+    /// build's modules are unloaded and its entries replaced (the overlay section keeps its expanded and enabled state),
+    /// and the old build's later cleanup leaves the new entries alone. Each instance gets its own generation number from
+    /// a counter in the framework assembly: module patch contexts use the id <c>{guid}#{generation}.{moduleName}</c> and
+    /// the <see cref="Harmony"/> instance <c>{guid}.{generation}</c>, so two builds never share a Harmony id. Reloading is
+    /// therefore safe whether ScriptEngine destroys the old plugin before or after it adds the new one.
     /// </para>
     /// <para>
     /// State kept outside this class (a mod's own statics, third-party event subscriptions) is not cleaned up
@@ -36,9 +40,12 @@ namespace MQDFramework.Reload
     /// </remarks>
     public abstract class ReloadableMod : BaseUnityPlugin
     {
-        private static int _harmonyInstanceCounter;
+        // Both statics live in the framework assembly, which ScriptEngine never reloads, so they survive mod reloads.
+        private static readonly Dictionary<string, ReloadableMod> OverlayOwners = new Dictionary<string, ReloadableMod>(StringComparer.Ordinal);
+        private static int _generationCounter;
 
         private readonly List<GameObject> _ownedObjects = new List<GameObject>();
+        private int _generation;
         private ModuleManager _modules;
         private Harmony _harmony;
         private string _registeredModName;
@@ -47,6 +54,7 @@ namespace MQDFramework.Reload
         // holds exactly this object, so entries owned by another mod (or a newer generation) are never touched.
         private ModuleManager _ourManager;
         private Action _ourDraw;
+        private string _ourGuid;
         private bool _cleanedUp;
         private bool _sentinelAdded;
         private bool _sentinelWarned;
@@ -72,8 +80,8 @@ namespace MQDFramework.Reload
 
         /// <summary>
         /// Gets the Harmony instance of this plugin, created on first use. Its id is the plugin GUID plus a per-instance
-        /// counter, so a late <c>UnpatchSelf</c> of an old generation can never remove the patches of a new one.
-        /// Patches made with it are removed on destroy.
+        /// generation number (<c>{guid}.{generation}</c>), so a late <c>UnpatchSelf</c> of an old generation can never
+        /// remove the patches of a new one. Patches made with it are removed on destroy.
         /// </summary>
         protected Harmony Harmony
         {
@@ -82,11 +90,31 @@ namespace MQDFramework.Reload
                 EnsureCleanupSentinel();
                 if (_harmony == null)
                 {
-                    _harmony = new Harmony(PluginGuid + "." + Interlocked.Increment(ref _harmonyInstanceCounter));
+                    _harmony = new Harmony(PluginGuid + "." + Generation);
                 }
 
                 return _harmony;
             }
+        }
+
+        // Unique per instance for the whole game session; never 0 once read.
+        private int Generation
+        {
+            get
+            {
+                if (_generation == 0)
+                {
+                    _generation = Interlocked.Increment(ref _generationCounter);
+                }
+
+                return _generation;
+            }
+        }
+
+        // Prefix of this instance's module patch context ids; differs between generations of the same plugin.
+        private string PatchIdPrefix
+        {
+            get { return PluginGuid + "#" + Generation; }
         }
 
         private string PluginGuid
@@ -100,8 +128,10 @@ namespace MQDFramework.Reload
 
         /// <summary>
         /// Registers this mod with the framework (<c>FrameworkPlugin.Mods</c> using the plugin GUID, and the overlay
-        /// registry). Problems are logged and never thrown. A second call in the same plugin logs a warning and is ignored.
-        /// If the name is already used by another mod nothing is registered and an error is logged.
+        /// registry). Problems are logged and never thrown. A second successful call in the same plugin logs a warning and
+        /// is ignored. If the name is already used by another mod nothing is registered and an error is logged; the call
+        /// may then be retried with another name. If the name is still registered by an older build of this plugin (same
+        /// GUID) that has not been destroyed yet, its registrations are taken over and its modules unloaded.
         /// </summary>
         /// <param name="name">Unique mod name shown in the overlay.</param>
         /// <param name="description">Short description shown in the overlay.</param>
@@ -130,9 +160,11 @@ namespace MQDFramework.Reload
                 }
 
                 EnsureCleanupSentinel();
-                _registeredModName = name;
+
+                // The name is recorded only once it is ours, so a retry after a name clash is not refused as a repeat.
                 if (RegisterWithModManager(name))
                 {
+                    _registeredModName = name;
                     RegisterWithUI(name, description, drawUI, priority);
                 }
             }
@@ -170,13 +202,21 @@ namespace MQDFramework.Reload
 
             try
             {
-                if (mods.TryGetModuleManager(name, out _))
+                ModuleManager registered;
+                var result = mods.RegisterOrReplace(name, PluginGuid, PatchIdPrefix, out registered);
+                if (result == ModRegistration.NameTaken)
                 {
                     Logger.LogError($"mod name already registered by another mod: {name}");
                     return false;
                 }
 
-                var registered = mods.RegisterMod(name, PluginGuid);
+                if (result == ModRegistration.Replaced)
+                {
+                    // ScriptEngine added this build before the old one was destroyed. The old build's modules were
+                    // just unloaded; its own cleanup later sees that the entry is no longer its and leaves it alone.
+                    Logger.LogInfo($"'{name}' took over the registration of an earlier build of this plugin; its modules were unloaded.");
+                }
+
                 _ourManager = registered;
                 if (_modules == null)
                 {
@@ -206,15 +246,20 @@ namespace MQDFramework.Reload
 
             try
             {
-                if (ui.TryGetMod(name, out _))
+                ModUIEntry existing;
+                if (ui.TryGetMod(name, out existing) && !IsHeldByOlderBuildOfThisPlugin(name, existing))
                 {
                     // The registry upserts, so registering would replace the other mod's draw callback.
                     Logger.LogError($"mod name already registered by another mod (overlay): {name}");
                     return;
                 }
 
+                // For an older build's entry this upsert keeps the section's expanded and enabled state. The old
+                // build's cleanup then finds neither its draw callback nor itself as owner and leaves the entry alone.
                 ui.RegisterMod(name, description, drawUI, priority);
                 _ourDraw = drawUI;
+                _ourGuid = PluginGuid;
+                OverlayOwners[name] = this;
             }
             catch (Exception ex)
             {
@@ -222,9 +267,24 @@ namespace MQDFramework.Reload
             }
         }
 
+        // True if the overlay entry was registered by another, still registered instance of this plugin (an older build
+        // that ScriptEngine has not destroyed yet). Compared by reference and GUID, never by name alone.
+        private bool IsHeldByOlderBuildOfThisPlugin(string name, ModUIEntry existing)
+        {
+            ReloadableMod previous;
+            if (!OverlayOwners.TryGetValue(name, out previous) || ReferenceEquals(previous, null) || ReferenceEquals(previous, this))
+            {
+                return false;
+            }
+
+            return previous._ourDraw != null
+                && existing.Draw == previous._ourDraw
+                && string.Equals(previous._ourGuid, PluginGuid, StringComparison.Ordinal);
+        }
+
         private ModuleManager CreateStandaloneModules()
         {
-            return new ModuleManager(PluginGuid, new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger));
+            return new ModuleManager(PatchIdPrefix, new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger));
         }
 
         private void OnDestroy()
@@ -282,10 +342,16 @@ namespace MQDFramework.Reload
             RunCleanupStep("unregistering from the overlay", () =>
             {
                 ModUIEntry entry;
+                ReloadableMod owner;
                 var ui = FrameworkPlugin.UIRegistry;
-                if (_ourDraw != null && ui != null && ui.TryGetMod(_registeredModName, out entry) && entry.Draw == _ourDraw)
+                var stillOwner = _ourDraw != null && OverlayOwners.TryGetValue(_registeredModName, out owner) && ReferenceEquals(owner, this);
+                if (stillOwner)
                 {
-                    ui.UnregisterMod(_registeredModName);
+                    OverlayOwners.Remove(_registeredModName);
+                    if (ui != null && ui.TryGetMod(_registeredModName, out entry) && entry.Draw == _ourDraw)
+                    {
+                        ui.UnregisterMod(_registeredModName);
+                    }
                 }
             });
         }

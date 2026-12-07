@@ -7,7 +7,7 @@ title: Hot reload
 Hot reload lets you rebuild a mod and see the change in the running game without restarting it. It uses the BepInEx.Debug plugin **ScriptEngine** to load and unload the mod assembly, and <xref:MQDFramework.Reload.ReloadableMod> to make unloading clean.
 
 > [!WARNING]
-> The ScriptEngine setup below is documented but has not been exercised in a game yet: ScriptEngine is not installed in the test bed, and the hot-reload checks (M6 and M7 in `docs/manual-test.md`) are NOT RUN. See [Known risk](#known-risk).
+> The ScriptEngine setup below is documented but has not been exercised in a game yet: ScriptEngine is not installed in the test bed, and the hot-reload checks (M6 and M7 in `docs/manual-test.md`) are NOT RUN. See [Reload order](#reload-order).
 
 ## Setting up ScriptEngine
 
@@ -38,8 +38,8 @@ Details that matter:
 
 - **Cleanup trigger.** It runs from `ReloadableMod`'s own `OnDestroy` and also from a small hidden component added to the plugin's game object the first time you use `RegisterMod`, `Modules`, `Harmony` or `CreateOwnedObject`. So a derived class that declares its own `OnDestroy` does not accidentally disable cleanup. Prefer overriding `OnBeforeCleanup` anyway.
 - **Registrations belong to the instance.** The mod and overlay entries are removed only if they are still the ones this instance registered, so a name clash with another mod never removes that mod's entries.
-- **Registration problems.** A name already used by another mod logs `mod name already registered by another mod: <name>` and registers nothing.
-- **Harmony id.** The `Harmony` property creates an instance whose id is the plugin GUID plus a per-instance counter, so a late `UnpatchSelf` of an old generation cannot remove a newer generation's patches. Module patches are different: a module's context uses the id `<GUID>.<module name>` and is the same across generations (see below).
+- **Registration problems.** A name already used by another mod (a different plugin GUID) logs `mod name already registered by another mod: <name>` and registers nothing; `RegisterMod` can then be called again with another name. A name still held by an older build of the same plugin is taken over instead (see [Reload order](#reload-order)).
+- **Harmony ids.** Every plugin instance (generation) gets its own number from a counter in the framework assembly, which is never reloaded. The `Harmony` property's instance uses the id `<GUID>.<generation>`, and each module's patch context uses `<GUID>#<generation>.<module name>`. Two generations therefore never share a Harmony id, and a late `UnpatchSelf` of an old generation (directly, or through a `HarmonyModule`'s default `RemovePatches`) cannot remove a newer generation's patches.
 
 ## What is not cleaned up
 
@@ -62,8 +62,11 @@ Details that matter:
 - Keep the plugin GUID and the mod name stable between builds.
 - Expect `Awake` to run again for every reload, and do one-time initialization there.
 
-## Known risk
+## Reload order
 
-Module patch contexts use the id `<GUID>.<module name>`, and `HarmonyModule`'s default `RemovePatches` unpatches everything that id's Harmony instance applied. Correctness across a reload relies on ScriptEngine destroying the old plugin instance (deferred to the end of the frame) before adding the new one a frame later.
+ScriptEngine may destroy the old plugin instance before it adds the new one, or add the new one first and let the old one's deferred `OnDestroy` run later. `ReloadableMod` handles both orders:
 
-If ScriptEngine were to create the new generation before the old one is destroyed, two things can go wrong: the new `RegisterMod` finds the name still registered by the old instance and logs `mod name already registered by another mod`, and the old instance's cleanup could then remove patches or entries the new one relies on. Whether this ordering ever happens is exactly what checks M6 (a reload picks up the new build) and M7 (five reloads leave one entry and no "already registered" error) are meant to show. Until they have been run, treat reload as unverified; if you see that error after a reload, see [Troubleshooting](troubleshooting.md#hot-reload-shows-duplicates-or-an-already-registered-error).
+- **Old destroyed first.** The old instance's cleanup unloads its modules, removes its patches and removes its mod and overlay entries. The new instance then registers as usual. The overlay section starts collapsed again.
+- **New added first.** The new `RegisterMod` finds the name still registered with the same plugin GUID and takes it over: the old instance's loaded modules are unloaded (once, here), its mod entry is replaced by a fresh one and its overlay entry is updated in place with the new draw callback, keeping the section's expanded and enabled state. The log shows `'<name>' took over the registration of an earlier build of this plugin; its modules were unloaded.` When the old instance's cleanup runs later, the entries are no longer the ones it registered, so it leaves them alone; its modules are already unloaded, and it only removes the patches of its own `Harmony` instance and its own owned objects.
+
+A name held by a mod with a different GUID is never taken over. Both orders are derived from the code and have not been observed in a game: checks M6 and M7 in `docs/manual-test.md` are NOT RUN. If you see `mod name already registered by another mod` after a reload, see [Troubleshooting](troubleshooting.md#hot-reload-shows-duplicates-or-an-already-registered-error).
