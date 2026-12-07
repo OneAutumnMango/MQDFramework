@@ -23,9 +23,14 @@ Needed for M6 and M7 (ask the user before installing anything in the game folder
 2. Put `SampleMod.dll` (built from `samples/SampleMod`) in `BepInEx/scripts`, not in `plugins`.
    To have each build copy it there, set `ScriptsDeployDir` in `Directory.Build.props.user`
    (see `Directory.Build.props.user.example`); only `SampleMod.dll` is copied.
-3. Enable auto-reload in ScriptEngine's config (`BepInEx/config/com.bepis.bepinex.scriptengine.cfg`,
-   `EnableFileSystemWatcher = true`), then launch the game. `MQDFramework.dll` and
-   `MQDFramework.Core.dll` stay in `plugins` and are not reloaded.
+3. Launch the game once so ScriptEngine writes its config file (believed to be
+   `BepInEx/config/com.bepis.bepinex.scriptengine.cfg`; unconfirmed until it is installed), then exit and edit it:
+   - `[General] LoadOnStart = true` (default `false`; otherwise the sample is loaded only on the first reload).
+   - `[AutoReload] EnableFileSystemWatcher = true` (default `false`). `AutoReloadDelay` defaults to 3 s, so a
+     rebuilt DLL is applied about 3 s after the file changes.
+   - ScriptEngine's `ReloadKey` defaults to F6, which is also MQDFramework's default overlay toggle. Change one of
+     them first (for example set ScriptEngine's `ReloadKey` to F7, or MQDFramework's `ToggleKey`).
+4. `MQDFramework.dll` and `MQDFramework.Core.dll` stay in `plugins` and are not reloaded.
 
 ## Checklist
 
@@ -66,5 +71,5 @@ Needed for M6 and M7 (ask the user before installing anything in the game folder
 
 ### M7: repeated reloads leave no stale entries
 
-- Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the log shows "Sample Module unloaded" then "Sample Module loaded" for each reload (no duplicates, no stale entries).
+- Reload 5 times: the overlay still lists exactly one "Sample Mod" entry, and the log shows "Sample Module unloaded" then "Sample Module loaded" for each reload (no duplicates, no stale entries). No `already registered by another mod` error appears in the log after the 5 reloads.
 - Status: `NOT RUN`
