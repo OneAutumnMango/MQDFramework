@@ -9,3 +9,7 @@ Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Spec:
 - No game-specific code, names or DLLs in this repo. Game code goes in `src/MQDFramework.Game` after decompiling a real build.
 - Local deploy: copy `Directory.Build.props.user.example` to `Directory.Build.props.user` and set `DeployDir`.
 - Manual in-game checks: docs/manual-test.md.
+
+## Release
+
+To release: bump the version in [BepInPlugin] (src/MQDFramework/FrameworkPlugin.cs), move CHANGELOG.md Unreleased entries under the new version, commit, tag with exactly that version (no v prefix) and push the tag. release.yml refuses a tag that differs from the plugin version.

@@ -9,6 +9,6 @@ Design: [docs/specs/2026-12-07-mqdframework-design.md](docs/specs/2026-12-07-mqd
 - [x] 4. Config binding + hot-reload (`ReloadableMod`); verified with ScriptEngine (build done; in-game M6, M7 pending)
 - [x] 5. Helpers: ObjectFinder, SceneDumper, ReflectionDumper, SafePatch (build done; in-game M8–M10 pending)
 - [x] 6. Game placeholder + "first day with a real build" docs
-- [ ] 7. Release workflow
+- [x] 7. Release workflow
 - [ ] 8. Docs pipeline (DocFX)
 - [ ] 9. Thorough docs

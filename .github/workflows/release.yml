@@ -1,0 +1,55 @@
+name: Release
+
+on:
+  push:
+    tags: ['?*.?*.?*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: .
+      - name: Read plugin version
+        id: version
+        run: |
+          version="$(grep -oP '\[BepInPlugin\([^,]+, *[^,]+, *"\K[^"]+' src/MQDFramework/FrameworkPlugin.cs || true)"
+          if [ -z "$version" ]; then
+            echo "Could not parse the [BepInPlugin] version from FrameworkPlugin.cs" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check tag matches plugin version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: bash scripts/check-tag-version.sh "$REF_NAME"
+        env:
+          REF_NAME: ${{ github.ref_name }}
+      - name: Package
+        run: bash scripts/package.sh "$VERSION" dist
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+      - name: Upload release assets (dry run)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist/*
+          if-no-files-found: error
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ github.ref_name }}
+          artifacts: "dist/*"
+          generateReleaseNotes: true

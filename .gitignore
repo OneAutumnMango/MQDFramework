@@ -7,3 +7,4 @@ Directory.Build.props.user
 lib/
 TestResults/
 coverage-report/
+dist/
