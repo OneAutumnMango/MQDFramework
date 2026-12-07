@@ -82,8 +82,8 @@ The default `RemovePatches` calls `UnpatchSelf()`, which removes every patch mad
 
 | Member | Behaviour |
 | --- | --- |
-| `RegisterMod(name, description, drawUI, priority = 100)` | Registers the mod with the framework's `ModManager` (through `RegisterOrReplace`, with the plugin GUID) and the overlay registry. Problems are logged, never thrown. A second call in the same plugin logs a warning and is ignored. |
-| `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Never `null`. |
+| `RegisterMod(name, description, drawUI, priority = 100)` | Registers the mod with the framework's `ModManager` (through `RegisterOrReplace`, with the plugin GUID) and the overlay registry. Problems are logged, never thrown. A call after an earlier call that recorded the mod name logs a warning (`RegisterMod was already called for '<name>'; ignoring the call for '<name>'.`) and is ignored. |
+| `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Reading `Modules` before `RegisterMod` leaves a standalone registry that the framework does not list, and `RegisterMod` then logs a warning (`Modules was used before RegisterMod; '<name>' keeps its own module registry, which the framework does not list.`). Never `null`. |
 | `Harmony` | The plugin's Harmony instance, created on first use. Patches made with it are removed on destroy. |
 | `CreateOwnedObject(name)` | Creates a game object that is destroyed on destroy. |
 | `OnBeforeCleanup()` | Virtual; called first during cleanup. Exceptions are logged. |
@@ -99,7 +99,7 @@ Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden 
 | 3 | `removing Harmony patches` | Calls `UnpatchSelf` on the instance from the `Harmony` property. |
 | 4 | `destroying owned objects` | Destroys the objects created with `CreateOwnedObject`. |
 | 5 | `unregistering from the mod manager` | Calls `UnregisterMod`, only if the registered `ModuleManager` is still the one this instance registered. |
-| 6 | `unregistering from the overlay` | Removes the overlay entry, only if the entry's draw callback is still this instance's. |
+| 6 | `unregistering from the overlay` | Removes the overlay entry, only if the overlay owner recorded for the name is still this instance and the entry's draw callback is still this instance's. |
 
 ### Log messages
 
@@ -110,7 +110,12 @@ Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden 
 | The mod name is held by a mod with a different GUID (`NameTaken`) | Error | `mod name already registered by another mod: <name>` |
 | The overlay entry of that name belongs to another mod | Error | `mod name already registered by another mod (overlay): <name>` |
 
-In both clash cases the mod or overlay entry is not registered, and `RegisterMod` can be called again with another name.
+Outcome of each clash:
+
+| Case | Outcome |
+| --- | --- |
+| `NameTaken` (mod manager) | Nothing is registered, in the mod manager or the overlay. The name is not recorded, so a later `RegisterMod` call is processed normally. |
+| Overlay clash | The `ModManager` entry remains registered and the overlay entry is not registered. The name is recorded, so later `RegisterMod` calls are ignored as repeats. |
 
 ### Harmony ids
 

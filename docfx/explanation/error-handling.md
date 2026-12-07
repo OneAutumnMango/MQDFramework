@@ -8,7 +8,7 @@ The framework runs inside a game process, alongside code it does not control. It
 
 ## No exception escapes a Unity callback
 
-The rule is that no exception leaves a Unity callback (`Awake`, `Update`, `OnGUI`, `OnDestroy`) from framework code. Failures at these boundaries are caught and logged with context. The result is that a failure arrives in the log panel and the BepInEx log with a description attached, in place of an unhandled exception that Unity reports without framework context.
+The design spec's rule is that no exception leaves a Unity callback (`Awake`, `Update`, `OnGUI`) from framework code. Failures at these boundaries are caught and logged with context, so they arrive in the log panel and the BepInEx log. Cleanup in <xref:MQDFramework.Reload.ReloadableMod> is additionally guarded: its steps run on their own and a failure in one is logged, and the hidden cleanup component catches anything that would escape its `OnDestroy`.
 
 ## Draw callbacks
 
@@ -18,7 +18,7 @@ IMGUI layout groups need every begin call matched by an end call, and an excepti
 
 ## Registration problems
 
-The registries do not share one duplicate-name behaviour. The design spec states the general rule: registering a duplicate name warns and returns the existing entry, as `RegisterMod` on <xref:MQDFramework.Modding.ModManager> does. `RegisterModule` on <xref:MQDFramework.Modding.ModuleManager> rejects the later module with a warning and keeps the first. The overlay registry (<xref:MQDFramework.UI.ModUIRegistry>) updates the existing entry in place, keeping its expanded and enabled state, and throws for an empty name or a null draw callback. That in-place update is what lets a rebuilt mod re-register its section without the section collapsing, as [Hot reload](hot-reload.md) describes. <xref:MQDFramework.Reload.ReloadableMod> logs an error and registers nothing when the name belongs to a mod with a different GUID, and it takes over the registration of an earlier build of the same plugin, using `RegisterOrReplace`.
+The registries do not share one duplicate-name behaviour. The design spec states the general rule: registering a duplicate name warns and returns the existing entry, as `RegisterMod` on <xref:MQDFramework.Modding.ModManager> does. `RegisterModule` on <xref:MQDFramework.Modding.ModuleManager> rejects the later module with a warning and keeps the first. The overlay registry (<xref:MQDFramework.UI.ModUIRegistry>) updates the existing entry in place, keeping its expanded and enabled state, and throws for an empty name or a null draw callback. That in-place update is what lets a rebuilt mod re-register its section without the section collapsing, as [Hot reload](hot-reload.md) describes. `ReloadableMod` logs an error and registers nothing when the mod manager holds the name under a different GUID, logs an error and skips only the overlay entry when another mod holds the overlay name, and takes over the registration of an earlier build of the same plugin using `RegisterOrReplace`.
 
 Framework code catches the exceptions the overlay registry throws. Code that calls the registry directly has to catch them itself. The behaviour of each registry is in [Modules and mods](../reference/modules-and-mods.md) and [Overlay and UI](../reference/overlay-and-ui.md).
 

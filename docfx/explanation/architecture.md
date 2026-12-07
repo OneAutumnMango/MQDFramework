@@ -39,7 +39,7 @@ The cost of the arrangement is some indirection. A module does not receive a Har
 
 The runtime picture follows from those layers. BepInEx loads <xref:MQDFramework.FrameworkPlugin>, whose `Awake` binds the configuration, starts capturing log output into a ring buffer, creates the mod manager and the overlay registry, and creates the overlay object, kept alive across scene loads, before logging that the framework has loaded. All of this happens in the plugin layer.
 
-Mods are separate plugins that declare a dependency on the framework's GUID, which makes BepInEx load the framework first. Each mod registers its modules with the mod manager and its overlay section with the overlay registry. <xref:MQDFramework.Reload.ReloadableMod> does both in one call, which is part of why it is the recommended base class.
+Mods are separate plugins that declare a dependency on the framework's GUID, which makes BepInEx load the framework first. Each mod registers its modules with the mod manager and its overlay section with the overlay registry. <xref:MQDFramework.Reload.ReloadableMod> does both in one call.
 
 When the user toggles the overlay, it draws every registered entry. Mod code loads and unloads modules through the module manager, and a Harmony-based module applies or removes its patches through its own Harmony instance in response. No framework code calls <xref:MQDFramework.Patching.SafePatch>; a module may call it from its patch-applying code to isolate failures per patch class. Log output from these operations, and from other BepInEx sources, is captured into the log panel.
 
