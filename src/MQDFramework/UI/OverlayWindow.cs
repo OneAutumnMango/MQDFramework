@@ -44,7 +44,8 @@ namespace MQDFramework.UI
         }
 
         /// <summary>
-        /// Shows or hides the overlay. Hiding writes the window position back to the config file.
+        /// Shows or hides the overlay. Hiding writes the window position back to the config file; so do quitting the
+        /// game and destroying the overlay.
         /// </summary>
         public void Toggle()
         {
@@ -53,6 +54,18 @@ namespace MQDFramework.UI
             {
                 SavePosition();
             }
+        }
+
+        // Saving here too keeps a moved window's position when the game quits (or the overlay is destroyed) while
+        // the overlay is still open. SavePosition guards itself and only writes values that changed.
+        private void OnApplicationQuit()
+        {
+            SavePosition();
+        }
+
+        private void OnDestroy()
+        {
+            SavePosition();
         }
 
         private void Update()

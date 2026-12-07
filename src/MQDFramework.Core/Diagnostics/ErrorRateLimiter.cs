@@ -26,7 +26,8 @@ namespace MQDFramework.Diagnostics
 
         /// <summary>
         /// Returns <c>true</c> if the caller should log now for <paramref name="key"/>, and records the time.
-        /// Returns <c>false</c> if the key was already logged within the interval.
+        /// Returns <c>false</c> if the key was already logged within the interval. If the clock went backwards since the
+        /// last log, the call is allowed and the window restarts from the new time.
         /// </summary>
         /// <param name="key">Identifies the error source, for example a mod name; <c>null</c> is treated as empty.</param>
         /// <returns><c>true</c> if the error should be logged.</returns>
@@ -37,7 +38,8 @@ namespace MQDFramework.Diagnostics
             {
                 var now = _clock();
                 DateTime last;
-                if (_lastLogged.TryGetValue(key, out last) && now - last < _interval)
+                // A clock that went backwards (now < last) never suppresses; the earlier time is recorded instead.
+                if (_lastLogged.TryGetValue(key, out last) && now >= last && now - last < _interval)
                 {
                     return false;
                 }

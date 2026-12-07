@@ -50,7 +50,8 @@ namespace MQDFramework
                 Settings = ConfigBinder.Bind(Config);
 
                 KeyCode key;
-                if (Enum.TryParse(Settings.ToggleKey, true, out key) && Enum.IsDefined(typeof(KeyCode), key))
+                // KeyCode.None is a defined value but can never be pressed, so it is invalid as a toggle key.
+                if (Enum.TryParse(Settings.ToggleKey, true, out key) && Enum.IsDefined(typeof(KeyCode), key) && key != KeyCode.None)
                 {
                     ToggleKey = key;
                 }

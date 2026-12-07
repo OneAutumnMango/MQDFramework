@@ -41,13 +41,28 @@ namespace MQDFramework.Tests.Config
         [InlineData(199.9f, 200f)]
         [InlineData(200f, 200f)]
         [InlineData(640f, 640f)]
-        [InlineData(float.NaN, 200f)]
+        [InlineData(float.MinValue, 200f)]
+        [InlineData(float.MaxValue, float.MaxValue)]
         public void Normalize_clamps_WindowWidth_and_MaxWindowHeight_to_at_least_200(float input, float expected)
         {
             var s = new FrameworkSettings { WindowWidth = input, MaxWindowHeight = input };
             s.Normalize();
             Assert.Equal(expected, s.WindowWidth);
             Assert.Equal(expected, s.MaxWindowHeight);
+        }
+
+        [Theory]
+        [InlineData(float.NaN)]
+        [InlineData(float.PositiveInfinity)]
+        [InlineData(float.NegativeInfinity)]
+        public void Normalize_replaces_non_finite_window_values_with_defaults(float input)
+        {
+            var s = new FrameworkSettings { WindowX = input, WindowY = input, WindowWidth = input, MaxWindowHeight = input };
+            s.Normalize();
+            Assert.Equal(20f, s.WindowX);
+            Assert.Equal(20f, s.WindowY);
+            Assert.Equal(500f, s.WindowWidth);
+            Assert.Equal(800f, s.MaxWindowHeight);
         }
 
         [Fact]

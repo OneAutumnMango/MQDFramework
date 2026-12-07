@@ -11,7 +11,7 @@ The overlay is one draggable IMGUI window, created by <xref:MQDFramework.Framewo
 - Toggle it with the key from `ToggleKey` (default `F6`, see [Configuration](configuration.md)).
 - Drag it by the title bar (the top 20 pixels). At least 60 pixels of the window always stay on screen, so it cannot be lost off the edge.
 - The width is `WindowWidth`. The height follows the content up to `MaxWindowHeight`; beyond that the content scrolls inside the window.
-- When you close the overlay, its position is rounded and written to the `WindowX` and `WindowY` config entries, so it reopens in the same place on the next launch.
+- When you close the overlay (and when the game quits), its position is rounded and written to the `WindowX` and `WindowY` config entries, so it reopens in the same place on the next launch.
 
 Each section has a header button: `[+] Name` when collapsed, `[-] Name` when expanded. A section starts collapsed. A section whose `IsEnabled` is `false` shows `(disabled)` after its name and draws nothing.
 

@@ -21,8 +21,8 @@ The file is created the first time the game runs with the framework installed. E
 | Key | Default | Section | Meaning |
 | --- | --- | --- | --- |
 | `ToggleKey` | `F6` | Overlay | Name of the `UnityEngine.KeyCode` that shows or hides the overlay. The name is matched case-insensitively. |
-| `WindowX` | `20` | Overlay | Overlay window X position in pixels. Updated automatically each time the overlay is closed. |
-| `WindowY` | `20` | Overlay | Overlay window Y position in pixels. Updated automatically each time the overlay is closed. |
+| `WindowX` | `20` | Overlay | Overlay window X position in pixels. Updated automatically each time the overlay is closed and when the game quits. |
+| `WindowY` | `20` | Overlay | Overlay window Y position in pixels. Updated automatically each time the overlay is closed and when the game quits. |
 | `WindowWidth` | `500` | Overlay | Overlay window width in pixels. Values below 200 are raised to 200. |
 | `MaxWindowHeight` | `800` | Overlay | Maximum overlay window height in pixels. Content beyond this scrolls. Values below 200 are raised to 200. |
 | `LogBufferSize` | `1000` | Logging | Number of log lines kept for the log panel. Clamped to 1 through 100000. |
@@ -36,14 +36,15 @@ The `Default` column is checked against `new FrameworkSettings()` by a unit test
 After binding, the plugin calls <xref:MQDFramework.Config.FrameworkSettings.Normalize*>, which clamps numeric values into the supported range:
 
 - `LogBufferSize` is limited to 1 through 100000.
-- `WindowWidth` and `MaxWindowHeight` are raised to at least 200 pixels. A value that is not a number is also replaced by 200.
-- `WindowX`, `WindowY`, `MinLogLevel` and `EnableSelfTest` are not changed. The overlay keeps at least 60 pixels of its window on screen at runtime, so a saved position that is off screen cannot lose the window.
+- `WindowWidth` and `MaxWindowHeight` are raised to at least 200 pixels.
+- `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` values that are not finite numbers (`NaN`, `Infinity`, `-Infinity`) are replaced by their defaults (`20`, `20`, `500`, `800`).
+- Other `WindowX` and `WindowY` values, `MinLogLevel` and `EnableSelfTest` are not changed. The overlay keeps at least 60 pixels of its window on screen at runtime, so a saved position that is off screen cannot lose the window.
 
 Normalization changes only the values the framework uses; it does not rewrite the config file.
 
 ## Invalid ToggleKey
 
-`Normalize` does not look at `ToggleKey`. The plugin parses it separately: a name that is not a defined `UnityEngine.KeyCode` (for example `F66` or a typo) is replaced by `F6` and one warning is written to `LogOutput.log`:
+`Normalize` does not look at `ToggleKey`. The plugin parses it separately: a name that is not a defined `UnityEngine.KeyCode` (for example `F66` or a typo), or `None` (which can never be pressed), is replaced by `F6` and one warning is written to `LogOutput.log`:
 
 ```
 Invalid ToggleKey 'F66'; falling back to F6.

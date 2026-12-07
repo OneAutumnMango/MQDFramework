@@ -26,10 +26,32 @@ namespace MQDFramework
             harmony.UnpatchSelf();
         }
 
-        /// <inheritdoc />
+        /// <summary>
+        /// Applies the patches. If <see cref="ApplyPatches"/> throws partway, <see cref="RemovePatches"/> is called to
+        /// remove what was already applied (a failure there is ignored) and the original exception is rethrown, so the
+        /// module stays unloaded with no patches left behind.
+        /// </summary>
+        /// <param name="ctx">This module's patch context; must be a <see cref="HarmonyPatchContext"/>.</param>
         protected override void OnLoad(IPatchContext ctx)
         {
-            ApplyPatches(GetHarmony(ctx));
+            var harmony = GetHarmony(ctx);
+            try
+            {
+                ApplyPatches(harmony);
+            }
+            catch
+            {
+                try
+                {
+                    RemovePatches(harmony);
+                }
+                catch
+                {
+                    // The original failure is the one that matters; it is rethrown below.
+                }
+
+                throw;
+            }
         }
 
         /// <inheritdoc />

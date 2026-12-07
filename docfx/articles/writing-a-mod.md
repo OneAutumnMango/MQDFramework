@@ -49,9 +49,9 @@ In `Awake`, register the mod with <xref:MQDFramework.Reload.ReloadableMod> and t
 
 [!code-csharp[](../../samples/SampleMod/SampleModPlugin.cs#register-mod)]
 
-`RegisterMod` adds the mod to the framework's <xref:MQDFramework.Modding.ModManager> (using the plugin GUID) and to the overlay registry in one call. It never throws; problems are logged. Its parameters are the display name, a short description, the draw callback and an optional sort priority (lower first, default 100). Calling it twice in one plugin logs a warning and ignores the second call, and a name already used by another mod is rejected with an error.
+`RegisterMod` adds the mod to the framework's <xref:MQDFramework.Modding.ModManager> (using the plugin GUID) and to the overlay registry in one call. It never throws; problems are logged. Its parameters are the display name, a short description, the draw callback and an optional sort priority (lower first, default 100). Calling it twice in one plugin logs a warning and ignores the second call, and a name already used by another mod is rejected with an error. A name still held by an older build of the same plugin (same GUID) during a hot reload is taken over instead, see [Hot reload](hot-reload.md).
 
-`Modules` is this mod's <xref:MQDFramework.Modding.ModuleManager>. The sample registers one module and loads it right away; [Modules](modules.md) explains the lifecycle.
+`Modules` is this mod's <xref:MQDFramework.Modding.ModuleManager>. The sample registers one module and loads it right away, catching the exception a failing module load throws so that nothing escapes `Awake`; [Modules](modules.md) explains the lifecycle.
 
 ## 4. Draw the overlay section
 

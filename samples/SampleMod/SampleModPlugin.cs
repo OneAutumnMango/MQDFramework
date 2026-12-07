@@ -1,3 +1,4 @@
+using System;
 using BepInEx;
 using HarmonyLib;
 using MQDFramework;
@@ -45,7 +46,15 @@ namespace SampleMod
             RegisterMod("Sample Mod", "Shows how a hot-reloadable mod is built.", DrawUI);
 
             Modules.RegisterModule(new SampleModule(new BepInExLogAdapter(Logger)));
-            Modules.LoadModule("Sample Module");
+            try
+            {
+                Modules.LoadModule("Sample Module");
+            }
+            catch (Exception ex)
+            {
+                // A module's own load failure propagates; never let it escape Awake.
+                Logger.LogError($"Could not load Sample Module: {ex}");
+            }
         }
         #endregion
 

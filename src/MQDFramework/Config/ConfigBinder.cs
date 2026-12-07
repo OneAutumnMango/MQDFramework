@@ -30,10 +30,10 @@ namespace MQDFramework
             s.ToggleKey = file.Bind(OverlaySection, "ToggleKey", defaults.ToggleKey,
                 "Name of the UnityEngine.KeyCode that shows or hides the overlay (for example F6).").Value;
             WindowXEntry = file.Bind(OverlaySection, "WindowX", defaults.WindowX,
-                "Overlay window X position in pixels; updated when the overlay is closed.");
+                "Overlay window X position in pixels; updated when the overlay is closed and when the game quits.");
             s.WindowX = WindowXEntry.Value;
             WindowYEntry = file.Bind(OverlaySection, "WindowY", defaults.WindowY,
-                "Overlay window Y position in pixels; updated when the overlay is closed.");
+                "Overlay window Y position in pixels; updated when the overlay is closed and when the game quits.");
             s.WindowY = WindowYEntry.Value;
             s.WindowWidth = file.Bind(OverlaySection, "WindowWidth", defaults.WindowWidth,
                 "Initial overlay window width in pixels.").Value;

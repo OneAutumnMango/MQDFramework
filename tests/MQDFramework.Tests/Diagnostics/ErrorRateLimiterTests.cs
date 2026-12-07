@@ -54,6 +54,22 @@ namespace MQDFramework.Tests.Diagnostics
         }
 
         [Fact]
+        public void Clock_going_backwards_does_not_suppress_and_restarts_the_window()
+        {
+            var clock = new FakeClock();
+            var limiter = new ErrorRateLimiter(TimeSpan.FromSeconds(1), clock.Read);
+
+            Assert.True(limiter.ShouldLog("modA"));
+            clock.Now -= TimeSpan.FromHours(1);
+            Assert.True(limiter.ShouldLog("modA"));
+            // The new, earlier time is recorded, so the interval counts from there.
+            clock.Now += TimeSpan.FromMilliseconds(500);
+            Assert.False(limiter.ShouldLog("modA"));
+            clock.Now += TimeSpan.FromMilliseconds(500);
+            Assert.True(limiter.ShouldLog("modA"));
+        }
+
+        [Fact]
         public void Keys_are_independent()
         {
             var clock = new FakeClock();

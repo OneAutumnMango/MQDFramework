@@ -91,6 +91,9 @@ namespace MQDFramework.UI
 
         private static void Capture(LogRingBuffer buffer, LogLevel min)
         {
+            // Read the total first: a line added between the two reads then triggers one more auto-scroll on the
+            // next layout pass instead of being counted without ever having been shown.
+            var total = buffer.TotalAdded;
             var snapshot = buffer.Snapshot(min);
             var first = Math.Max(0, snapshot.Count - MaxLines);
             var count = snapshot.Count - first;
@@ -106,7 +109,6 @@ namespace MQDFramework.UI
             _lineLevels = levels;
             _lineTexts = texts;
 
-            var total = buffer.TotalAdded;
             if (total != _lastTotal)
             {
                 _lastTotal = total;
