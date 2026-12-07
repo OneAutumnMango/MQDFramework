@@ -1,2 +1,12 @@
 - name: Overview
   href: index.md
+- name: What and why
+  href: what-and-why.md
+- name: Architecture
+  href: architecture.md
+- name: Mods and modules
+  href: mods-and-modules.md
+- name: Error handling
+  href: error-handling.md
+- name: Hot reload
+  href: hot-reload.md
