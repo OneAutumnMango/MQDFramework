@@ -31,7 +31,7 @@ A module is a unit of mod functionality with an explicit load and unload lifecyc
 
 `BaseModule` is not thread-safe and is used from the main thread. Its constructor takes an <xref:MQDFramework.Logging.ILog> for these messages; a `null` log discards them. In the plugin, <xref:MQDFramework.BepInExLogAdapter> adapts a BepInEx logger (`new BepInExLogAdapter(Logger)`).
 
-A throwing `OnLoad` leaves whatever it had already done in place, so a module that applies several patches can end up with some of them applied. <xref:MQDFramework.Patching.SafePatch> isolates and rolls back patch failures; see [Diagnostics formats](diagnostics-formats.md).
+For a plain `BaseModule`, a throwing `OnLoad` leaves whatever it had already done in place, so a module that applies several patches can end up with some of them applied. `HarmonyModule` differs: when `ApplyPatches` throws, its `OnLoad` calls `RemovePatches` (a failure there is ignored) and rethrows the original exception, so the module stays unloaded with no patches left behind. <xref:MQDFramework.Patching.SafePatch> isolates and rolls back patch failures per patch class; see [Diagnostics formats](diagnostics-formats.md).
 
 ## ModuleManager and ModManager
 
@@ -52,14 +52,72 @@ A throwing `OnLoad` leaves whatever it had already done in place, so a module th
 
 | Method | Behaviour |
 | --- | --- |
-| `RegisterMod(modName, modGuid)` | Returns the existing `ModuleManager` (and logs a warning) when the name is already registered. |
+| `RegisterMod(modName, modGuid)` | Returns the existing `ModuleManager` (and logs a warning) when the name is already registered. The GUID is the prefix of the patch context ids of the mod's modules. A `null` name throws `ArgumentNullException`. |
+| `RegisterOrReplace(modName, modGuid, patchIdPrefix, out modules)` | Returns a <xref:MQDFramework.Modding.ModRegistration> (below). A `null` name or GUID throws `ArgumentNullException`. `patchIdPrefix` is the prefix of the patch context ids of the new entry's modules; `null` uses `modGuid`. |
+| `TryGetModuleManager(modName, out m)` | Returns `true` and the mod's `ModuleManager` if the mod is registered; otherwise `false` and `null`. |
+| `IsModuleLoaded(moduleName)` | `true` if any registered mod has a loaded module of that name. |
+| `GetAllMods()` | A snapshot of the registered `ModEntry` objects. |
 | `UnregisterMod` | Unloads all of the mod's modules (failures are logged, not thrown) and removes the mod. |
 | `Clear()` | Drops everything without unloading. |
 
+`RegisterOrReplace` outcomes (`ModRegistration`):
+
+| Outcome | Condition | Effect |
+| --- | --- | --- |
+| `Registered` | The name was free. | A new entry is created. |
+| `Replaced` | The name belongs to an entry with the same GUID (ordinal comparison). | The old entry's loaded modules are unloaded (failures are logged, not thrown), the entry is removed and a fresh entry with an empty `ModuleManager` takes its place. The old `ModuleManager` keeps working but is no longer listed. |
+| `NameTaken` | The name belongs to a mod with a different GUID. | Nothing changes, `modules` is `null`, nothing is logged. |
+
 ## Patch contexts
 
-Each module gets a patch context from the <xref:MQDFramework.Modding.IPatchContextFactory>. The context is created lazily on the module's first load and reused across unload and reload of that module. Its id is `<mod GUID>.<module name>`.
+Each module gets a patch context from the <xref:MQDFramework.Modding.IPatchContextFactory>. The context is created lazily on the module's first load and reused across unload and reload of that module. Its id is `<prefix>.<module name>`, where the prefix is the one the module's `ModuleManager` was created with (see [Harmony ids](#harmony-ids)).
 
 In the plugin the factory is <xref:MQDFramework.HarmonyPatchContextFactory>, which returns a <xref:MQDFramework.HarmonyPatchContext> carrying a Harmony instance with that id. `HarmonyModule` extracts the Harmony instance and calls `ApplyPatches` and `RemovePatches`; given a context that is not a `HarmonyPatchContext` it throws `InvalidOperationException`.
 
 The default `RemovePatches` calls `UnpatchSelf()`, which removes every patch made by that Harmony instance, that is, by that one module.
+
+## ReloadableMod
+
+<xref:MQDFramework.Reload.ReloadableMod> is the base class for mods that BepInEx ScriptEngine reloads. It derives from `BaseUnityPlugin`.
+
+| Member | Behaviour |
+| --- | --- |
+| `RegisterMod(name, description, drawUI, priority = 100)` | Registers the mod with the framework's `ModManager` (through `RegisterOrReplace`, with the plugin GUID) and the overlay registry. Problems are logged, never thrown. A second call in the same plugin logs a warning and is ignored. |
+| `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Never `null`. |
+| `Harmony` | The plugin's Harmony instance, created on first use. Patches made with it are removed on destroy. |
+| `CreateOwnedObject(name)` | Creates a game object that is destroyed on destroy. |
+| `OnBeforeCleanup()` | Virtual; called first during cleanup. Exceptions are logged. |
+
+### Cleanup
+
+Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden component that `RegisterMod`, `Modules`, `Harmony` and `CreateOwnedObject` add to the plugin's game object the first time any of them is used. Each step runs on its own; a failure is logged and does not skip the later steps.
+
+| Order | Step name in the log | Action |
+| --- | --- | --- |
+| 1 | `OnBeforeCleanup` | Calls `OnBeforeCleanup()`. |
+| 2 | `unloading modules` | Calls `UnloadAll` on the mod's `ModuleManager`. |
+| 3 | `removing Harmony patches` | Calls `UnpatchSelf` on the instance from the `Harmony` property. |
+| 4 | `destroying owned objects` | Destroys the objects created with `CreateOwnedObject`. |
+| 5 | `unregistering from the mod manager` | Calls `UnregisterMod`, only if the registered `ModuleManager` is still the one this instance registered. |
+| 6 | `unregistering from the overlay` | Removes the overlay entry, only if the entry's draw callback is still this instance's. |
+
+### Log messages
+
+| Situation | Level | Text |
+| --- | --- | --- |
+| A cleanup step threw | Error | `Cleanup step '<step>' failed: <exception>` |
+| `RegisterMod` took over the registration of an earlier build of the same plugin (`Replaced`) | Info | `'<name>' took over the registration of an earlier build of this plugin; its modules were unloaded.` |
+| The mod name is held by a mod with a different GUID (`NameTaken`) | Error | `mod name already registered by another mod: <name>` |
+| The overlay entry of that name belongs to another mod | Error | `mod name already registered by another mod (overlay): <name>` |
+
+In both clash cases the mod or overlay entry is not registered, and `RegisterMod` can be called again with another name.
+
+### Harmony ids
+
+| Owner | Id |
+| --- | --- |
+| The `Harmony` property of a `ReloadableMod` | `<GUID>.<generation>` |
+| Patch contexts of the modules of a `ReloadableMod` | `<GUID>#<generation>.<module name>` |
+| Patch contexts of the modules of a mod registered with `ModManager.RegisterMod(name, guid)` | `<mod GUID>.<module name>` |
+
+The generation is a number taken, once per plugin instance, from a counter in the framework assembly. The counter is not reset when a mod is reloaded.

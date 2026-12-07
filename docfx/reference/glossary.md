@@ -11,7 +11,7 @@ Module
 : A unit of mod functionality with an explicit load and unload lifecycle (<xref:MQDFramework.Modding.IModule>). A module usually owns a set of Harmony patches that are applied on load and removed on unload.
 
 Patch context
-: A scoped handle (<xref:MQDFramework.Modding.IPatchContext>) through which a module applies and later reverts patches. In the plugin it wraps a Harmony instance whose id is `<mod GUID>.<module name>`.
+: A scoped handle (<xref:MQDFramework.Modding.IPatchContext>) through which a module applies and later reverts patches. In the plugin it wraps a Harmony instance; the id formats are in [Modules and mods](modules-and-mods.md).
 
 Overlay entry
 : A mod's section in the overlay window (<xref:MQDFramework.UI.ModUIEntry>): a name, description, priority and a draw callback.
