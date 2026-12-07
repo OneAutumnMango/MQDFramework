@@ -4,11 +4,12 @@
 
 **Goal:** Build the game-agnostic MQDFramework shell (module system, IMGUI overlay with log panel, config, hot-reload support, debugging helpers) as a BepInEx 5 plugin, with a unit-tested Unity-free Core.
 **Architecture:** `MQDFramework.Core` (netstandard2.0, no Unity/BepInEx/Harmony refs) holds all logic that can be tested without Unity. `MQDFramework` (net472) is the BepInEx plugin: it adapts Core to Harmony/BepInEx/IMGUI. `MQDFramework.Game` is an empty placeholder. Dependency direction: `Game` → `MQDFramework` → `Core`.
-**Tech Stack:** C# (latest LangVersion), netstandard2.0 + net472, BepInEx.Core 5.4.21, HarmonyX 2.7.0, UnityEngine.Modules 2018.4.0 (BepInEx NuGet feed), xUnit 2.9.2, `dotnet` SDK 9.0.301.
+**Tech Stack:** C# (latest LangVersion), netstandard2.0 + net472, BepInEx.Core 5.4.21, HarmonyX 2.7.0, UnityEngine.Modules 2018.4.0 (BepInEx NuGet feed), xUnit 2.9.2, DocFX (generated docs), GitHub Actions, `dotnet` SDK 9.0.301.
 **Spec:** `docs/specs/2026-12-07-mqdframework-design.md`
 **Assumptions:**
+- The GitHub Actions workflows (`ci.yml`, `release.yml`, `docs.yml`) cannot run locally and there is no remote. Everything they call is verified locally first (`dotnet build/test/format`, `scripts/*.sh`, `docfx build`); the workflow YAML itself and the Pages deploy are verified only on the first push — will NOT be proven by this plan. Enabling Pages (Settings → Pages → Source: GitHub Actions) is a manual step for the user once a remote exists.
 - Assumes network access for the first `dotnet restore` (the `nuget.bepinex.dev` feed hosts `UnityEngine.Modules` 2018.x; nuget.org only has 2021.3.33) — will NOT build offline on a clean machine.
-- Assumes Windows: Core tests run on .NET Framework 4.7.2 via `dotnet test`; no `mono`/`msbuild` on PATH is needed. Will NOT run on Linux CI without mono — CI is therefore `windows-latest`.
+- Assumes Windows: Core tests run on .NET Framework 4.7.2 via `dotnet test`; no `mono`/`msbuild` on PATH is needed. Will NOT run on Linux CI without mono — the build and test jobs are therefore `windows-latest`; release packaging and docs run on `ubuntu-latest` (docs installs `mono-complete`, as the reference project's proven docs workflow did).
 - Assumes the test bed (`C:\Program Files (x86)\Steam\steamapps\common\MageQuit`, Unity 2018.4.0f1, Mono) is usable for manual checks. Its BepInEx is currently disabled (`doorstop_config.ini.stop`) and ScriptEngine is not installed. Manual tasks need the user's go-ahead before touching that folder (renaming files, copying DLLs, installing ScriptEngine) — will NOT proceed without it. Launching the game is also manual (or via the `universal-modder:mod-game-worker` agent).
 - Assumes HarmonyX 2.7.0 (compile-time) is API-compatible with the runtime `0Harmony.dll` in the test bed's `BepInEx/core`; compiling against an older version than runtime is the safe direction.
 
@@ -25,14 +26,17 @@
 - A throwing mod draw callback is logged at most once per second per mod and shown as an error row.
 - Duplicate registration warns and returns the existing entry.
 - Log buffer, scene dump and reflection dump are bounded (lines, depth, nodes, value length).
+- Every public type and member in `src/` has an XML doc comment: `CS1591` is an error in the `src` projects (`<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>`); tests and samples set `<NoWarn>$(NoWarn);1591</NoWarn>`.
+- Docs: code samples in articles are included from compiled files (never pasted); `docfx build --warningsAsErrors` must pass; generated output (`docfx/api`, `docfx/_site`) is gitignored.
+- Releases: tag name (no `v` prefix) must equal the version in `[BepInPlugin]` in `FrameworkPlugin.cs`; the release workflow reuses `ci.yml` and the `build-output` artifact it uploads.
 - Local git only: do not add a remote or push. Every commit message ends with the line `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
 - Only publicly released builds of the target game are ever used; nothing from a leaked build.
 
 ## Review Focus
 
 1. Log events can arrive from non-main threads → `LogRingBuffer` must be thread-safe (pinned in Task 5).
-2. A mod re-registered after a hot-reload must get a fresh `ModuleManager`, never the previous assembly's stale modules (pinned in Task 3).
-3. A module whose `OnLoad` or `OnUnload` throws must leave a consistent `IsLoaded` and not stop other modules from unloading (pinned in Tasks 2 and 3).
+2. Module lifecycle failures and reloads: a throwing `OnLoad`/`OnUnload` must leave a consistent `IsLoaded` and not stop other modules unloading; a mod re-registered after a hot-reload must get a fresh `ModuleManager`, never stale modules (pinned in Tasks 2 and 3).
+3. A release tag that does not match the plugin version must fail before anything is published (pinned in Task 12 by `scripts/check-tag-version.sh`).
 4. Reflection/scene dumps over cyclic graphs, throwing property getters, huge collections or huge hierarchies must terminate and stay bounded (pinned in Task 6).
 5. A throwing draw callback must not break the overlay or flood the log (pinned in Task 5 for the limiter; manual in Task 8).
 
@@ -45,7 +49,10 @@ NuGet.config                         # nuget.org + nuget.bepinex.dev
 Directory.Build.props                # shared versions and target framework
 Directory.Build.props.user.example   # DeployDir sample (real .user file is gitignored)
 CLAUDE.md  LICENSE  README.md  PROGRESS.md
-.github/workflows/ci.yml
+CHANGELOG.md
+scripts/       check-tag-version.sh package.sh
+.github/workflows/  ci.yml release.yml docs.yml
+docfx/         docfx.json toc.yml index.md README.md  articles/*.md  (api/ and _site/ generated, gitignored)
 src/MQDFramework.Core/               # netstandard2.0, Unity-free
   Logging/      LogLevel.cs ILog.cs LogEntry.cs LogRingBuffer.cs
   Modding/      IPatchContext.cs IModule.cs BaseModule.cs ModuleManager.cs ModManager.cs
@@ -65,7 +72,8 @@ src/MQDFramework.Game/               # placeholder
 samples/SampleMod/                   # reloadable sample used for hot-reload verification
 tests/MQDFramework.Tests/            # xUnit, Core only
   Helpers/ RecordingLog.cs FakePatchContextFactory.cs
-docs/specs/  docs/plans/  docs/manual-test.md  docs/first-day-with-a-real-build.md
+  Docs/ ConfigurationDocsTests.cs
+docs/specs/  docs/plans/  docs/manual-test.md
 ```
 
 ---
@@ -96,7 +104,6 @@ docs/specs/  docs/plans/  docs/manual-test.md  docs/first-day-with-a-real-build.
     <BepInExVersion>5.4.21</BepInExVersion>
     <HarmonyXVersion>2.7.0</HarmonyXVersion>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)Directory.Build.props.user"
           Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.props.user')" />
@@ -117,6 +124,7 @@ docs/specs/  docs/plans/  docs/manual-test.md  docs/first-day-with-a-real-build.
 - [ ] **Step 3: Write `NuGet.config`** with two sources: `nuget.org` (`https://api.nuget.org/v3/index.json`) and `bepinex` (`https://nuget.bepinex.dev/v3/index.json`).
 
 - [ ] **Step 4: Write the four csproj files** (content step):
+  - Every `src/` csproj also sets `<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>` (missing XML docs fail the build); the tests csproj sets `<NoWarn>$(NoWarn);1591</NoWarn>`.
   - `MQDFramework.Core.csproj`: `Microsoft.NET.Sdk`, `TargetFramework` `netstandard2.0`, `RootNamespace` `MQDFramework`, no package references.
   - `MQDFramework.csproj`: `TargetFramework` `$(UnityTargetFramework)`, `RootNamespace` `MQDFramework`, `AssemblyName` `MQDFramework`; `ProjectReference` to Core; `PackageReference` `BepInEx.Core` `$(BepInExVersion)`, `HarmonyX` `$(HarmonyXVersion)`, `UnityEngine.Modules` `$(UnityVersion)`, each with `PrivateAssets="all"` and `ExcludeAssets="runtime"` so nothing third-party is copied to output; a target `DeployToGame` (`AfterTargets="Build"`, `Condition="'$(DeployDir)' != '' And Exists('$(DeployDir)')"`) that copies `$(TargetPath)` and the `MQDFramework.Core.dll` from `$(OutDir)` into `$(DeployDir)`.
   - `MQDFramework.Game.csproj`: `$(UnityTargetFramework)`, `RootNamespace` `MQDFramework.Game`, `ProjectReference` to `MQDFramework`.
@@ -130,7 +138,7 @@ docs/specs/  docs/plans/  docs/manual-test.md  docs/first-day-with-a-real-build.
 Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Spec: docs/specs/. Plan: docs/plans/. Progress: PROGRESS.md.
 
 - Build: `dotnet build MQDFramework.sln -c Release`
-- Test (Core only): `dotnet test tests/MQDFramework.Tests -c Release`
+- Test (Core only): `dotnet test tests/MQDFramework.Tests -c Release` (CI runs it with `--no-build` against the `build` job's artifact)
 - Lint (also run in CI): `dotnet format MQDFramework.sln --verify-no-changes --severity warn`; fix locally with `dotnet format MQDFramework.sln --severity warn`
 - `src/MQDFramework.Core` is netstandard2.0 and must never reference Unity, BepInEx or Harmony.
 - No game-specific code, names or DLLs in this repo. Game code goes in `src/MQDFramework.Game` after decompiling a real build.
@@ -142,9 +150,10 @@ Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Spec:
 
 - [ ] **Step 7: Write `.editorconfig`** (content step): `root = true`; `[*]` with `charset = utf-8`, `end_of_line = crlf`, `insert_final_newline = true`, `trim_trailing_whitespace = true`; `[*.cs]` with `indent_style = space`, `indent_size = 4`, `csharp_style_namespace_declarations = block_scoped:warning`, `dotnet_sort_system_directives_first = true`, `csharp_using_directive_placement = outside_namespace:warning`, `dotnet_style_qualification_for_field = false:warning`, `csharp_new_line_before_open_brace = all`, `dotnet_diagnostic.IDE0005.severity = warning` (unused usings), `dotnet_diagnostic.IDE0044.severity = warning` (make field readonly); `[*.{csproj,props,xml,json,yml}]` with `indent_size = 2`.
 
-- [ ] **Step 8: Write `.github/workflows/ci.yml`**: triggers `push` to `main` and `pull_request`; two jobs on `windows-latest`, each with `actions/checkout@v4` and `actions/setup-dotnet@v4` (`dotnet-version: 9.0.x`):
-  - `build-test`: `dotnet build MQDFramework.sln -c Release` then `dotnet test tests/MQDFramework.Tests -c Release --no-build`.
+- [ ] **Step 8: Write `.github/workflows/ci.yml`**: name `CI`; triggers `push` to `main`, `pull_request`, `workflow_dispatch` and `workflow_call` (so `release.yml` can reuse it); `concurrency` group `ci-${{ github.ref }}` with `cancel-in-progress: true` only for pull requests. Three jobs on `windows-latest`, each starting with `actions/checkout@v4` and `actions/setup-dotnet@v4` (`dotnet-version: 9.0.x`):
   - `lint`: `dotnet restore MQDFramework.sln` then `dotnet format MQDFramework.sln --verify-no-changes --severity warn --no-restore`. A formatting or style/analyzer violation at warning level fails the job.
+  - `build`: `dotnet build MQDFramework.sln -c Release`, then `actions/upload-artifact@v4` named `build-output` with path `**/bin/Release/**`, `retention-days: 7`, `if-no-files-found: error`.
+  - `test` (`needs: build`): `dotnet restore MQDFramework.sln`, `actions/download-artifact@v4` (name `build-output`, path `.`), then `dotnet test tests/MQDFramework.Tests -c Release --no-restore --no-build`. Tests therefore run against the exact binaries the `build` job produced and the release workflow packages.
 
 - [ ] **Step 9: Create the solution and add projects**
 
@@ -155,7 +164,12 @@ Expected: four "added to the solution" lines.
   - Core table row: append `, `LogRingBuffer`, `ErrorRateLimiter`, `ReflectionDumper`, `SceneNode`/`SceneNodeFormatter`` (these are Unity-free and therefore tested in Core).
   - Framework table row: replace `helpers (`ObjectFinder`, `SceneDumper`, `ReflectionDumper`, `SafePatch`)` with `helpers (`ObjectFinder`, `SceneDumper`, `SafePatch`)`.
   - Repo layout block: add the line `  samples/SampleMod/       (reloadable sample for hot-reload verification)`.
-  - Testing section: change the CI sentence to `CI (GitHub Actions workflow file, not pushed anywhere yet): a build-test job (`dotnet build`, `dotnet test`) and a lint job (`dotnet format --verify-no-changes` using `.editorconfig`), both on Windows.`; add `.editorconfig` to the repo layout block.
+  - Testing section: change the CI sentence to `CI (GitHub Actions workflow files, not pushed anywhere yet): `ci.yml` with `lint` (`dotnet format --verify-no-changes` using `.editorconfig`), `build` (uploads `build-output`) and `test` (downloads `build-output`, runs `dotnet test --no-build`) jobs on Windows, also callable via `workflow_call`; `release.yml` packages tagged releases; `docs.yml` builds and deploys the DocFX site.`
+  - Add `.editorconfig`, `CHANGELOG.md`, `scripts/`, `.github/workflows/{ci,release,docs}.yml` and `docfx/` to the repo layout block.
+  - Non-goals: replace `Publishing, docs site, GitHub remote` with `Publishing to mod sites (Nexus, Thunderstore) and pushing to a GitHub remote (the workflows are written but unrun until a remote exists)`.
+  - Add a "Release" section: tag (no `v` prefix) must equal the `[BepInPlugin]` version; assets are `MQDFramework-<version>-BepInEx.zip` (`BepInEx/plugins/MQDFramework/` containing `MQDFramework.dll`, `MQDFramework.Core.dll`, `LICENSE`) plus the loose DLLs and XML docs for mod developers.
+  - Add a "Documentation" section: DocFX site in `docfx/` combining generated API reference (from XML comments; missing comments fail the build) with handwritten articles; code samples are included from compiled sample files; published to GitHub Pages by `docs.yml`.
+  - Milestones: append `7. Release workflow, 8. Docs pipeline (DocFX), 9. Thorough docs`.
   - Add under "Dependencies come from NuGet only": `A NuGet.config adds the nuget.bepinex.dev feed because nuget.org only carries UnityEngine.Modules 2021.3.33.`
 
 - [ ] **Step 11: Verify**
@@ -164,14 +178,16 @@ Run: `dotnet build MQDFramework.sln -c Release`
 Expected: `Build succeeded.` and `0 Error(s)`; restore pulls `UnityEngine.Modules 2018.4.0` from the bepinex feed.
 Run: `dotnet test tests/MQDFramework.Tests -c Release`
 Expected: exits 0 with "No test is available" or equivalent (no tests yet).
+Run: `dotnet test tests/MQDFramework.Tests -c Release --no-restore --no-build`
+Expected: same result, proving the build-then-test split used by CI works locally.
 Run: `dotnet format MQDFramework.sln --verify-no-changes --severity warn`
 Expected: exits 0 with no output about changes needed (fix and re-run if it reports any).
 
-- [ ] **Step 12: Tick milestone 1 in `PROGRESS.md`, commit**
+- [ ] **Step 12: Tick milestone 1 in `PROGRESS.md`, append unticked milestones `7. Release workflow`, `8. Docs pipeline (DocFX)`, `9. Thorough docs`, commit**
 
 ```bash
 git add -A
-git commit -m "Scaffold solution, props, CI and docs" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+git commit -m "Scaffold solution, props, CI workflow and docs" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 ```
 
 ---
@@ -482,7 +498,7 @@ Expected: `0 Error(s)`.
 
 - [ ] **Step 1: Implement `ReloadableMod`** per the Interfaces block. If `RegisterMod` is called twice in one plugin, the second call warns and is ignored.
 
-- [ ] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Add it to the solution.
+- [ ] **Step 2: Write `samples/SampleMod`**: csproj targets `$(UnityTargetFramework)`, `ProjectReference` to `MQDFramework` and the same BepInEx/Harmony/Unity package references (`PrivateAssets="all"`, `ExcludeAssets="runtime"`), `[BepInDependency("com.mqdframework.core")]`, and `<NoWarn>$(NoWarn);1591</NoWarn>`. `SampleModPlugin : ReloadableMod` registers mod "Sample Mod" with a UI showing a label `Sample build 1` and a button that logs `Sample button clicked`; it also registers one `HarmonyModule` named "Sample Module" (applies no patches) and loads it. Task 14 includes this file in the docs. Add it to the solution.
 
 - [ ] **Step 3: Document in `docs/manual-test.md`** a "Hot-reload setup" section: download ScriptEngine from the BepInEx.Debug releases, put `ScriptEngine.dll` in `BepInEx/plugins`, put `SampleMod.dll` in `BepInEx/scripts` (not `plugins`), enable `ScriptEngine` auto-reload in its config. Add checklist items:
   - **M6** Edit the label to `Sample build 2`, rebuild (output copied to `BepInEx/scripts`), without restarting the game: the overlay shows `Sample build 2` and the log shows exactly one "Sample Module loaded" per reload.
@@ -558,9 +574,141 @@ Expected: `0 Error(s)`.
 
 ---
 
+### Task 12: Release workflow
+
+**Files:**
+- Create: `.github/workflows/release.yml`, `scripts/check-tag-version.sh`, `scripts/package.sh`, `CHANGELOG.md`
+- Modify: `CLAUDE.md`, `PROGRESS.md`
+
+**Interfaces:**
+- Consumes: `ci.yml` (`workflow_call`, artifact `build-output` with `src/**/bin/Release/**`) from Task 1; `[BepInPlugin("com.mqdframework.core", "MQDFramework", "0.1.0")]` in `src/MQDFramework/FrameworkPlugin.cs` from Task 7.
+- Produces:
+  - `scripts/check-tag-version.sh <tag>`: exits 0 if `<tag>` equals the version parsed from `FrameworkPlugin.cs` (`grep -oP '\[BepInPlugin\([^,]+, *[^,]+, *"\K[^"]+'`), otherwise prints `Tag (<tag>) does not match FrameworkPlugin version (<version>)` to stderr and exits 1.
+  - `scripts/package.sh <version> <outdir>`: reads `src/MQDFramework/bin/Release/net472/{MQDFramework.dll,MQDFramework.Core.dll,MQDFramework.xml,MQDFramework.Core.xml}` and writes into `<outdir>`: `MQDFramework-<version>-BepInEx.zip` (layout `BepInEx/plugins/MQDFramework/` with both DLLs and `LICENSE`) plus the four loose files. Fails with a clear message if any input is missing. Zips with `python3 -m zipfile -c` (falling back to `python`) so it also runs on Windows Git Bash.
+  - Release assets (as above) attached to a GitHub Release named after the tag.
+
+**Security flag:** `none`
+
+**Does NOT cover:** pre-release/`-beta` tag names (the trigger pattern `?*.?*.?*` matches them but the exact-equality version check requires the plugin version to carry the same suffix); publishing to Nexus/Thunderstore; signing.
+
+- [ ] **Step 1: Write `scripts/check-tag-version.sh` and verify locally**
+
+Run: `bash scripts/check-tag-version.sh 0.1.0` — Expected: exit 0.
+Run: `bash scripts/check-tag-version.sh 9.9.9; echo $?` — Expected: the mismatch message and `1` (Review Focus 3).
+
+- [ ] **Step 2: Write `scripts/package.sh` and verify locally**
+
+Run: `dotnet build MQDFramework.sln -c Release` then `bash scripts/package.sh 0.1.0 dist` then `python -m zipfile -l dist/MQDFramework-0.1.0-BepInEx.zip`
+Expected: the listing shows `BepInEx/plugins/MQDFramework/MQDFramework.dll`, `.../MQDFramework.Core.dll` and `.../LICENSE`; `dist/` also holds the four loose files. Add `dist/` to `.gitignore`.
+Run: `bash scripts/package.sh 0.1.0 dist` after temporarily renaming `MQDFramework.Core.dll` — Expected: non-zero exit naming the missing file; restore it.
+
+- [ ] **Step 3: Write `.github/workflows/release.yml`**: name `Release`; triggers `push` tags `'?*.?*.?*'` (no `v` prefix, as in the reference project) and `workflow_dispatch`; `permissions: contents: write`. Jobs:
+  - `ci`: `uses: ./.github/workflows/ci.yml`.
+  - `package` (`needs: ci`, `ubuntu-latest`): checkout; `actions/download-artifact@v4` (`build-output`, path `.`); step `version` that sets output `version` from the same grep as the script; if `startsWith(github.ref, 'refs/tags/')` run `bash scripts/check-tag-version.sh "${{ github.ref_name }}"`; run `bash scripts/package.sh "<version>" dist`; when **not** a tag, `actions/upload-artifact@v4` named `release-assets` with `dist/*`; when a tag, `ncipollo/release-action@v1` with `tag: ${{ github.ref_name }}`, `artifacts: "dist/*"`, `generateReleaseNotes: true`.
+
+- [ ] **Step 4: Write `CHANGELOG.md`** (Keep a Changelog format): title, one-line format note, `## [Unreleased]` with `### Added` listing the shell features from the spec (module system, overlay and log panel, config, hot-reload support, helpers, docs site).
+
+- [ ] **Step 5: Add a "Release" section to `CLAUDE.md`** (exact text): `To release: bump the version in [BepInPlugin] (src/MQDFramework/FrameworkPlugin.cs), move CHANGELOG.md Unreleased entries under the new version, commit, tag with exactly that version (no v prefix) and push the tag. release.yml refuses a tag that differs from the plugin version.`
+
+- [ ] **Step 6: Tick milestone 7 in `PROGRESS.md`, commit** `Add release workflow and packaging scripts`
+
+---
+
+### Task 13: Docs pipeline (DocFX)
+
+**Files:**
+- Create: `docfx/docfx.json`, `docfx/toc.yml`, `docfx/index.md`, `docfx/README.md`, `.github/workflows/docs.yml`
+- Modify: `.gitignore`, `CLAUDE.md`, `PROGRESS.md`
+
+**Interfaces:**
+- Consumes: XML doc comments on all public API in `src/` (enforced since Task 1); `MQDFramework.Modding.ModuleManager` as the build-check page (Task 3).
+- Produces: `docfx build docfx/docfx.json` generating `docfx/api/*.yml` and a static site at `docfx/_site`; a `docs.yml` workflow that builds on every relevant push/PR and deploys to GitHub Pages from `main`.
+
+**Security flag:** `none`
+
+**Does NOT cover:** versioned docs per release (one site, from `main`); a custom domain; search beyond DocFX's built-in client-side search.
+
+- [ ] **Step 1: Install and record the tool version**
+
+Run: `dotnet tool update -g docfx` then `docfx --version`
+Expected: a version number. Record it in `docfx/README.md` along with the local build command; CI pins the same version.
+
+- [ ] **Step 2: Write `docfx/docfx.json`** (content step): `metadata` → `src` from `..\src` with `files: ["**/*.csproj"]`, `output: "api"`; `build` → `content` files `["articles/**/*.md","api/**/*.yml","api/index.md","index.md","toc.yml","articles/toc.yml"]`, `resource` `["images/**"]`, `output: "_site"`, `template: ["default","modern"]`, `globalMetadata` `_appName` and `_appTitle` = `MQDFramework`, `_enableSearch: true`. Specs and plans under `docs/` are not in the site.
+
+- [ ] **Step 3: Write `docfx/toc.yml`** (entries `Articles` → `articles/`, `API Reference` → `api/`) and a landing page `docfx/index.md` (front matter `_layout: landing`, title, one-paragraph description, links to Getting started and API). Real article content comes in Task 14. Add `docfx/api/` and `docfx/_site/` to `.gitignore`.
+
+- [ ] **Step 4: Build locally**
+
+Run: `docfx build docfx/docfx.json --warningsAsErrors`
+Expected: exit 0; `docfx/_site/index.html` and `docfx/_site/api/MQDFramework.Modding.ModuleManager.html` exist. If warnings appear (usually unresolved `<see cref>` or invalid XML in comments), fix the comments in `src/` and re-run.
+
+- [ ] **Step 5: Prove the gate works.** Temporarily add `[broken](missing-page.md)` to `docfx/index.md`; run the same build — Expected: non-zero exit with an invalid-file-link warning. Remove the link and re-run to exit 0.
+
+- [ ] **Step 6: Write `.github/workflows/docs.yml`** modelled on the reference project's proven workflow: name `Docs`; triggers `push` to `main`, `pull_request`, `workflow_dispatch`, all filtered to paths `docfx/**`, `src/**`, `samples/**`, `.github/workflows/docs.yml`; permissions `contents: read`, `pages: write`, `id-token: write`; `concurrency` group `pages`. Jobs on `ubuntu-latest`:
+  - `build`: checkout, `actions/setup-dotnet@v4` (9.0.x), `sudo apt-get install -y mono-complete`, `dotnet tool install -g docfx --version <recorded version>`, `docfx build docfx/docfx.json --warningsAsErrors`, `touch docfx/_site/.nojekyll`; on pull requests `actions/upload-artifact@v4` (`docs-site`, `docfx/_site`) for preview; otherwise `actions/configure-pages@v5` and `actions/upload-pages-artifact@v3` (`docfx/_site`).
+  - `deploy` (`needs: build`, `if: github.event_name != 'pull_request'`, environment `github-pages`): `actions/deploy-pages@v4`.
+
+- [ ] **Step 7: Add to `CLAUDE.md`** (exact line): `- Docs: `docfx build docfx/docfx.json --warningsAsErrors` (needs `dotnet tool update -g docfx`); output in docfx/_site, gitignored. Public API needs XML doc comments.`
+
+- [ ] **Step 8: Tick milestone 8 in `PROGRESS.md`, commit** `Add DocFX docs pipeline`
+
+---
+
+### Task 14: Thorough documentation
+
+**Files:**
+- Create: `docfx/articles/toc.yml`, `getting-started.md`, `concepts.md`, `writing-a-mod.md`, `modules.md`, `overlay-and-ui.md`, `configuration.md`, `hot-reload.md`, `debugging-helpers.md`, `testing.md`, `contributing.md`, `troubleshooting.md`
+- Move: `docs/first-day-with-a-real-build.md` → `docfx/articles/first-day-with-a-real-build.md` (`git mv`)
+- Create: `tests/MQDFramework.Tests/Docs/ConfigurationDocsTests.cs`
+- Modify: `samples/SampleMod/SampleModPlugin.cs` (add `#region` markers), `docfx/index.md`, `docfx/toc.yml`, `README.md`, `PROGRESS.md`
+
+**Interfaces:**
+- Consumes: the finished public API (Tasks 2–10), `samples/SampleMod/SampleModPlugin.cs` (Task 9), `ConfigBinder` section/key names (Task 7), `FrameworkSettings` members and defaults (Task 4), `docfx build` gate (Task 13).
+- Produces: a documentation site covering every feature; a unit test that keeps the configuration article's defaults honest.
+
+**Security flag:** `none`
+
+**Does NOT cover:** tutorials for game-specific modding (no game API exists yet); translated docs.
+
+- [ ] **Step 1: Write failing test** `ConfigurationDocsTests` — locates the repo root by walking up from `AppContext.BaseDirectory` to the folder containing `MQDFramework.sln`, reads `docfx/articles/configuration.md`, and asserts:
+  - `Every_FrameworkSettings_member_has_a_row` (each public field/property of `FrameworkSettings` appears as a table row starting `` | `Name` | ``)
+  - `Documented_default_matches_FrameworkSettings_default` (the row's second cell is `` `<default>` `` using invariant formatting: `F6`, `20`, `500`, `800`, `1000`, `Info`, `false`)
+
+- [ ] **Step 2: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: FAIL (file missing / rows missing).
+
+- [ ] **Step 3: Add `#region` markers** to `SampleModPlugin.cs` (`register-mod`, `draw-ui`, `harmony-module`) so articles include real, compiled code with `[!code-csharp[](../../samples/SampleMod/SampleModPlugin.cs#register-mod)]`. Confirm `dotnet build MQDFramework.sln -c Release` still passes.
+
+- [ ] **Step 4: Write the articles** (content step). Required content per article — every first mention of an API type uses `<xref:Full.Type.Name>`:
+  - `getting-started.md`: prerequisites (Unity Mono game, BepInEx 5.4.x, .NET SDK); installing BepInEx; installing the framework from a release zip (both DLLs in `BepInEx/plugins/MQDFramework/`); building from source; `DeployDir` setup; confirming the load line `MQDFramework 0.1.0 loaded` in `LogOutput.log`; pressing F6.
+  - `concepts.md`: the three projects and dependency direction, why Core is Unity-free, the data flow from the spec (steps 1–4), glossary (mod, module, patch context, overlay entry).
+  - `writing-a-mod.md`: creating a plugin project (net472, package refs, `[BepInDependency("com.mqdframework.core")]`), a first mod end-to-end using the sample's `register-mod`/`draw-ui` regions, deploying, seeing it in the overlay.
+  - `modules.md`: `IModule`/`BaseModule`/`HarmonyModule` lifecycle, load/unload semantics (what happens on a throwing `OnLoad`/`OnUnload`), `ModuleManager` vs `ModManager`, `IPatchContext`, the sample's `harmony-module` region.
+  - `overlay-and-ui.md`: registry (`ModUIRegistry`, priority and ordering), every `UIComponents` widget with its signature, `StyleManager` colours, the log panel (levels, buffer size, clear, auto-scroll), error rows for throwing draw callbacks (and the once-per-second log limit), the self-test entries.
+  - `configuration.md`: where the config file lives (`BepInEx/config/com.mqdframework.core.cfg`), then a table with columns `Key | Default | Section | Meaning` — one row per `FrameworkSettings` member with the key in backticks in column 1 and the default in backticks in column 2 (format pinned by the test) — and notes on clamping (`Normalize`) and the invalid-`ToggleKey` fallback.
+  - `hot-reload.md`: ScriptEngine install, `scripts/` vs `plugins/`, `ReloadableMod` cleanup order, what is not cleaned automatically (statics, event subscriptions), a reload-safe checklist for mod authors.
+  - `debugging-helpers.md`: `ObjectFinder`, `SceneDumper` (where files go, text vs JSON formats with a short real example each, truncation footer), `ReflectionDumper` (output format and options), `SafePatch` (`PatchReport`, log lines).
+  - `testing.md`: Core unit tests (how to run, what they cover), `docs/manual-test.md` checklist summary, how to write tests against `ILog`/`IPatchContextFactory` fakes.
+  - `contributing.md`: build/test/lint/docs commands, code-style rules (`.editorconfig`, XML docs required), CI jobs explained (`lint`, `build`, `test` using `build-output`), release process (version bump, CHANGELOG, tag), enabling GitHub Pages once a remote exists.
+  - `troubleshooting.md`: framework not loading (BepInEx disabled, `.stop` files, missing Core DLL), overlay key conflicts, log panel empty, hot-reload duplicates, `UnityEngine` version mismatch, and where logs are.
+  - `first-day-with-a-real-build.md`: moved as-is, plus a front-matter title.
+  - `toc.yml` lists the articles in the order above; add `Articles`/`API Reference` links to `docfx/index.md` and a docs link in `README.md`.
+
+- [ ] **Step 5: Run** `dotnet test tests/MQDFramework.Tests -c Release` — Expected: all pass, including the two docs tests.
+
+- [ ] **Step 6: Verify docs build and content accuracy**
+
+Run: `docfx build docfx/docfx.json --warningsAsErrors` — Expected: exit 0 (no broken links, xrefs or code-include regions). Open `docfx/_site/index.html` and one article in the browser and confirm the sample code renders and API links resolve.
+Then re-read `overlay-and-ui.md`, `hot-reload.md` and `debugging-helpers.md` against the actual signatures in `src/` and fix any mismatch.
+
+- [ ] **Step 7: Run** `dotnet format MQDFramework.sln --verify-no-changes --severity warn` — Expected: exit 0.
+
+- [ ] **Step 8: Tick milestone 9 in `PROGRESS.md`, commit** `Add thorough documentation`
+
+---
+
 ## Self-Review
 
-- **Spec coverage:** modules/managers (T2–3), registries and config schema (T4), log buffer and rate limit (T5), dumpers (T6), plugin/config binding/log capture (T7), overlay and log panel (T8), hot-reload (T9), SafePatch/ObjectFinder/SceneDumper (T10), Game placeholder and docs (T11), scaffold/CI/deploy/license/CLAUDE.md (T1), manual checklist (T7–T10), non-goals respected (no remote, no wrappers). Spec items moved to Core (ReflectionDumper, scene formatting, buffer, limiter) are recorded as a spec amendment in T1.
-- **Lint:** Task 1 adds `.editorconfig` and a CI `lint` job; Task 11's verify step re-runs `dotnet format --verify-no-changes`, and every later commit is expected to be lint-clean.
+- **Spec coverage:** CI build/test/lint split (T1), release workflow (T12), DocFX pipeline (T13), thorough docs with config-defaults test (T14); modules/managers (T2–3), registries and config schema (T4), log buffer and rate limit (T5), dumpers (T6), plugin/config binding/log capture (T7), overlay and log panel (T8), hot-reload (T9), SafePatch/ObjectFinder/SceneDumper (T10), Game placeholder and docs (T11), scaffold/CI/deploy/license/CLAUDE.md (T1), manual checklist (T7–T10), non-goals respected (no remote, no wrappers). Spec items moved to Core (ReflectionDumper, scene formatting, buffer, limiter) are recorded as a spec amendment in T1.
+- **Lint:** Task 1 adds `.editorconfig` and a CI `lint` job; Task 11's, 13's and 14's verify steps re-run `dotnet format --verify-no-changes`, and every later commit is expected to be lint-clean.
 - **Plan decisions beyond the spec:** default max overlay height 800 (taken from the reference), `EnableSelfTest` config, "Tools" panel, `samples/SampleMod`, `NuGet.config` bepinex feed, HarmonyX 2.7.0 pin — all flagged above or in T1's spec amendment.
 - **Type consistency:** every `Consumes` name appears in an earlier `Produces` (`ModUIEntry.Draw` is used by T8; `ModManager.UnregisterMod` from T3 is used by T9; `FrameworkSettings.EnableSelfTest` from T4 is used by T8).
