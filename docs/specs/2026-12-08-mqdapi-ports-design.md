@@ -58,7 +58,7 @@ Status: approved (design, with the post-release-gaps amendment), pending spec re
 - **Core:** `PluginSummary { Name, Version, Guid }` and `PluginListFormatter.Format(IEnumerable<PluginSummary>)` returning lines sorted by name (ordinal, case-insensitive) as `Name vVersion (guid)`. Null or empty input returns an empty list. Unit-tested.
 - **Plugin layer:** `PluginsPanel.Register(ModUIRegistry)` adds an "Installed Plugins" overlay entry (priority 890) listing the formatted lines from `BepInEx.Bootstrap.Chainloader.PluginInfos`. The list is built once on first draw and cached; a Refresh button rebuilds it. Never throws; failures are logged.
 - Registered from `FrameworkPlugin.Awake` next to `ToolsPanel.Register`.
-- Manual check M12: the entry lists the framework and any other installed plugin; Refresh picks up a late-loaded plugin.
+- Manual check M12: the entry lists the framework and any other installed plugin; Refresh re-reads `Chainloader.PluginInfos` without error. Whether a plugin loaded later (for example by ScriptEngine) appears depends on whether it registers in `Chainloader.PluginInfos`; M12 records what is observed rather than assuming it appears.
 
 ## 4. Nexus publishing how-to
 
