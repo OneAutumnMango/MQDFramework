@@ -14,12 +14,10 @@
     "content": [
       {
         "files": [
-          "articles/**/*.md",
           "{tutorials,how-to,reference,explanation}/**/*.md",
           "reference/api/**/*.yml",
           "index.md",
           "toc.yml",
-          "articles/toc.yml",
           "{tutorials,how-to,reference,explanation}/toc.yml"
         ]
       }

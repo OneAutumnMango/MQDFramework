@@ -8,7 +8,7 @@ Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Spec:
 - `src/MQDFramework.Core` is netstandard2.0 and must never reference Unity, BepInEx or Harmony.
 - No game-specific code, names or DLLs in this repo. Game code goes in `src/MQDFramework.Game` after decompiling a real build.
 - Local deploy: copy `Directory.Build.props.user.example` to `Directory.Build.props.user` and set `DeployDir`.
-- Manual in-game checks: docs/manual-test.md.
+- Manual in-game checks: docfx/how-to/run-manual-checks.md.
 - Docs: `docfx metadata docfx/docfx.json` then `docfx build docfx/docfx.json --warningsAsErrors` (needs `dotnet tool install -g docfx --version 2.78.4`); output in docfx/_site, gitignored. Public API needs XML doc comments.
 
 ## Release

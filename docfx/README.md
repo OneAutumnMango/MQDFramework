@@ -28,4 +28,3 @@ docfx build docfx/docfx.json --warningsAsErrors
 - `how-to/`: steps for a specific goal.
 - `reference/`: facts to look up; the generated API pages land in `reference/api`.
 - `explanation/`: background and design reasoning.
-- `articles/`: the previous flat articles, kept until the migration finishes.
