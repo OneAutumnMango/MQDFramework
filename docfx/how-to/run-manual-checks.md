@@ -121,7 +121,7 @@ For each check, follow the steps, compare with the expected result, and then [re
 ### M12: Installed Plugins entry
 
 1. Open the overlay. The "Installed Plugins" section lists `MQDFramework` with its version and GUID (`MQDFramework vX.Y.Z (guid)`), plus every other installed plugin, sorted by name.
-2. Press Refresh. No error row appears in the section, the log has no `Could not build the plugin list` error, and the list is rebuilt (it is drawn again from `Chainloader.PluginInfos`).
+2. Press Refresh. No error row appears in the section, the log has no `Could not build the plugin list` line, and the list is still shown.
 3. Optional observation: load a plugin after startup, for example by reloading a mod with ScriptEngine (see [Set up hot reload](set-up-hot-reload.md)), then press Refresh again and note whether that plugin appears. Record the answer (appeared or did not appear) with the result. It is not a pass criterion: the list shows what is in `Chainloader.PluginInfos`, so a plugin loaded later appears only if BepInEx registered it there (see [Overlay and UI](../reference/overlay-and-ui.md#installed-plugins-entry)).
 
 ## Record the results

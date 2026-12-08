@@ -78,12 +78,17 @@ namespace MQDFramework
                 }
 
                 Log.LogInfo($"MQDFramework {Info.Metadata.Version} loaded");
-                Log.LogInfo($"Game version {GameVersion.Current ?? "(unknown)"}, Unity {GameVersion.Unity ?? "(unknown)"}");
+                Log.LogInfo($"Game version {OrUnknown(GameVersion.Current)}, Unity {OrUnknown(GameVersion.Unity)}");
             }
             catch (Exception ex)
             {
                 Logger.LogError($"MQDFramework failed to initialize: {ex}");
             }
+        }
+
+        private static string OrUnknown(string value)
+        {
+            return string.IsNullOrEmpty(value) ? "(unknown)" : value;
         }
 
         private void CreateOverlay()

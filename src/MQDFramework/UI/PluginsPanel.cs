@@ -4,6 +4,7 @@ using System.Linq;
 using BepInEx.Bootstrap;
 using MQDFramework.Diagnostics;
 using MQDFramework.Logging;
+using UnityEngine;
 
 namespace MQDFramework.UI
 {
@@ -13,8 +14,11 @@ namespace MQDFramework.UI
         /// <summary>The name of the overlay entry.</summary>
         public const string ModName = "Installed Plugins";
 
+        private const string BuildFailedMessage = "Could not list the plugins; see the log.";
+
         private static IReadOnlyList<string> _lines;
         private static bool _buildFailed;
+        private static bool _refreshRequested;
 
         /// <summary>Registers the plugins entry (priority 890). Never throws; a failure is logged.</summary>
         /// <param name="registry">The overlay registry to add the entry to; <c>null</c> is logged and ignored.</param>
@@ -42,26 +46,31 @@ namespace MQDFramework.UI
 
         private static void Draw()
         {
+            // The cached list changes only on the Layout event, so Layout and Repaint
+            // draw the same number of controls within a frame.
+            if (Event.current.type == EventType.Layout && (_refreshRequested || (_lines == null && !_buildFailed)))
+            {
+                _refreshRequested = false;
+                _buildFailed = false;
+                _lines = null;
+                BuildLines();
+            }
+
             if (UIComponents.Button("Refresh"))
             {
-                _lines = null;
-                _buildFailed = false;
+                _refreshRequested = true;
             }
 
             if (_buildFailed)
             {
-                UIComponents.Label("Could not list the plugins; see the log.");
+                UIComponents.Label(BuildFailedMessage, StyleManager.Red);
                 return;
             }
 
             if (_lines == null)
             {
-                BuildLines();
-                if (_buildFailed)
-                {
-                    UIComponents.Label("Could not list the plugins; see the log.");
-                    return;
-                }
+                // Not built yet (the first draw was not a Layout event): draw nothing more.
+                return;
             }
 
             if (_lines.Count == 0)

@@ -44,6 +44,7 @@ The checks and their steps are in [Run the manual in-game checks](../how-to/run-
 
 - **One game only (medium).** The in-game checks ran on one Unity 2018.4 Mono game; see the table above.
 - **Game version check and Installed Plugins entry (medium).** M11 and M12 (the game and Unity version log line with `GameVersion.Check`, and the Installed Plugins overlay entry) are `NOT RUN`; the unit-tested Core parts are verified, but the Unity and BepInEx parts have not run in a game.
+- **`GameVersion` first call off the main thread (low).** `GameVersion` caches its checker the first time `Check` is used. If that first call happens off the Unity main thread, `Application.version` throws, null is cached and every check reports `Unknown` for the session. Call it from the main thread.
 - **Workflows never run (medium).** `ci.yml`, `release.yml` and `docs.yml` have never run because there is no remote.
   Build, tests, format and the docs build are only verified locally.
 - **Runtime profile (low).** Built for Unity 2018.4 Mono and BepInEx 5.4 and run on one such game (a .NET 4.x profile `mscorlib`).

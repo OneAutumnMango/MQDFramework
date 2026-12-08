@@ -6,12 +6,12 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
-- `GameVersion` and `GameVersionChecker`: check the running game build against the version a mod expects, and log the game and Unity version at startup.
+- `GameVersion`, `GameVersionChecker`, `GameVersionCheck` and `GameVersionResult`: check the running game build against the version a mod expects, and log the game and Unity version at startup.
 - `ModManager.ModRegistered` and `ModManager.ModUnregistered` events; a throwing handler is isolated and logged.
-- "Installed Plugins" overlay entry listing the loaded BepInEx plugins, with a Refresh button.
+- "Installed Plugins" overlay entry listing the loaded BepInEx plugins, with a Refresh button, built on `PluginSummary` and `PluginListFormatter`.
 - How-to: publish a release to Nexus Mods.
 - Reference page for post-release gaps: what is blocked until the game ships and what to do then.
-- Test coverage run and VS Code tasks for build, test, format and docs.
+- Test coverage run and VS Code tasks for build, test, format and coverage.
 
 ## [0.1.0] - 2026-12-08
 
