@@ -4,7 +4,7 @@ title: Set up CI and releases for your mod
 
 # Set up CI and releases for your mod
 
-Build and package your mod on GitHub on every push, and publish a GitHub release with the Nexus zip when you push a version tag. A mod made from the `MQDTemplate` template already contains the two workflows, so there is nothing to write: push the mod to GitHub and they run. These workflows have not yet run on GitHub (they were run locally step by step); if a first run fails, see [Troubleshoot](#troubleshoot).
+Build and package your mod on GitHub on every push, and publish a GitHub release with the Nexus zip when you push a version tag. A mod made from the `MQDTemplate` template already contains the two workflows, so there is nothing to write: push the mod to GitHub and they run. The template's own runs on GitHub passed (build and package on `ubuntu-latest`, scaffold on Ubuntu and Windows); `release.yml` has not yet run on a real tag, so if a first run fails, see [Troubleshoot](#troubleshoot).
 
 ## Prerequisites
 
