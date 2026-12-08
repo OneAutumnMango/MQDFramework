@@ -4,7 +4,7 @@ title: Run the manual in-game checks
 
 # Run the manual in-game checks
 
-Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the [unit tests](run-unit-tests.md) cannot: the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch> and the config binding. CI cannot run them either, because they need a game.
+Run the checklist M1 to M12 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the [unit tests](run-unit-tests.md) cannot: the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch> and the config binding. CI cannot run them either, because they need a game.
 
 | Check | What it verifies |
 | --- | --- |
@@ -19,6 +19,8 @@ Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 install
 | M8 | Scene dump files |
 | M9 | Dumps stay bounded in large scenes |
 | M10 | `SafePatch` isolates a bad patch |
+| M11 | Startup logs the game and Unity version; `GameVersion.Check` warns once on mismatch |
+| M12 | The Installed Plugins entry lists plugins and Refresh picks up changes |
 
 ## Prerequisites
 
@@ -109,6 +111,18 @@ For each check, follow the steps, compare with the expected result, and then [re
 2. Apply it together with a valid patch from `SampleModule.ApplyPatches`: `SafePatch.Apply(harmony, new[] { typeof(BadPatch), typeof(GoodPatch) }, log)`.
 3. The log shows one Error line for the bad patch and the summary line (both in [Diagnostics formats](../reference/diagnostics-formats.md)), and the good patch still applies.
 4. Remove the temporary patch class.
+
+### M11: game and Unity version, and the build check
+
+1. Start the game. After the `MQDFramework <version> loaded` line, `LogOutput.log` contains `Game version <x>, Unity <y>` with the real values of the running game.
+2. From a test mod, call `GameVersion.Check("Test", "0.0.0-nomatch")` twice (see [Compatibility](../reference/compatibility.md#game-build-check)).
+3. Exactly one warning appears: `Mod 'Test' expects game version '0.0.0-nomatch' but the running build is '<x>'; it may not work on this build.` The second call logs nothing, and the mod keeps running.
+
+### M12: Installed Plugins entry
+
+1. Open the overlay. The "Installed Plugins" section lists `MQDFramework` with its version and GUID (`MQDFramework vX.Y.Z (guid)`), plus every other installed plugin, sorted by name.
+2. Add a plugin DLL while the game runs, or reload a mod with ScriptEngine (see [Set up hot reload](set-up-hot-reload.md)), then press Refresh.
+3. The list updates to include the change. Without pressing Refresh the list does not change, because it is cached (see [Overlay and UI](../reference/overlay-and-ui.md#installed-plugins-entry)).
 
 ## Record the results
 

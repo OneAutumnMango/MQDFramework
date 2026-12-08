@@ -19,7 +19,7 @@ title: Repository layout
 | `docs/` | Internal documents (`specs/`, `plans/`) that are not published. |
 | `lib/` | Game assemblies for local builds. Gitignored; the only place game assemblies belong. |
 
-Other files at the root: `MQDFramework.sln`, `Directory.Build.props`, `Directory.Build.props.user.example` (copied to the gitignored `Directory.Build.props.user` to set `DeployDir`), `.editorconfig`, `CHANGELOG.md`, `PROGRESS.md` and `LICENSE`.
+Other files at the root: `MQDFramework.sln`, `Directory.Build.props`, `Directory.Build.props.user.example` (copied to the gitignored `Directory.Build.props.user` to set `DeployDir`), `.editorconfig`, `CHANGELOG.md`, `PROGRESS.md` and `LICENSE`. `.vscode/tasks.json` holds the VS Code tasks (build, test, format and coverage) and `.config/dotnet-tools.json` pins the dotnet tools (ReportGenerator for the coverage report).
 
 ### The docfx directory
 

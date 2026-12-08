@@ -43,9 +43,10 @@ The unit tests do not cover the overlay, the UI components, the log panel, <xref
 
 Coverage is informational only: no CI job or gate uses it, and the framework sets no minimum.
 
-1. Restore the report tool once with `dotnet tool restore` (it is pinned in `.config/dotnet-tools.json`).
-2. Collect coverage: `dotnet test tests/MQDFramework.Tests -c Release --collect "XPlat Code Coverage" --results-directory TestResults`. A `coverage.cobertura.xml` appears under `TestResults`.
-3. Build the report: `dotnet tool run reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:Html`.
-4. Open `coverage-report/index.html`. Both `TestResults/` and `coverage-report/` are gitignored.
+1. Delete the `TestResults/` folder if it exists. Each run adds a new subfolder named with a GUID, and the report glob in step 4 merges them all, so old runs would be counted too.
+2. Restore the report tool once with `dotnet tool restore` (it is pinned in `.config/dotnet-tools.json`).
+3. Collect coverage: `dotnet test tests/MQDFramework.Tests -c Release --collect "XPlat Code Coverage" --results-directory TestResults`. A `coverage.cobertura.xml` appears under `TestResults`.
+4. Build the report: `dotnet tool run reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:Html`.
+5. Open `coverage-report/index.html`. Both `TestResults/` and `coverage-report/` are gitignored.
 
 In VS Code, run the tasks `Coverage` and then `Coverage report` (Terminal > Run Task). The same file, `.vscode/tasks.json`, also has `Build`, `Test`, `Format check` and `Format fix`.

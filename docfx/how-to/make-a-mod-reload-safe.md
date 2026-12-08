@@ -23,3 +23,7 @@ Change a mod so that a hot reload leaves nothing of the old build behind.
 8. Keep the plugin GUID and the mod name the same between builds.
 9. Put one-time initialization in `Awake`, because `Awake` runs again for every reload.
 10. Prefer `OnBeforeCleanup` over declaring your own `OnDestroy`.
+
+## Unsubscribe from ModManager events
+
+If you subscribe to `ModManager.ModRegistered` or `ModManager.ModUnregistered` (see [Registration events](../reference/modules-and-mods.md#registration-events)), unsubscribe in `OnBeforeCleanup`, like any other event in step 4. The manager lives as long as the framework and does not remove handlers. A handler left by an old build stays subscribed, keeps firing after the reload and keeps the old build's objects alive.

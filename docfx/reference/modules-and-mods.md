@@ -137,3 +137,53 @@ Outcome of each clash:
 `<GUID>` is the plugin GUID from `[BepInPlugin]`. If the plugin has no GUID metadata, the full name of the plugin class is used instead; the same value is the GUID that `RegisterMod` passes to the `ModManager`.
 
 The generation is a number taken, once per plugin instance, from a counter in the framework assembly. The counter is not reset when a mod is reloaded.
+
+## Registration events
+
+<xref:MQDFramework.Modding.ModManager> raises two events so other code can react when a mod joins or leaves the registry. Both have the type `EventHandler<ModEntry>`: the sender is the `ModManager` and the argument is the <xref:MQDFramework.Modding.ModEntry> concerned.
+
+| Call | Events raised |
+| --- | --- |
+| `RegisterMod` with a new name | `ModRegistered` |
+| `RegisterMod` with a name that is already registered | None (the existing `ModuleManager` is returned and a warning is logged). |
+| `RegisterOrReplace` returning `Registered` | `ModRegistered` |
+| `RegisterOrReplace` returning `Replaced` | `ModUnregistered` for the old entry, then `ModRegistered` for the new one. |
+| `RegisterOrReplace` returning `NameTaken` | None. |
+| `UnregisterMod` for a registered mod | `ModUnregistered` |
+| `Clear()` | None. `Clear` drops the entries without unloading them. |
+
+- The events are raised after the registry and the mod's modules are updated, so a handler may call back into the manager. For a `Replaced` registration the new entry is already registered under the same name when `ModUnregistered` fires, so `TryGetModuleManager(name, out m)` returns the new entry there.
+- The events are raised on the thread that called the `ModManager` method, which is the Unity main thread; the manager is not thread-safe.
+- Each handler is invoked on its own. A handler that throws is logged at Error level as `<event name> handler failed for mod '<name>': <exception>`; the other handlers still run and the registration is not affected.
+- The manager never removes handlers. A handler added by a mod must be removed when that mod's assembly unloads; see [Make a mod reload-safe](../how-to/make-a-mod-reload-safe.md).
+
+Subscribe in `Awake` and unsubscribe in `OnBeforeCleanup`:
+
+```csharp
+public class MyModPlugin : ReloadableMod
+{
+    private void Awake()
+    {
+        RegisterMod("My Mod", "Example mod.", DrawUI);
+        FrameworkPlugin.Mods.ModRegistered += OnModRegistered;
+        FrameworkPlugin.Mods.ModUnregistered += OnModUnregistered;
+    }
+
+    protected override void OnBeforeCleanup()
+    {
+        // A handler left behind by this build would keep firing after a reload.
+        FrameworkPlugin.Mods.ModRegistered -= OnModRegistered;
+        FrameworkPlugin.Mods.ModUnregistered -= OnModUnregistered;
+    }
+
+    private void OnModRegistered(object sender, ModEntry entry)
+    {
+        Logger.LogInfo($"Mod registered: {entry.ModName}");
+    }
+
+    private void OnModUnregistered(object sender, ModEntry entry)
+    {
+        Logger.LogInfo($"Mod unregistered: {entry.ModName}");
+    }
+}
+```

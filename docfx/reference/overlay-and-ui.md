@@ -26,7 +26,7 @@ public void RegisterMod(string modName, string description, Action draw, int pri
 | Rule | Behaviour |
 | --- | --- |
 | Order | Sections are sorted by `priority` ascending, then by name using ordinal comparison. The default priority is 100. |
-| Built-in entries | The Tools panel has priority 900 and the self-test entries 1000 to 1002. The Log section is always drawn last. |
+| Built-in entries | The Installed Plugins entry has priority 890, the Tools panel 900 and the self-test entries 1000 to 1002. The Log section is always drawn last. |
 | Duplicate name | `modName` must be unique. Registering an existing name updates its description, draw callback and priority in place and keeps `IsExpanded` and `IsEnabled`. |
 | Invalid arguments | A `null` or empty name throws `ArgumentException`; a `null` draw callback throws `ArgumentNullException`. |
 | Other members | `UnregisterMod(name)`, `TryGetMod(name, out entry)`, `GetAllMods()` (a sorted snapshot) and `Clear()`. |
@@ -102,3 +102,11 @@ The "MQDFramework Tools" entry (<xref:MQDFramework.UI.ToolsPanel>, priority 900)
 | Dump overlay settings | Logs the framework's own settings (the `Settings` property of `FrameworkPlugin`), formatted by <xref:MQDFramework.Diagnostics.ReflectionDumper>. |
 
 The panel runs only those three actions; it does not point `ReflectionDumper` at game objects. The file locations and dump formats are in [Diagnostics formats](diagnostics-formats.md).
+
+## Installed Plugins entry
+
+The "Installed Plugins" entry (<xref:MQDFramework.UI.PluginsPanel>, priority 890) is always registered. It lists every BepInEx plugin that is loaded, one line per plugin in the form `Name vVersion (guid)`, sorted by name ignoring case (the formatting is done by <xref:MQDFramework.Diagnostics.PluginListFormatter>). The framework appears in the list like any other plugin.
+
+- The list comes from `Chainloader.PluginInfos`, so it contains plugins only: preloader patchers are not included.
+- The list is built the first time the entry is drawn and then cached. A plugin loaded later (for example through ScriptEngine) does not appear until you click the Refresh button, which rebuilds the list.
+- If the list cannot be built, the entry shows `Could not list the plugins; see the log.` and the exception is logged at Error level. The entry never throws into the overlay.
