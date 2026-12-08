@@ -4,7 +4,7 @@ title: Start on a real game build
 
 # Start on a real game build
 
-Check a real Unity game in order, from its engine version to a first look at its objects, before you write any game-specific code.
+Check a real Unity game in order, from its engine version to a first look at its objects, before you write any game-specific code. Open items that wait for the game are tracked in [Post-release gaps](../reference/post-release-gaps.md).
 
 ## Prerequisites
 

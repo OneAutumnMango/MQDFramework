@@ -14,6 +14,8 @@
   href: repository-layout.md
 - name: Status and known issues
   href: status-and-known-issues.md
+- name: Post-release gaps
+  href: post-release-gaps.md
 - name: Glossary
   href: glossary.md
 - name: API reference

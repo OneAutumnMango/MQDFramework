@@ -3,6 +3,8 @@
 The game layer. It is an empty placeholder: `IGameBridge` and `GameBridge` have no members
 on purpose, because they are designed only after decompiling a real build of the target game.
 
+Open items that wait for the game are listed in [docfx/reference/post-release-gaps.md](../../docfx/reference/post-release-gaps.md).
+
 ## What belongs here
 
 - Wrappers around the target game's classes, exposed through `IGameBridge`.

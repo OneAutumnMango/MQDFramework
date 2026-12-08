@@ -4,7 +4,7 @@ title: Publish to Nexus Mods
 
 # Publish to Nexus Mods
 
-Upload a released MQDFramework build to a Nexus Mods page and fill in the page. Nexus is the only distribution target for the framework. Nexus has no publishing command-line tool, so every step on the site is manual, and the game must already have a Nexus Mods page before a mod can be listed for it (see the "Mod listing page (Nexus)" row of the post-release gaps ledger).
+Upload a released MQDFramework build to a Nexus Mods page and fill in the page. Nexus is the only distribution target for the framework. Nexus has no publishing command-line tool, so every step on the site is manual, and the game must already have a Nexus Mods page before a mod can be listed for it (see the "Mod listing page (Nexus)" row of the [post-release gaps](../reference/post-release-gaps.md) ledger).
 
 ## What you upload
 

@@ -4,7 +4,7 @@ title: Status and known issues
 
 # Status and known issues
 
-This page records what has and has not been verified, and lists the known limitations and deferred items from the reviews of the first version. Each known-issue bullet says how much it matters. Nothing listed is a known crash; most items are edge cases or unverified assumptions. The page is updated when an item is fixed or verified.
+This page records what has and has not been verified, and lists the known limitations and deferred items from the reviews of the first version. Each known-issue bullet says how much it matters. Nothing listed is a known crash; most items are edge cases or unverified assumptions. The page is updated when an item is fixed or verified. Work that is blocked until the game ships is listed in [Post-release gaps](post-release-gaps.md).
 
 ## Verification status
 
@@ -31,6 +31,8 @@ The checks and their steps are in [Run the manual in-game checks](../how-to/run-
 | M8 | `PASS` (text and JSON dumps; inactive and `DontDestroyOnLoad` objects present; the JSON parses) |
 | M9 | `PASS` (the dump ended with `(truncated: 113 nodes omitted)` in a real scene; `MaxNodes` was not lowered) |
 | M10 | `PASS` (one Error line, `Applied 1/2 patches, 1 failed`, the good patch applied) |
+| M11 | `NOT RUN` (the game was not available; added with the game build check) |
+| M12 | `NOT RUN` (the game was not available; when run, record whether a plugin loaded later, for example by ScriptEngine, appears after Refresh as an observation, not a pass criterion) |
 
 **Problems the first runs found, all fixed:**
 
@@ -41,6 +43,7 @@ The checks and their steps are in [Run the manual in-game checks](../how-to/run-
 ## Unverified surface
 
 - **One game only (medium).** The in-game checks ran on one Unity 2018.4 Mono game; see the table above.
+- **Game version check and Installed Plugins entry (medium).** M11 and M12 (the game and Unity version log line with `GameVersion.Check`, and the Installed Plugins overlay entry) are `NOT RUN`; the unit-tested Core parts are verified, but the Unity and BepInEx parts have not run in a game.
 - **Workflows never run (medium).** `ci.yml`, `release.yml` and `docs.yml` have never run because there is no remote.
   Build, tests, format and the docs build are only verified locally.
 - **Runtime profile (low).** Built for Unity 2018.4 Mono and BepInEx 5.4 and run on one such game (a .NET 4.x profile `mscorlib`).
