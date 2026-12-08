@@ -12,5 +12,6 @@ Design: [docs/specs/2026-12-07-mqdframework-design.md](docs/specs/2026-12-07-mqd
 - [x] 7. Release workflow
 - [x] 8. Docs pipeline (DocFX)
 - [x] 9. Thorough docs (articles written; docs build locally; in-game checks M1–M10, M3b still NOT RUN)
+- [x] 10. Docs restructured on the Diátaxis model (tutorials, how-to, reference, explanation)
 
-Known issues and deferred review items: [docs/known-issues.md](docs/known-issues.md).
+Known issues and deferred review items: [docfx/reference/status-and-known-issues.md](docfx/reference/status-and-known-issues.md).
