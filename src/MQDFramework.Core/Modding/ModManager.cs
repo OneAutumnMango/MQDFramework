@@ -52,6 +52,27 @@ namespace MQDFramework.Modding
         private readonly ILog _log;
         private readonly Dictionary<string, ModEntry> _mods = new Dictionary<string, ModEntry>();
 
+        /// <summary>
+        /// Raised after a mod has been added to the registry, by <see cref="RegisterMod"/> and by <see cref="RegisterOrReplace"/>
+        /// (also for the new entry of a replacement). The sender is this manager; the argument is the new entry.
+        /// </summary>
+        /// <remarks>
+        /// Raised on the calling (main) thread. A handler that throws is logged and does not stop the other handlers or the
+        /// registration. Handlers must unsubscribe when their assembly unloads; the manager does not remove them.
+        /// </remarks>
+        public event EventHandler<ModEntry> ModRegistered;
+
+        /// <summary>
+        /// Raised after a mod has been removed from the registry and its modules unloaded, by <see cref="UnregisterMod"/> and
+        /// by <see cref="RegisterOrReplace"/> (for the old entry, before <see cref="ModRegistered"/> is raised for the new one).
+        /// The sender is this manager; the argument is the removed entry. <see cref="Clear"/> raises nothing.
+        /// </summary>
+        /// <remarks>
+        /// Raised on the calling (main) thread. A handler that throws is logged and does not stop the other handlers.
+        /// Handlers must unsubscribe when their assembly unloads; the manager does not remove them.
+        /// </remarks>
+        public event EventHandler<ModEntry> ModUnregistered;
+
         /// <summary>Creates the registry.</summary>
         /// <param name="factory">Creates patch contexts for every mod's modules.</param>
         /// <param name="log">Log to report to; <c>null</c> discards messages.</param>
@@ -79,7 +100,9 @@ namespace MQDFramework.Modding
             }
 
             var modules = new ModuleManager(modGuid, _factory, _log);
-            _mods.Add(modName, new ModEntry(modName, modGuid, modules));
+            var entry = new ModEntry(modName, modGuid, modules);
+            _mods.Add(modName, entry);
+            Raise(ModRegistered, entry, nameof(ModRegistered));
             return modules;
         }
 
@@ -122,6 +145,7 @@ namespace MQDFramework.Modding
             }
 
             var result = ModRegistration.Registered;
+            ModEntry replaced = null;
             if (_mods.TryGetValue(modName, out var existing))
             {
                 if (!string.Equals(existing.ModGuid, modGuid, StringComparison.Ordinal))
@@ -133,10 +157,18 @@ namespace MQDFramework.Modding
                 existing.Modules.UnloadAll();
                 _mods.Remove(modName);
                 result = ModRegistration.Replaced;
+                replaced = existing;
             }
 
             modules = new ModuleManager(patchIdPrefix ?? modGuid, _factory, _log);
-            _mods.Add(modName, new ModEntry(modName, modGuid, modules));
+            var entry = new ModEntry(modName, modGuid, modules);
+            _mods.Add(modName, entry);
+            if (replaced != null)
+            {
+                Raise(ModUnregistered, replaced, nameof(ModUnregistered));
+            }
+
+            Raise(ModRegistered, entry, nameof(ModRegistered));
             return result;
         }
 
@@ -152,6 +184,7 @@ namespace MQDFramework.Modding
 
             entry.Modules.UnloadAll();
             _mods.Remove(modName);
+            Raise(ModUnregistered, entry, nameof(ModUnregistered));
             return true;
         }
 
@@ -184,6 +217,26 @@ namespace MQDFramework.Modding
         public IEnumerable<ModEntry> GetAllMods()
         {
             return _mods.Values.ToList();
+        }
+
+        private void Raise(EventHandler<ModEntry> handlers, ModEntry entry, string eventName)
+        {
+            if (handlers == null)
+            {
+                return;
+            }
+
+            foreach (var handler in handlers.GetInvocationList())
+            {
+                try
+                {
+                    ((EventHandler<ModEntry>)handler)(this, entry);
+                }
+                catch (Exception ex)
+                {
+                    _log.Error($"{eventName} handler failed for mod '{entry.ModName}': {ex}");
+                }
+            }
         }
 
         /// <summary>Drops all mods without unloading their modules. Unload first (<see cref="UnregisterMod"/>) if needed.</summary>
