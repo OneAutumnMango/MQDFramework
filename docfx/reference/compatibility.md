@@ -42,7 +42,8 @@ The framework logs the build at startup, after the loaded line: `Game version <C
 How `Check` behaves:
 
 - The comparison is exact and ordinal: `expected` and `Current` must be the same string, and case matters. The framework does not parse versions, because the version format of a game is not known in advance.
-- The result is `Unknown` when `Current` is `null` or empty. An `expected` that is `null` or empty is invalid input: `Check` returns `Unknown` and does not throw.
+- The result is `Unknown` when `Current` is `null` or empty. An `expected` that is `null` or empty is invalid input: `Check` does not throw; it logs an Error line (`Game version check for '<name>' failed: <exception>`) and returns `Unknown`.
+- When the framework has not initialised (its logger is not available), `Check` returns `Unknown` without logging anything.
 - A `Mismatch` or `Unknown` result is logged as one warning for each mod name and expected value: `Mod '<name>' expects game version '<expected>' but the running build is '<current>'; it may not work on this build.` (`(unknown)` stands for an unreadable build). Calling `Check` again with the same pair logs nothing.
 - It never blocks a mod: it only reports, and it never throws.
 

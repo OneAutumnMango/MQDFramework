@@ -165,15 +165,21 @@ public class MyModPlugin : ReloadableMod
     private void Awake()
     {
         RegisterMod("My Mod", "Example mod.", DrawUI);
-        FrameworkPlugin.Mods.ModRegistered += OnModRegistered;
-        FrameworkPlugin.Mods.ModUnregistered += OnModUnregistered;
+        if (FrameworkPlugin.Mods != null)
+        {
+            FrameworkPlugin.Mods.ModRegistered += OnModRegistered;
+            FrameworkPlugin.Mods.ModUnregistered += OnModUnregistered;
+        }
     }
 
     protected override void OnBeforeCleanup()
     {
         // A handler left behind by this build would keep firing after a reload.
-        FrameworkPlugin.Mods.ModRegistered -= OnModRegistered;
-        FrameworkPlugin.Mods.ModUnregistered -= OnModUnregistered;
+        if (FrameworkPlugin.Mods != null)
+        {
+            FrameworkPlugin.Mods.ModRegistered -= OnModRegistered;
+            FrameworkPlugin.Mods.ModUnregistered -= OnModUnregistered;
+        }
     }
 
     private void OnModRegistered(object sender, ModEntry entry)

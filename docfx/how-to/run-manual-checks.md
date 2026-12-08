@@ -20,7 +20,7 @@ Run the checklist M1 to M12 (and M3b) against a real game with BepInEx 5 install
 | M9 | Dumps stay bounded in large scenes |
 | M10 | `SafePatch` isolates a bad patch |
 | M11 | Startup logs the game and Unity version; `GameVersion.Check` warns once on mismatch |
-| M12 | The Installed Plugins entry lists plugins and Refresh picks up changes |
+| M12 | The Installed Plugins entry lists plugins and Refresh rebuilds the list without error |
 
 ## Prerequisites
 
@@ -121,8 +121,8 @@ For each check, follow the steps, compare with the expected result, and then [re
 ### M12: Installed Plugins entry
 
 1. Open the overlay. The "Installed Plugins" section lists `MQDFramework` with its version and GUID (`MQDFramework vX.Y.Z (guid)`), plus every other installed plugin, sorted by name.
-2. Add a plugin DLL while the game runs, or reload a mod with ScriptEngine (see [Set up hot reload](set-up-hot-reload.md)), then press Refresh.
-3. The list updates to include the change. Without pressing Refresh the list does not change, because it is cached (see [Overlay and UI](../reference/overlay-and-ui.md#installed-plugins-entry)).
+2. Press Refresh. No error row appears in the section, the log has no `Could not build the plugin list` error, and the list is rebuilt (it is drawn again from `Chainloader.PluginInfos`).
+3. Optional observation: load a plugin after startup, for example by reloading a mod with ScriptEngine (see [Set up hot reload](set-up-hot-reload.md)), then press Refresh again and note whether that plugin appears. Record the answer (appeared or did not appear) with the result. It is not a pass criterion: the list shows what is in `Chainloader.PluginInfos`, so a plugin loaded later appears only if BepInEx registered it there (see [Overlay and UI](../reference/overlay-and-ui.md#installed-plugins-entry)).
 
 ## Record the results
 
