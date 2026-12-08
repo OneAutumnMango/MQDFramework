@@ -2,6 +2,7 @@ using System;
 using BepInEx;
 using BepInEx.Logging;
 using MQDFramework.Config;
+using MQDFramework.Helpers;
 using MQDFramework.Logging;
 using MQDFramework.Modding;
 using MQDFramework.UI;
@@ -70,12 +71,14 @@ namespace MQDFramework
 
                 CreateOverlay();
                 ToolsPanel.Register(UIRegistry);
+                PluginsPanel.Register(UIRegistry);
                 if (Settings.EnableSelfTest)
                 {
                     RegisterSelfTest();
                 }
 
                 Log.LogInfo($"MQDFramework {Info.Metadata.Version} loaded");
+                Log.LogInfo($"Game version {GameVersion.Current ?? "(unknown)"}, Unity {GameVersion.Unity ?? "(unknown)"}");
             }
             catch (Exception ex)
             {
