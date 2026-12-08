@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
+No framework code changed in this release; only the plugin version and the documentation did.
+
 ### Added
 
 - Tutorial "Make a mod from the template" and how-to "Set up CI and releases for your mod": make a mod with the `MQDTemplate` project template, and build, package and release it on GitHub.

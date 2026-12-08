@@ -11,7 +11,7 @@ using UnityEngine;
 namespace MQDFramework
 {
     /// <summary>The BepInEx entry point of the framework.</summary>
-    [BepInPlugin("com.mqdframework.core", "MQDFramework", "0.1.1")]
+    [BepInPlugin("com.mqdframework.core", "MQDFramework", "0.1.2")]
     public class FrameworkPlugin : BaseUnityPlugin
     {
         private LogCapture _capture;
