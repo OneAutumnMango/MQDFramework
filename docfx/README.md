@@ -11,7 +11,7 @@ The documentation site is generated with [DocFX](https://dotnet.github.io/docfx/
 From the repository root:
 
 ```
-dotnet restore MQDFramework.sln
+dotnet build MQDFramework.sln -c Release
 docfx metadata docfx/docfx.json
 docfx build docfx/docfx.json --warningsAsErrors
 ```

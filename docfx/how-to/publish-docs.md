@@ -14,7 +14,7 @@ Build the documentation site on your machine, browse it with working search, and
 
 ## Build the site locally
 
-1. From the repository root, run these three commands in this order: `dotnet restore MQDFramework.sln`, `docfx metadata docfx/docfx.json`, and `docfx build docfx/docfx.json --warningsAsErrors`. They are described under Commands and Documentation build in [Repository layout](../reference/repository-layout.md).
+1. From the repository root, run these three commands in this order: `dotnet build MQDFramework.sln -c Release` (the metadata step needs Core's `net472` build output; a clean checkout has none), `docfx metadata docfx/docfx.json`, and `docfx build docfx/docfx.json --warningsAsErrors`. They are described under Commands and Documentation build in [Repository layout](../reference/repository-layout.md).
 2. Read the output of `docfx metadata`. It always prints one warning about the Core project reference, which is expected.
 3. Read the output of `docfx build`. It must finish without warnings, because `--warningsAsErrors` turns them into a failure. To see its exit code, run it from PowerShell or call `docfx.exe`; the shell shim in Git Bash returns 127.
 4. Check that `docfx/_site` now contains `index.html`. The folder and the generated API pages in `docfx/reference/api` are gitignored.

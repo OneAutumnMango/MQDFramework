@@ -45,8 +45,10 @@ jobs:
       - name: Install DocFX
         run: dotnet tool install -g docfx --version 2.78.4
 
-      - name: Restore
-        run: dotnet restore MQDFramework.sln
+      - name: Build
+        # docfx metadata resolves the plugin's reference to Core from Core's net472 build output,
+        # so the projects must be built first (a clean checkout has no bin folders).
+        run: dotnet build MQDFramework.sln -c Release
 
       - name: Extract API metadata
         run: |
