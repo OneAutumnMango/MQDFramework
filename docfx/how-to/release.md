@@ -8,7 +8,7 @@ Publish a new version of the framework by bumping the version, moving the change
 
 ## Prerequisites
 
-- Write access to the repository and its remote. The release workflow has run on GitHub for the tags `0.1.0` and `0.1.1`; see [Status and known issues](../reference/status-and-known-issues.md).
+- Write access to the repository and its remote. The release workflow has run on GitHub for the tags `0.1.0`, `0.1.1` and `0.1.2`; see [Status and known issues](../reference/status-and-known-issues.md).
 - A clean working tree on the commit you want to release, with the build, the unit tests and the lint check passing (see [Run the unit tests and the lint check](run-unit-tests.md)).
 - The new version number, for example `0.2.0`.
 

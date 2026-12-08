@@ -27,11 +27,11 @@ If the game already has BepInEx 5 (a `BepInEx` folder next to the game's executa
 
 ## Install the framework from a release
 
-1. Download `MQDFramework-0.1.1-BepInEx.zip` from the [0.1.1 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.1) (the latest release has the same file name with its own version). The zip holds `BepInEx/plugins/MQDFramework/` with `MQDFramework.dll`, `MQDFramework.Core.dll` and `LICENSE`, and no game files. The other release files are listed in the `scripts/package.sh` row of [Repository layout](../reference/repository-layout.md).
+1. Download `MQDFramework-0.1.2-BepInEx.zip` from the [0.1.2 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.2) (the latest release has the same file name with its own version). The zip holds `BepInEx/plugins/MQDFramework/` with `MQDFramework.dll`, `MQDFramework.Core.dll` and `LICENSE`, and no game files. The other release files are listed in the `scripts/package.sh` row of [Repository layout](../reference/repository-layout.md).
 2. Extract the zip into the game folder. For example, with the game in `C:\Games\MyGame`:
 
    ```powershell
-   Expand-Archive -Path .\MQDFramework-0.1.1-BepInEx.zip -DestinationPath "C:\Games\MyGame"
+   Expand-Archive -Path .\MQDFramework-0.1.2-BepInEx.zip -DestinationPath "C:\Games\MyGame"
    ```
 
 3. Check that both `MQDFramework.dll` and `MQDFramework.Core.dll` are in `BepInEx/plugins/MQDFramework/`. Both must be present; the plugin cannot start without the Core library.

@@ -9,15 +9,15 @@ title: Write your first mod from scratch
 
 In this tutorial you build a small mod, `SampleMod`, from an empty folder. It has one overlay section and one module. You finish with `SampleMod.dll` compiled in `bin/Release/net472`.
 
-You need the .NET SDK and the two framework DLLs from the [0.1.1 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.1), the version this tutorial's code is written for (see [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
+You need the .NET SDK and the two framework DLLs from the [0.1.2 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.2), the version this tutorial's code is written for (see [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
 
 ## 1. Get the framework
 
-Choose how you get the framework DLLs. Either way you end up with `MQDFramework.dll` and `MQDFramework.Core.dll` from release 0.1.1, both built for `net472`, which is what your mod compiles against.
+Choose how you get the framework DLLs. Either way you end up with `MQDFramework.dll` and `MQDFramework.Core.dll` from release 0.1.2, both built for `net472`, which is what your mod compiles against.
 
 # [With the template (recommended)](#tab/template)
 
-Do not download anything by hand. The template pins the framework version in its project file (`MQDFrameworkVersion`) and downloads the two DLLs into `libs/0.1.1/` on the first build.
+Do not download anything by hand. The template pins the framework version in its project file (`MQDFrameworkVersion`) and downloads the two DLLs into `libs/0.1.2/` on the first build.
 
 1. Follow steps 1 to 3 of [Make a mod from the template](mod-from-template.md), using `SampleMod` as the name:
 
@@ -29,19 +29,19 @@ Do not download anything by hand. The template pins the framework version in its
 
 # [Without the template](#tab/manual)
 
-Create a folder named `SampleMod` and, inside it, a folder named `lib`. Download these two files from the [0.1.1 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.1) into `lib`:
+Create a folder named `SampleMod` and, inside it, a folder named `lib`. Download these two files from the [0.1.2 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.2) into `lib`:
 
 - `MQDFramework.dll`
 - `MQDFramework.Core.dll`
 
 ```powershell
 New-Item -ItemType Directory -Force lib | Out-Null
-$release = "https://github.com/OneAutumnMango/MQDFramework/releases/download/0.1.1"
+$release = "https://github.com/OneAutumnMango/MQDFramework/releases/download/0.1.2"
 Invoke-WebRequest "$release/MQDFramework.dll" -OutFile lib\MQDFramework.dll
 Invoke-WebRequest "$release/MQDFramework.Core.dll" -OutFile lib\MQDFramework.Core.dll
 ```
 
-They are attached to the release as separate files (the same two files are inside the release zip, under `BepInEx/plugins/MQDFramework/`). To use a newer framework release, change `0.1.1` in the address and check the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) for changes that affect the code below. Continue with step 2.
+They are attached to the release as separate files (the same two files are inside the release zip, under `BepInEx/plugins/MQDFramework/`). To use a newer framework release, change `0.1.2` in the address and check the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) for changes that affect the code below. Continue with step 2.
 
 ***
 
