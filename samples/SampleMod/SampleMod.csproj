@@ -14,8 +14,8 @@
     <PackageReference Include="HarmonyX" Version="$(HarmonyXVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
     <PackageReference Include="UnityEngine.Modules" Version="$(UnityVersion)" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
-  <!-- Optional hot-reload deploy: set ScriptsDeployDir to the game's BepInEx/scripts folder (not plugins). Only SampleMod.dll is copied. -->
+  <!-- Optional hot-reload deploy: set ScriptsDeployDir to the game's BepInEx/scripts folder (not plugins). SampleMod.dll and SampleMod.pdb are copied: ScriptEngine fails to load a DLL that has no symbol file next to it. -->
   <Target Name="DeployToScripts" AfterTargets="Build" Condition="'$(ScriptsDeployDir)' != '' And Exists('$(ScriptsDeployDir)')">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ScriptsDeployDir)" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb" DestinationFolder="$(ScriptsDeployDir)" />
   </Target>
 </Project>

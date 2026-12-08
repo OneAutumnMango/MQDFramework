@@ -16,7 +16,7 @@ Symptom: no `MQDFramework <version> loaded` line in `LogOutput.log`, and the ove
 - **Initialization failed.** If the log shows `MQDFramework failed to initialize: ...`, the exception follows. The overlay and registries are then unavailable; the `Mods`, `UIRegistry`, `Settings` and `LogBuffer` properties of <xref:MQDFramework.FrameworkPlugin> may be `null`, and mods that depend on them log that the framework did not initialize.
 - **Mods do not show up.** A mod needs `[BepInDependency("com.mqdframework.core")]`, and its own DLL must be loaded too.
 - **IL2CPP game.** Not supported; the supported scripting backends are listed in [Compatibility](../reference/compatibility.md).
-- **`Could not load file or assembly 'netstandard, Version=2.0.0.0'`.** `MQDFramework.Core.dll` targets netstandard2.0, so the game's `<Game>_Data/Managed` folder must contain `netstandard.dll` (see [Compatibility](../reference/compatibility.md)). Check whether your game ships it before the first in-game test. If it does not, the fallback is to build Core for net472 as well (`<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>` in `MQDFramework.Core.csproj`) so that the plugin uses a net472 Core build. The fallback is not set up or tested yet; see [Status and known issues](../reference/status-and-known-issues.md).
+- **`The script 'MQDFramework.FrameworkPlugin' could not be instantiated!` in Unity's `output_log.txt`, with only `Loading [MQDFramework ...]` in `LogOutput.log`.** A plugin type could not be loaded, usually because an assembly it needs is missing. Check that the `MQDFramework.Core.dll` next to `MQDFramework.dll` is the `net472` build (from `bin/Release/net472` or a release zip): a `netstandard2.0` build needs the game to have `netstandard.dll`, which many Unity 2018.4 games do not (see [Compatibility](../reference/compatibility.md)).
 
 ## The overlay key does nothing
 
@@ -42,6 +42,8 @@ The panel's controls and limits are in [Overlay and UI](../reference/overlay-and
 - **`mod name already registered by another mod (overlay)`.** The mod name is free in the mod manager, but the overlay entry of that name belongs to another mod. The exact messages and what is registered after each are in [Modules and mods](../reference/modules-and-mods.md); rename your mod.
 - **Stale behaviour after a reload.** Event subscriptions, statics and objects not created through `CreateOwnedObject` are not cleaned up; follow [Make a mod reload-safe](make-a-mod-reload-safe.md). For why they are not cleaned up, see [Hot reload](../explanation/hot-reload.md).
 - **Nothing reloads.** ScriptEngine must be installed in `plugins`, `LoadOnStart` or the file watcher enabled, and its `ReloadKey` must not collide with another key.
+- **`SymbolsNotFoundException: No symbol found for file ...` in `output_log.txt`, and the mod never loads.** ScriptEngine 11.2 needs the `.pdb` next to the mod DLL in `BepInEx/scripts`; copy it along with the DLL.
+- **The mod loads once, then a reload throws `NullReferenceException` in `ScriptEngine.ScriptEngine.ReloadPlugins`.** ScriptEngine could not resolve the framework assemblies your mod references, so the plugin's `Info` is `null`. Copy `MQDFramework.dll` and `MQDFramework.Core.dll` into `BepInEx/core` as well (see [Set up hot reload](set-up-hot-reload.md)).
 
 ## UnityEngine version mismatch
 

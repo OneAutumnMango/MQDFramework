@@ -12,3 +12,9 @@ All notable changes to this project are documented here. The format is based on 
 - `ModManager.RegisterOrReplace`: a new build of a mod (same GUID) takes over the registration of an old build that has not been destroyed yet, and every build uses its own Harmony ids, so hot reload is safe in either destroy/add order.
 - Helpers: `ObjectFinder`, `SceneDumper`, `ReflectionDumper` and `SafePatch`.
 - Documentation site built with DocFX.
+
+### Fixed
+
+- `MQDFramework.Core` now also targets `net472`, and the plugin ships that build: the netstandard2.0 build could not load in a Unity 2018.4 game without `netstandard.dll`.
+- The sample's `ScriptsDeployDir` deploy copies `SampleMod.pdb` too; ScriptEngine 11.2 refuses a DLL without a symbol file.
+- Hot-reload docs: the framework DLLs must also be copied to `BepInEx/core` so ScriptEngine can resolve `ReloadableMod`.

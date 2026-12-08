@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <!-- netstandard2.0 keeps Core free of Unity/BepInEx/Harmony at compile time; net472 is the build the plugin ships, because a Unity Mono game may not provide netstandard.dll. -->
+    <TargetFrameworks>netstandard2.0;$(UnityTargetFramework)</TargetFrameworks>
     <RootNamespace>MQDFramework</RootNamespace>
     <WarningsAsErrors>$(WarningsAsErrors);CS1591;CS1570;CS1572;CS1573;CS1574</WarningsAsErrors>
   </PropertyGroup>

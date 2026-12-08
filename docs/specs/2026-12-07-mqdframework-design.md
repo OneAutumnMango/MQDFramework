@@ -138,6 +138,7 @@ DocFX site in `docfx/` combining generated API reference (from XML comments; mis
 
 The first version differs from the sections above in these points (see also `docs/known-issues.md`):
 
+- **Core targets.** `MQDFramework.Core` targets `netstandard2.0;net472`, not netstandard2.0 alone. The first in-game run found a Unity 2018.4 game with no `netstandard.dll`; the plugin and tests use the net472 build, and the netstandard2.0 build stays as the compile-time guard that Core references no Unity, BepInEx or Harmony.
 - **Overlay size.** The overlay is draggable and scrolls past `MaxWindowHeight`, but it is not resizable: its width is fixed by the `WindowWidth` config value.
 - **Styles.** `StyleManager` colours and styles are fixed in code, not configurable. The configurable values are the toggle key, window position, width, maximum height, log buffer size, initial log level and the self-test switch.
 - **Module toggles.** There is no module-toggle UI. Modules are loaded and unloaded from mod code through `ModuleManager.LoadModule`/`UnloadModule`, and `HarmonyModule` applies its patches directly with its Harmony instance rather than through `SafePatch`; `SafePatch` is a separate helper a module can call itself.

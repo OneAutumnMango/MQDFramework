@@ -4,7 +4,7 @@ title: Hot reload
 
 # Hot reload
 
-Hot reload means rebuilding a mod and seeing the change in the running game without restarting it. The framework does not do the reloading itself. The BepInEx.Debug plugin ScriptEngine watches for a changed DLL, destroys the old plugin instance and loads the new build. What the framework adds is <xref:MQDFramework.Reload.ReloadableMod>, a base class that cleans up what the mod created when the plugin is destroyed. Setting it up is covered in [Set up hot reload](../how-to/set-up-hot-reload.md), and the members, cleanup steps, log messages and Harmony ids are in the ReloadableMod section of [Modules and mods](../reference/modules-and-mods.md). How ScriptEngine and the two reload orders described below behave in a real game are unverified; see [Status and known issues](../reference/status-and-known-issues.md).
+Hot reload means rebuilding a mod and seeing the change in the running game without restarting it. The framework does not do the reloading itself. The BepInEx.Debug plugin ScriptEngine watches for a changed DLL, destroys the old plugin instance and loads the new build. What the framework adds is <xref:MQDFramework.Reload.ReloadableMod>, a base class that cleans up what the mod created when the plugin is destroyed. Setting it up is covered in [Set up hot reload](../how-to/set-up-hot-reload.md), and the members, cleanup steps, log messages and Harmony ids are in the ReloadableMod section of [Modules and mods](../reference/modules-and-mods.md). ScriptEngine 11.2 was observed in one game destroying the old plugin before adding the new one; the other order described below was not observed. See [Status and known issues](../reference/status-and-known-issues.md).
 
 ## What the base class takes responsibility for
 

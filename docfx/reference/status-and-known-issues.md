@@ -12,42 +12,46 @@ This page records what has and has not been verified, and lists the known limita
 
 **Never run:** the three workflows `ci.yml`, `release.yml` and `docs.yml` in `.github/workflows/` exist, but none of them has run, because the repository has no remote. The CI artifact round trip, the release packaging in the workflow and the Pages deployment are therefore unverified.
 
-**Not run in a game:** the in-game checks are pending a session on a local test bed. Nothing in the framework has been exercised in a running game: loading, the overlay, log capture, hot reload, scene and reflection dumps, and <xref:MQDFramework.Patching.SafePatch>. Behaviour described elsewhere in this documentation follows from the code, not from observation in a game.
+**Run in a game:** on 2026-12-08 the in-game checks M1-M10 and M3b were run once on a single Unity 2018.4 Mono game (BepInEx 5.4.23.4, ScriptEngine 11.2) and all passed after three problems found by the first runs were fixed (see the notes below the table). That is one game and one run: other games, Unity versions and ScriptEngine versions are untested, and reflection dumps (`ReflectionDumper`) were not part of the checks.
 
 ### In-game check results
 
-The checks and their steps are in [Run the manual in-game checks](../how-to/run-manual-checks.md). The result of each is `PASS`, `FAIL` with notes, or `NOT RUN`.
+The checks and their steps are in [Run the manual in-game checks](../how-to/run-manual-checks.md). The result of each is `PASS`, `FAIL` with notes, or `NOT RUN`. All results below are from 2026-12-08.
 
 | Check | Result |
 | --- | --- |
-| M1 | `NOT RUN` |
-| M2 | `NOT RUN` |
-| M3 | `NOT RUN` |
-| M3b | `NOT RUN` |
-| M4 | `NOT RUN` |
-| M5 | `NOT RUN` |
-| M6 | `NOT RUN` |
-| M7 | `NOT RUN` |
-| M8 | `NOT RUN` |
-| M9 | `NOT RUN` |
-| M10 | `NOT RUN` |
+| M1 | `PASS` (the first run failed, see problem 1) |
+| M2 | `PASS` (toggle, drag, position restored after a restart) |
+| M3 | `PASS` (red error row; one log entry per second) |
+| M3b | `PASS` (no Unity layout errors) |
+| M4 | `PASS` (level filter, clear, a 50-line buffer dropped the oldest lines) |
+| M5 | `PASS` (a 250 px `MaxWindowHeight` capped the window and scrolled) |
+| M6 | `PASS` (after problems 2 and 3 were fixed) |
+| M7 | `PASS` (five reloads, one "Sample Mod" section, no duplicate-registration errors) |
+| M8 | `PASS` (text and JSON dumps; inactive and `DontDestroyOnLoad` objects present; the JSON parses) |
+| M9 | `PASS` (the dump ended with `(truncated: 113 nodes omitted)` in a real scene; `MaxNodes` was not lowered) |
+| M10 | `PASS` (one Error line, `Applied 1/2 patches, 1 failed`, the good patch applied) |
+
+**Problems the first runs found, all fixed:**
+
+1. **No `netstandard.dll` in the game.** The game's `Managed` folder had none, so the netstandard2.0 build of `MQDFramework.Core` could not load and Unity reported `The script 'MQDFramework.FrameworkPlugin' could not be instantiated!` (BepInEx logged only `Loading [MQDFramework]`, no error). `MQDFramework.Core` is now built for both `netstandard2.0` and `net472`, and the plugin ships the net472 build (see [Compatibility](compatibility.md)).
+2. **ScriptEngine needs a symbol file.** ScriptEngine 11.2 refuses a DLL that has no `.pdb` next to it (`SymbolsNotFoundException`). The sample's deploy target now copies `SampleMod.pdb` as well.
+3. **ScriptEngine must be able to resolve the framework DLLs.** ScriptEngine reads the mod with Cecil and looks for referenced assemblies only in `BepInEx/scripts`, the game's `Managed` folder and `BepInEx/core`. With `MQDFramework.dll` only in `BepInEx/plugins` it cannot see the `ReloadableMod` base class, so the plugin's `Info` stays `null`, the first load works, and the next reload throws a `NullReferenceException` inside ScriptEngine. Copying `MQDFramework.dll` and `MQDFramework.Core.dll` to `BepInEx/core` fixes it (see [Set up hot reload](../how-to/set-up-hot-reload.md)).
 
 ## Unverified surface
 
-- **In-game checks not run (high).** M1-M10 and M3b (see [Run the manual in-game checks](../how-to/run-manual-checks.md))
-  have no result yet, as the table above shows.
+- **One game only (medium).** The in-game checks ran on one Unity 2018.4 Mono game; see the table above.
 - **Workflows never run (medium).** `ci.yml`, `release.yml` and `docs.yml` have never run because there is no remote.
   Build, tests, format and the docs build are only verified locally.
-- **Runtime profile (medium).** Built for Unity 2018.4 Mono and BepInEx 5.4; the game's actual Unity and Mono versions
-  are untested.
-- **Hot-reload ordering (medium).** <xref:MQDFramework.Reload.ReloadableMod> handles both orders in which ScriptEngine may swap a plugin (old
-  destroyed first, or new added first), but neither has been observed in a game (M6, M7). M7 does not cover patch
+- **Runtime profile (low).** Built for Unity 2018.4 Mono and BepInEx 5.4 and run on one such game (a .NET 4.x profile `mscorlib`).
+  Other Unity and Mono versions are untested.
+- **Hot-reload ordering (low to medium).** <xref:MQDFramework.Reload.ReloadableMod> handles both orders in which ScriptEngine may swap a plugin (old
+  destroyed first, or new added first). In the game ScriptEngine 11.2 destroyed the old plugin first every time (six reloads);
+  the "new added first" order, and the takeover code for it, was not observed. M7 does not cover patch
   survival because the sample applies no patches.
-- **`netstandard.dll` presence (medium).** `MQDFramework.Core` targets netstandard2.0 (see [Compatibility](compatibility.md)), so the game's `Managed` folder
-  must contain `netstandard.dll`. If it does not, BepInEx fails with
-  `Could not load file or assembly 'netstandard, Version=2.0.0.0'`. Fallback: set
-  `<TargetFrameworks>netstandard2.0;net472</TargetFrameworks>` in `MQDFramework.Core.csproj` so the plugin consumes a
-  net472 Core build (not set up or tested).
+- **ScriptEngine setup is manual (low).** Hot reload needs the extra steps in [Set up hot reload](../how-to/set-up-hot-reload.md): a `.pdb` next to the
+  mod DLL and copies of the framework DLLs in `BepInEx/core`. The `DeployToGame` build target does not copy into `BepInEx/core`, so a
+  rebuilt framework needs a manual copy there (a stale copy is only used to resolve the base class, not run).
 
 ## Build and CI
 

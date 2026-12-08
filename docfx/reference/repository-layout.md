@@ -8,7 +8,7 @@ title: Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `src/MQDFramework.Core` | The Unity-free library (`netstandard2.0`). |
+| `src/MQDFramework.Core` | The Unity-free library (`netstandard2.0` and `net472`). |
 | `src/MQDFramework` | The BepInEx plugin (`net472`, GUID `com.mqdframework.core`). |
 | `src/MQDFramework.Game` | The placeholder for game-specific code (`net472`); only <xref:MQDFramework.Game.IGameBridge> and <xref:MQDFramework.Game.GameBridge>, with no members. |
 | `samples/SampleMod` | An example mod, compiled with the solution and included into the documentation. |
@@ -65,7 +65,7 @@ The build writes the plugin and Core DLLs to `src/MQDFramework/bin/Release/net47
 
 - `.editorconfig` is authoritative: UTF-8, CRLF line endings, 4-space indentation for C#, block-scoped namespaces, `using` directives outside the namespace and unused usings reported. `dotnet format ... --severity warn` enforces it, and CI runs the same check.
 - Public API needs XML doc comments. `CS1591` (missing comment) and the malformed-comment warnings `CS1570`, `CS1572`, `CS1573` and `CS1574` are errors in the `src` projects. Tests and samples are exempt.
-- Core (`src/MQDFramework.Core`) targets `netstandard2.0` and never references Unity, BepInEx or Harmony.
+- Core (`src/MQDFramework.Core`) targets `netstandard2.0` (the compile-time guard) and `net472` (what the plugin ships), and never references Unity, BepInEx or Harmony.
 - Only language features that work on net472 and netstandard2.0 are used: no `record`, `init`, ranges and indices, default interface members or `Span<T>`.
 - No exception escapes a Unity callback (`Awake`, `Update`, `OnGUI`) from framework code, nor from the `ReloadableMod` `OnDestroy` cleanup; it is caught and logged with context.
 - Anything that can grow is bounded: log lines, dump depth, node counts, value lengths.

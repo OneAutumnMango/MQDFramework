@@ -21,12 +21,14 @@ Rebuild a mod and see the change in the running game without restarting it, by l
 5. In that file, set `EnableFileSystemWatcher` to `true` in `[AutoReload]` (default `false`). A rebuilt DLL is then applied shortly after the file changes (about 3 seconds with the default `AutoReloadDelay`).
 6. If ScriptEngine's `ReloadKey` (default `F6`) clashes with the framework's overlay key, change one of them: set `ReloadKey` to another key such as `F7`, or change `ToggleKey` as described in [Work with settings](work-with-settings.md).
 7. Keep `MQDFramework.dll` and `MQDFramework.Core.dll` in `plugins`. They are never reloaded; only your mod's DLL is.
+8. Also copy `MQDFramework.dll` and `MQDFramework.Core.dll` into `BepInEx/core`. ScriptEngine reads your mod with Cecil and looks for the assemblies it references only in `BepInEx/scripts`, the game's `Managed` folder and `BepInEx/core`. Without this it cannot see the <xref:MQDFramework.Reload.ReloadableMod> base class, the plugin's `Info` stays `null`, and the first load works but the next reload throws a `NullReferenceException` inside ScriptEngine (see [Troubleshoot problems](troubleshoot.md)). The copies in `core` are used only to resolve types; the running framework is the one in `plugins`. Copy them again after you rebuild the framework.
+9. Put the `.pdb` next to your mod's DLL in `scripts`. ScriptEngine 11.2 refuses a DLL without a symbol file (`SymbolsNotFoundException`). The sample's build copies it for you.
 
 ## Deploy the sample mod to the scripts folder
 
 1. Create the `BepInEx/scripts` folder in the game folder if it does not exist. The build copies the DLL only into an existing folder and otherwise skips the copy silently.
 2. In `Directory.Build.props.user`, set `ScriptsDeployDir` to that folder. Create the file as described in [Deploy the framework automatically](deploy-automatically.md).
-3. Build the sample with `dotnet build samples/SampleMod -c Release`. Each build copies only `SampleMod.dll` there.
+3. Build the sample with `dotnet build samples/SampleMod -c Release`. Each build copies `SampleMod.dll` and `SampleMod.pdb` there.
 4. Start the game, open the overlay and expand the "Sample Mod" section. It shows the label "Sample build 1".
 5. In `samples/SampleMod/SampleModPlugin.cs`, change `"Sample build 1"` in `DrawUI` to `"Sample build 2"` and run the build command again.
 6. Wait for ScriptEngine to apply the new DLL. The section "Sample Mod" now shows "Sample build 2" without a restart.

@@ -24,7 +24,7 @@ Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 install
 
 - A game with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)) and the framework source (see [Compatibility](../reference/compatibility.md) for the tool versions).
 - A game you may modify, with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)).
-- For M6 and M7 only: ScriptEngine and the sample mod set up as described in [Set up hot reload](set-up-hot-reload.md).
+- For M6 and M7 only: ScriptEngine and the sample mod set up as described in [Set up hot reload](set-up-hot-reload.md), including the framework DLLs in `BepInEx/core` and the `.pdb` next to the sample.
 
 ## Prepare the game
 
