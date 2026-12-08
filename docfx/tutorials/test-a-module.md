@@ -6,32 +6,21 @@ title: Unit-test a module without a game
 
 In this tutorial you create an xUnit project that references only `MQDFramework.Core.dll`, copy the two test fakes, and write one test of a module whose load fails. You finish with `dotnet test` reporting the test as passed. No game, Unity, BepInEx or Harmony is involved.
 
-You need the .NET SDK and a copy of the MQDFramework source folder (see [Install BepInEx and the framework](../how-to/install-framework.md) for how to get it, and [Compatibility](../reference/compatibility.md) for supported versions). The paths and commands in this tutorial assume Windows, where `dotnet test` runs the project on the .NET Framework runtime. The module types are described in [Modules and mods](../reference/modules-and-mods.md).
+You need the .NET SDK and `MQDFramework.Core.dll` from the latest [release](https://github.com/OneAutumnMango/MQDFramework/releases/latest) (see [Compatibility](../reference/compatibility.md) for supported versions). The paths and commands in this tutorial assume Windows, where `dotnet test` runs the project on the .NET Framework runtime. The module types are described in [Modules and mods](../reference/modules-and-mods.md).
 
-## 1. Build the framework
+## 1. Get the framework
 
-In the MQDFramework source folder, run:
-
-```
-dotnet build MQDFramework.sln -c Release
-```
-
-The output contains `Build succeeded.` and `0 Error(s)`. This file now exists, relative to that folder:
-
-- `src/MQDFramework.Core/bin/Release/netstandard2.0/MQDFramework.Core.dll`
-
-Note the full path of the MQDFramework source folder. You use it in the next step.
+Create a folder named `ModuleTests` and, inside it, a folder named `lib`. From the [latest release](https://github.com/OneAutumnMango/MQDFramework/releases/latest), download `MQDFramework.Core.dll` into `lib`. It is attached to the release as a separate file (it is also inside the release zip, under `BepInEx/plugins/MQDFramework/`). It is built for `net472`, and it is the only framework file this tutorial needs.
 
 ## 2. Create the test project
 
-Outside the MQDFramework folder, create a folder named `ModuleTests` and open a terminal in it. Create `ModuleTests.csproj` with this content:
+Open a terminal in the `ModuleTests` folder. Create `ModuleTests.csproj` there with this content:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <IsPackable>false</IsPackable>
-    <MQDFrameworkDir>C:\path\to\MQDFramework</MQDFrameworkDir>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
@@ -40,13 +29,13 @@ Outside the MQDFramework folder, create a folder named `ModuleTests` and open a 
   </ItemGroup>
   <ItemGroup>
     <Reference Include="MQDFramework.Core">
-      <HintPath>$(MQDFrameworkDir)\src\MQDFramework.Core\bin\Release\netstandard2.0\MQDFramework.Core.dll</HintPath>
+      <HintPath>lib\MQDFramework.Core.dll</HintPath>
     </Reference>
   </ItemGroup>
 </Project>
 ```
 
-Replace `C:\path\to\MQDFramework` with the full path you noted in step 1. Then run:
+Then run:
 
 ```
 dotnet restore

@@ -6,26 +6,20 @@ title: Write your first mod
 
 In this tutorial you build a small mod, `SampleMod`, from an empty folder. It has one overlay section and one module. You finish with `SampleMod.dll` compiled in `bin/Release/net472`.
 
-You need the .NET SDK and a copy of the MQDFramework source folder (see [Install BepInEx and the framework](../how-to/install-framework.md) for how to get it, and [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
+You need the .NET SDK and the two framework DLLs from the latest [release](https://github.com/OneAutumnMango/MQDFramework/releases/latest) (see [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
 
-## 1. Build the framework
+## 1. Get the framework
 
-In the MQDFramework source folder, run:
+Create a folder named `SampleMod` and, inside it, a folder named `lib`. From the [latest release](https://github.com/OneAutumnMango/MQDFramework/releases/latest), download these two files into `lib`:
 
-```
-dotnet build MQDFramework.sln -c Release
-```
+- `MQDFramework.dll`
+- `MQDFramework.Core.dll`
 
-The output contains `Build succeeded.` and `0 Error(s)`. These two files now exist, relative to that folder:
-
-- `src/MQDFramework/bin/Release/net472/MQDFramework.dll`
-- `src/MQDFramework.Core/bin/Release/netstandard2.0/MQDFramework.Core.dll`
-
-Note the full path of the MQDFramework source folder. You use it in the next step.
+They are attached to the release as separate files (the same two files are inside the release zip, under `BepInEx/plugins/MQDFramework/`). Both are built for `net472`, which is what your mod compiles against.
 
 ## 2. Create the project
 
-Outside the MQDFramework folder, create a folder named `SampleMod` and open a terminal in it. Create `NuGet.config` with this content:
+Open a terminal in the `SampleMod` folder. Create `NuGet.config` there with this content:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -44,7 +38,6 @@ Create `SampleMod.csproj` with this content:
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
-    <MQDFrameworkDir>C:\path\to\MQDFramework</MQDFrameworkDir>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" ExcludeAssets="runtime" />
@@ -53,18 +46,18 @@ Create `SampleMod.csproj` with this content:
   </ItemGroup>
   <ItemGroup>
     <Reference Include="MQDFramework">
-      <HintPath>$(MQDFrameworkDir)\src\MQDFramework\bin\Release\net472\MQDFramework.dll</HintPath>
+      <HintPath>lib\MQDFramework.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="MQDFramework.Core">
-      <HintPath>$(MQDFrameworkDir)\src\MQDFramework.Core\bin\Release\netstandard2.0\MQDFramework.Core.dll</HintPath>
+      <HintPath>lib\MQDFramework.Core.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
 </Project>
 ```
 
-Replace `C:\path\to\MQDFramework` with the full path you noted in step 1. Then run:
+Then run:
 
 ```
 dotnet restore
