@@ -5,22 +5,49 @@ title: Write your first mod from scratch
 # Write your first mod from scratch
 
 > [!TIP]
-> To start from a ready-made project instead, with the framework already referenced, follow [Make a mod from the template](mod-from-template.md).
+> Most mod makers should start from the template: [Make a mod from the template](mod-from-template.md) gives a project with the framework already referenced and CI set up. This tutorial builds the same kind of mod by hand, which is useful to see how each piece is written.
 
 In this tutorial you build a small mod, `SampleMod`, from an empty folder. It has one overlay section and one module. You finish with `SampleMod.dll` compiled in `bin/Release/net472`.
 
-You need the .NET SDK and the two framework DLLs from the latest [release](https://github.com/OneAutumnMango/MQDFramework/releases/latest) (see [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
+You need the .NET SDK and the two framework DLLs from the [0.1.1 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.1), the version this tutorial's code is written for (see [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
 
 ## 1. Get the framework
 
-Create a folder named `SampleMod` and, inside it, a folder named `lib`. From the [latest release](https://github.com/OneAutumnMango/MQDFramework/releases/latest), download these two files into `lib`:
+Choose how you get the framework DLLs. Either way you end up with `MQDFramework.dll` and `MQDFramework.Core.dll` from release 0.1.1, both built for `net472`, which is what your mod compiles against.
+
+# [With the template (recommended)](#tab/template)
+
+Do not download anything by hand. The template pins the framework version in its project file (`MQDFrameworkVersion`) and downloads the two DLLs into `libs/0.1.1/` on the first build.
+
+1. Follow steps 1 to 3 of [Make a mod from the template](mod-from-template.md), using `SampleMod` as the name:
+
+   ```powershell
+   dotnet new mqd-mod --name SampleMod --guid com.yourname.samplemod --modDescription "My first mod."
+   ```
+
+2. The scaffold already contains the plugin, an overlay section and an example module, so steps 2 to 6 below are already done for you. Read them to see how the pieces are written, then continue at [step 7](#7-build-the-mod).
+
+# [Without the template](#tab/manual)
+
+Create a folder named `SampleMod` and, inside it, a folder named `lib`. Download these two files from the [0.1.1 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.1.1) into `lib`:
 
 - `MQDFramework.dll`
 - `MQDFramework.Core.dll`
 
-They are attached to the release as separate files (the same two files are inside the release zip, under `BepInEx/plugins/MQDFramework/`). Both are built for `net472`, which is what your mod compiles against.
+```powershell
+New-Item -ItemType Directory -Force lib | Out-Null
+$release = "https://github.com/OneAutumnMango/MQDFramework/releases/download/0.1.1"
+Invoke-WebRequest "$release/MQDFramework.dll" -OutFile lib\MQDFramework.dll
+Invoke-WebRequest "$release/MQDFramework.Core.dll" -OutFile lib\MQDFramework.Core.dll
+```
+
+They are attached to the release as separate files (the same two files are inside the release zip, under `BepInEx/plugins/MQDFramework/`). To use a newer framework release, change `0.1.1` in the address and check the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) for changes that affect the code below. Continue with step 2.
+
+***
 
 ## 2. Create the project
+
+Skip steps 2 to 6 if you chose the template: it already contains their result.
 
 Open a terminal in the `SampleMod` folder. Create `NuGet.config` there with this content:
 
