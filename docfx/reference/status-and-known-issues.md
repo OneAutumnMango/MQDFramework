@@ -10,7 +10,7 @@ This page records what has and has not been verified, and lists the known limita
 
 **Verified locally:** the build, the unit tests, the format check and the docs build (see Documentation build in [Repository layout](repository-layout.md)).
 
-**Never run:** the three workflows `ci.yml`, `release.yml` and `docs.yml` in `.github/workflows/` exist, but none of them has run, because the repository has no remote. The CI artifact round trip, the release packaging in the workflow and the Pages deployment are therefore unverified.
+**Run on GitHub:** the three workflows `ci.yml`, `release.yml` and `docs.yml` in `.github/workflows/` have run on GitHub on 2026-12-08 and passed: CI (the `lint`, `build` and `test` jobs, including the artifact round trip), the release workflow on the tags `0.1.0` and `0.1.1` (each published a release with the BepInEx zip and the loose DLLs and XML docs) and the docs workflow (build and Pages deploy). The first docs run failed because the solution was not built before `docfx metadata`; that is fixed. Only the `DeployToGame` build target, which no workflow runs, is still unverified.
 
 **Run in a game:** on 2026-12-08 the in-game checks M1-M10 and M3b were run once on a single Unity 2018.4 Mono game (BepInEx 5.4.23.4, ScriptEngine 11.2) and all passed after three problems found by the first runs were fixed (see the notes below the table). That is one game and one run: other games, Unity versions and ScriptEngine versions are untested, and reflection dumps (`ReflectionDumper`) were not part of the checks.
 
@@ -45,8 +45,6 @@ The checks and their steps are in [Run the manual in-game checks](../how-to/run-
 - **One game only (medium).** The in-game checks ran on one Unity 2018.4 Mono game; see the table above.
 - **Game version check and Installed Plugins entry (medium).** M11 and M12 (the game and Unity version log line with `GameVersion.Check`, and the Installed Plugins overlay entry) are `NOT RUN`; the unit-tested Core parts are verified, but the Unity and BepInEx parts have not run in a game.
 - **`GameVersion` first call off the main thread (low).** `GameVersion` caches its checker the first time `Check` is used. If that first call happens off the Unity main thread, `Application.version` throws, null is cached and every check reports `Unknown` for the session. Call it from the main thread.
-- **Workflows never run (medium).** `ci.yml`, `release.yml` and `docs.yml` have never run because there is no remote.
-  Build, tests, format and the docs build are only verified locally.
 - **Runtime profile (low).** Built for Unity 2018.4 Mono and BepInEx 5.4 and run on one such game (a .NET 4.x profile `mscorlib`).
   Other Unity and Mono versions are untested.
 - **Hot-reload ordering (low to medium).** <xref:MQDFramework.Reload.ReloadableMod> handles both orders in which ScriptEngine may swap a plugin (old
@@ -60,7 +58,7 @@ The checks and their steps are in [Run the manual in-game checks](../how-to/run-
 ## Build and CI
 
 - No NuGet `packageSourceMapping` in `NuGet.config` (low; dependency-confusion hardening).
-- Unverified until a remote exists: the CI artifact round trip, the `DeployToGame` target and the lint job (medium).
+- Unverified: the `DeployToGame` target, which no workflow runs (low). The CI artifact round trip and the lint job have run green on GitHub.
 - `release.yml`: re-running a failed tag release fails on the existing release because `allowUpdates` is not set (low).
 - `scripts/package.sh`: `command -v python3` can find the Windows Store stub on Windows (low; CI runs on Linux).
 - `docs.yml` (low to medium): the shared `pages` concurrency group can let a queued PR run replace a pending main

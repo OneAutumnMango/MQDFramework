@@ -10,7 +10,7 @@ Build the documentation site on your machine, browse it with working search, and
 
 - The framework source and the .NET SDK (see [Compatibility](../reference/compatibility.md)).
 - DocFX 2.78.4, the pinned version, installed as a global tool (see Documentation build in [Repository layout](../reference/repository-layout.md)).
-- To publish: the repository pushed to a GitHub remote, and admin access to its settings. The workflows have not run yet, because the repository has no remote; see [Status and known issues](../reference/status-and-known-issues.md).
+- To publish: the repository pushed to a GitHub remote, and admin access to its settings. The workflows have run on GitHub (build and Pages deploy passed); see [Status and known issues](../reference/status-and-known-issues.md).
 
 ## Build the site locally
 
