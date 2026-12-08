@@ -31,7 +31,7 @@ The keys, defaults and valid values are in [Settings](../reference/settings.md).
 
 1. Read the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>. Its type is <xref:MQDFramework.Config.FrameworkSettings>, whose public fields have the names of the keys.
 2. Check the value for `null` before use. The property is `null` when the framework failed to initialize.
-3. Read the values in or after your plugin's `Awake`. They are loaded and normalized when the framework starts. Only `WindowX` and `WindowY` change afterwards, when the overlay is hidden and when the game quits (see [Settings](../reference/settings.md)). Treat the object as read-only: it is shared with the framework, and assigning to a field does not write the config file.
+3. Read the values in or after your plugin's `Awake`. They are loaded and normalized when the framework starts. Only `WindowX` and `WindowY` change afterwards (see [Settings](../reference/settings.md)). Treat the object as read-only: it is shared with the framework, and assigning to a field does not write the config file.
 4. Add `[BepInDependency]` on the framework's GUID (see [Repository layout](../reference/repository-layout.md)) so BepInEx starts the framework first.
 
 To print the loaded values in the running game, press the "Dump overlay settings" button in the Tools panel of the overlay ([Overlay and UI](../reference/overlay-and-ui.md)).

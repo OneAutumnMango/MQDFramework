@@ -18,7 +18,7 @@ Rebuild a mod and see the change in the running game without restarting it, by l
 2. Put your mod DLL in `BepInEx/scripts`, not in `plugins`. ScriptEngine loads DLLs from `scripts`; a DLL in `plugins` is loaded once by BepInEx and never reloaded.
 3. Launch the game once so ScriptEngine writes its config file under `BepInEx/config/`, then quit. The file name has not been confirmed on a real install.
 4. In that file, set `LoadOnStart` to `true` in `[General]` (default `false`; otherwise the scripts are loaded on the first reload).
-5. In that file, set `EnableFileSystemWatcher` to `true` in `[AutoReload]` (default `false`). A rebuilt DLL is then applied shortly after the file changes (about 3 seconds with the default delay).
+5. In that file, set `EnableFileSystemWatcher` to `true` in `[AutoReload]` (default `false`). A rebuilt DLL is then applied shortly after the file changes (about 3 seconds with the default `AutoReloadDelay`).
 6. If ScriptEngine's `ReloadKey` (default `F6`) clashes with the framework's overlay key, change one of them: set `ReloadKey` to another key such as `F7`, or change `ToggleKey` as described in [Work with settings](work-with-settings.md).
 7. Keep `MQDFramework.dll` and `MQDFramework.Core.dll` in `plugins`. They are never reloaded; only your mod's DLL is.
 

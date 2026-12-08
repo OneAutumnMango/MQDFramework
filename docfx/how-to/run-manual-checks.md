@@ -32,7 +32,7 @@ Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 install
 2. The local test bed (MageQuit) ships with BepInEx disabled: `doorstop_config.ini.stop` has to be renamed to `doorstop_config.ini` to enable BepInEx. Ask the user before renaming it, and rename it back when the session ends.
 3. Note where the BepInEx log is: `BepInEx/LogOutput.log` in the game folder. It is rewritten on every launch.
 4. If the old framework (`com.magequit.modframework`, bound to F5) is loaded at the same time, that is fine: MQDFramework uses a different plugin GUID and the F6 default overlay key (see [Settings](../reference/settings.md)), so they do not clash.
-5. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (both default to F6), change one of them first. ScriptEngine applies a rebuilt DLL about 3 s after the file changes (its `AutoReloadDelay` default).
+5. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (both default to F6), change one of them first. How long ScriptEngine waits before applying a rebuilt DLL is in [Set up hot reload](set-up-hot-reload.md).
 6. Build with `dotnet build MQDFramework.sln -c Release` and launch the game.
 
 ## Run the checks
@@ -68,12 +68,12 @@ For each check, follow the steps, compare with the expected result, and then [re
 1. Open the log panel. It shows the MQDFramework startup lines.
 2. Raise the level filter. Lower levels disappear.
 3. Click Clear. The panel empties.
-4. Make the game log more than 2000 lines. The panel keeps working (the buffer is capped at 1000).
+4. Make the game log more lines than the buffer holds (`LogBufferSize`, see [Settings](../reference/settings.md)). The panel keeps working and drops the oldest lines.
 
 ### M5: scrolling with many entries
 
 1. Register many overlay entries.
-2. The window scrolls at 800 px height instead of growing off-screen.
+2. The window scrolls at its maximum height (`MaxWindowHeight`, see [Settings](../reference/settings.md)) instead of growing off-screen.
 
 ### M6: hot reload picks up a new build
 
@@ -107,7 +107,7 @@ For each check, follow the steps, compare with the expected result, and then [re
 
 1. Temporarily (do not commit) add a Harmony patch class to `SampleMod` that targets a method that does not exist, for example `[HarmonyPatch(typeof(UnityEngine.GameObject), "NoSuchMethod")]` with a prefix.
 2. Apply it together with a valid patch from `SampleModule.ApplyPatches`: `SafePatch.Apply(harmony, new[] { typeof(BadPatch), typeof(GoodPatch) }, log)`.
-3. The log shows one Error line for the bad patch and an `Applied 1/2 patches, 1 failed` summary, and the good patch still applies.
+3. The log shows one Error line for the bad patch and the summary line (both in [Diagnostics formats](../reference/diagnostics-formats.md)), and the good patch still applies.
 4. Remove the temporary patch class.
 
 ## Record the results

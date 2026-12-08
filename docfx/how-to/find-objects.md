@@ -19,8 +19,8 @@ Find scene objects by component type, by name or by hierarchy path with <xref:MQ
 3. To find objects by name, call `ObjectFinder.FindByName("Main Camera")`. The name must match exactly, including case. The result is a `List<GameObject>`.
 4. To find one object by its hierarchy path, call `ObjectFinder.FindByPath("Canvas/Panel/Button")`. The path is the names from the root down, joined with `/`. The result is `null` if no object has that path; if several objects share the path, you get an arbitrary one of them. To read the path off a [scene dump](dump-a-scene.md), join the names of the node and its parents, root first.
 5. To build the path of an object you already hold, call `ObjectFinder.GetPath(go)`. It returns an empty string for a `null` or destroyed object.
-6. To skip objects that are inactive, pass `false` as the last argument of any finder (`includeInactive`). By default inactive objects are included.
-7. Call the finders on demand, for example from a button click, or keep the result. Each call scans every loaded object, so do not call them every frame.
+6. To skip objects that are not active in the hierarchy, pass `false` as the last argument of any finder (`includeInactive`). By default inactive objects are included.
+7. Call the finders on demand, for example from a button click, or keep the result. Each call scans every loaded object (`Resources.FindObjectsOfTypeAll`), so do not call them every frame.
 8. Check the result, for example by logging the number of matches and the path of each:
 
 ```csharp

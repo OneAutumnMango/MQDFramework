@@ -21,8 +21,8 @@ The file is created the first time the game runs with the framework installed. E
 | Key | Default | Section | Meaning |
 | --- | --- | --- | --- |
 | `ToggleKey` | `F6` | Overlay | Name of the `UnityEngine.KeyCode` that shows or hides the overlay. The name is matched case-insensitively. |
-| `WindowX` | `20` | Overlay | Overlay window X position in pixels. Updated automatically each time the overlay is closed and when the game quits. |
-| `WindowY` | `20` | Overlay | Overlay window Y position in pixels. Updated automatically each time the overlay is closed and when the game quits. |
+| `WindowX` | `20` | Overlay | Overlay window X position in pixels. Saved to the config file when the overlay is hidden, when the game quits and when the overlay is destroyed. |
+| `WindowY` | `20` | Overlay | Overlay window Y position in pixels. Saved to the config file when the overlay is hidden, when the game quits and when the overlay is destroyed. |
 | `WindowWidth` | `500` | Overlay | Overlay window width in pixels. Values below 200 are raised to 200. |
 | `MaxWindowHeight` | `800` | Overlay | Maximum overlay window height in pixels. Content beyond this scrolls. Values below 200 are raised to 200. |
 | `LogBufferSize` | `1000` | Logging | Number of log lines kept for the log panel. Clamped to 1 through 100000. |
@@ -31,7 +31,7 @@ The file is created the first time the game runs with the framework installed. E
 
 The `Default` column is checked against `new FrameworkSettings()` by a unit test (`ConfigurationDocsTests`). Floating point values are written without a decimal part (`20`, not `20.0`).
 
-The bound, normalized settings are exposed to code through the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>; see [Work with settings](../how-to/work-with-settings.md). When the overlay saves its position (when it is hidden and when the game quits), it also assigns the rounded values to the `WindowX` and `WindowY` fields of that object; no other field changes while the game runs.
+The bound, normalized settings are exposed to code through the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>; see [Work with settings](../how-to/work-with-settings.md). When the overlay saves its position (when it is hidden, when the game quits and when the overlay is destroyed), it also assigns the rounded values to the `WindowX` and `WindowY` fields of that object; no other field changes while the game runs.
 
 ## Normalization
 
@@ -40,7 +40,7 @@ After binding, the plugin calls <xref:MQDFramework.Config.FrameworkSettings.Norm
 - `LogBufferSize` is limited to 1 through 100000.
 - `WindowWidth` and `MaxWindowHeight` are raised to at least 200 pixels.
 - `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` values that are not finite numbers (`NaN`, `Infinity`, `-Infinity`) are replaced by their defaults (`20`, `20`, `500`, `800`).
-- Other `WindowX` and `WindowY` values, `MinLogLevel` and `EnableSelfTest` are not changed. The overlay keeps at least 60 pixels of its window on screen at runtime, so a saved position that is off screen cannot lose the window.
+- Other `WindowX` and `WindowY` values, `MinLogLevel` and `EnableSelfTest` are not changed. The on-screen limit the overlay applies at runtime is in [Overlay and UI](overlay-and-ui.md).
 
 Normalization changes only the values the framework uses; it does not rewrite the config file.
 
