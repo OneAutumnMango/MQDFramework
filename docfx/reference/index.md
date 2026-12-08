@@ -16,4 +16,4 @@ Reference pages state facts to look up, such as settings, defaults, commands and
 - [Repository layout](repository-layout.md): directories, scripts, build, test, lint and docs commands, code style and workflows.
 - [Status and known issues](status-and-known-issues.md): what has and has not been verified, and the known limitations.
 - [Glossary](glossary.md): the terms mod, module, patch context and overlay entry.
-- API reference: the generated API documentation, linked from the navigation.
+- [API reference](xref:MQDFramework.Modding): the generated API documentation, linked from the navigation.

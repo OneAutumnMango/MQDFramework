@@ -11,7 +11,7 @@ A module is a unit of mod functionality with an explicit load and unload lifecyc
 | Type | Role |
 | --- | --- |
 | <xref:MQDFramework.Modding.IModule> | The contract: `ModuleName` (unique within a mod), `IsLoaded`, and `Load` and `Unload`, which each take an <xref:MQDFramework.Modding.IPatchContext>. |
-| <xref:MQDFramework.Modding.BaseModule> | Implements `OnLoad` and `OnUnload` and manages the load state. |
+| <xref:MQDFramework.Modding.BaseModule> | Abstract base. `OnLoad` and `OnUnload` are abstract; `Load` and `Unload` call them and manage `IsLoaded` (see the lifecycle table below). |
 | <xref:MQDFramework.HarmonyModule> | A `BaseModule` for Harmony. `ApplyPatches(Harmony)` is abstract; `RemovePatches(Harmony)` is virtual. |
 | <xref:MQDFramework.Modding.ModuleManager> | The registry of one mod's modules. |
 | <xref:MQDFramework.Modding.ModManager> | The global registry of mods, each with its own `ModuleManager`. |

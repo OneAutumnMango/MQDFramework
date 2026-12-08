@@ -12,7 +12,7 @@ Symptom: no `MQDFramework <version> loaded` line in `LogOutput.log`, and the ove
 
 - **BepInEx is not running.** If `LogOutput.log` does not exist or was not updated, BepInEx did not start. Check that BepInEx was extracted next to the game executable and matches the game's architecture (see [Install BepInEx and the framework](install-framework.md)). If the game folder contains `doorstop_config.ini.stop` instead of `doorstop_config.ini`, BepInEx has been switched off by renaming the file; rename it back to enable BepInEx (and rename it again to switch it off).
 - **Wrong place.** `MQDFramework.dll` must be under `BepInEx/plugins` (a subfolder such as `BepInEx/plugins/MQDFramework/` is fine).
-- **`MQDFramework.Core.dll` is missing.** The plugin depends on it, and it must sit next to or alongside `MQDFramework.dll` in `plugins`. Expect an error in the log about loading the plugin or a missing assembly.
+- **`MQDFramework.Core.dll` is missing.** The plugin depends on it, and it must sit next to `MQDFramework.dll` in `plugins`. Expect an error in the log about loading the plugin or a missing assembly.
 - **Initialization failed.** If the log shows `MQDFramework failed to initialize: ...`, the exception follows. The overlay and registries are then unavailable; the `Mods`, `UIRegistry`, `Settings` and `LogBuffer` properties of <xref:MQDFramework.FrameworkPlugin> may be `null`, and mods that depend on them log that the framework did not initialize.
 - **Mods do not show up.** A mod needs `[BepInDependency("com.mqdframework.core")]`, and its own DLL must be loaded too.
 - **IL2CPP game.** Not supported; the supported scripting backends are listed in [Compatibility](../reference/compatibility.md).

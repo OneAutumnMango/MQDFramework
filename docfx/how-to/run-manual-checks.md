@@ -23,16 +23,16 @@ Run the checklist M1 to M10 (and M3b) against a real game with BepInEx 5 install
 ## Prerequisites
 
 - A game with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)) and the framework source (see [Compatibility](../reference/compatibility.md) for the tool versions).
-- Permission from the game's owner before you change anything in the game folder.
+- A game you may modify, with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)).
 - For M6 and M7 only: ScriptEngine and the sample mod set up as described in [Set up hot reload](set-up-hot-reload.md).
 
 ## Prepare the game
 
 1. Copy `Directory.Build.props.user.example` to `Directory.Build.props.user` and set `DeployDir` to the game's `BepInEx/plugins` folder (the folder must already exist). Each build then copies `MQDFramework.dll` and `MQDFramework.Core.dll` there. See [Deploy the framework automatically](deploy-automatically.md).
-2. The local test bed (MageQuit) ships with BepInEx disabled: `doorstop_config.ini.stop` has to be renamed to `doorstop_config.ini` to enable BepInEx. Ask the user before renaming it, and rename it back when the session ends.
+2. If the game folder contains `doorstop_config.ini.stop`, BepInEx is switched off; rename it to `doorstop_config.ini` for the session and rename it back afterwards.
 3. Note where the BepInEx log is: `BepInEx/LogOutput.log` in the game folder. It is rewritten on every launch.
-4. If the old framework (`com.magequit.modframework`, bound to F5) is loaded at the same time, that is fine: MQDFramework uses a different plugin GUID and the F6 default overlay key (see [Settings](../reference/settings.md)), so they do not clash.
-5. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (both default to F6), change one of them first. How long ScriptEngine waits before applying a rebuilt DLL is in [Set up hot reload](set-up-hot-reload.md).
+4. If another plugin already uses the overlay key, change the `ToggleKey` setting (see [Settings](../reference/settings.md)).
+5. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (`ToggleKey`, see [Settings](../reference/settings.md)), change one of them first. How long ScriptEngine waits before applying a rebuilt DLL is in [Set up hot reload](set-up-hot-reload.md).
 6. Build with `dotnet build MQDFramework.sln -c Release` and launch the game.
 
 ## Run the checks
@@ -46,7 +46,7 @@ For each check, follow the steps, compare with the expected result, and then [re
 
 ### M2: overlay toggle, drag and position
 
-1. Press F6 to toggle the overlay.
+1. Press the overlay key (the `ToggleKey` setting, see [Settings](../reference/settings.md)) to toggle the overlay.
 2. Drag the window to a new position.
 3. Close and reopen the game. The window is back at the position you left it.
 
@@ -100,7 +100,7 @@ For each check, follow the steps, compare with the expected result, and then [re
 
 ### M9: large scenes are bounded
 
-1. Open a scene with more than 20000 objects, or temporarily lower `MaxNodes` to 50 in `ToolsPanel`.
+1. Open a scene with more objects than `MaxNodes` (see [Diagnostics formats](../reference/diagnostics-formats.md)), or temporarily lower `MaxNodes` to 50 in `ToolsPanel`.
 2. Dump the scene. The dump ends with `(truncated: N nodes omitted)` and the game does not freeze noticeably.
 
 ### M10: SafePatch isolates a bad patch
@@ -114,4 +114,4 @@ For each check, follow the steps, compare with the expected result, and then [re
 
 1. For each check, note `PASS`, `FAIL` with notes, or `NOT RUN`.
 2. Record the result in the table in [Status and known issues](../reference/status-and-known-issues.md).
-3. Rename `doorstop_config.ini` back to `doorstop_config.ini.stop` if you enabled BepInEx for the session on the test bed.
+3. Rename `doorstop_config.ini` back to `doorstop_config.ini.stop` if you enabled BepInEx for the session.

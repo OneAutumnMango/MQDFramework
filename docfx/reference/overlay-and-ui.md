@@ -8,7 +8,7 @@ The overlay is one draggable IMGUI window, created by <xref:MQDFramework.Framewo
 
 ## The window
 
-- The toggle key is the `ToggleKey` setting (default `F6`, see [Settings](settings.md)).
+- The toggle key is the `ToggleKey` setting (see [Settings](settings.md)).
 - The window is dragged by the title bar (the top 20 pixels). At least 60 pixels of the window always stay on screen.
 - The width is `WindowWidth`. The height follows the content up to `MaxWindowHeight`; beyond that the content scrolls inside the window.
 - Its position is rounded and written to the `WindowX` and `WindowY` config entries; when this happens is in [Settings](settings.md).

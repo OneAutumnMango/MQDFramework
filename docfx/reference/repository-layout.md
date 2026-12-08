@@ -67,7 +67,7 @@ The build writes the plugin and Core DLLs to `src/MQDFramework/bin/Release/net47
 - Public API needs XML doc comments. `CS1591` (missing comment) and the malformed-comment warnings `CS1570`, `CS1572`, `CS1573` and `CS1574` are errors in the `src` projects. Tests and samples are exempt.
 - Core (`src/MQDFramework.Core`) targets `netstandard2.0` and never references Unity, BepInEx or Harmony.
 - Only language features that work on net472 and netstandard2.0 are used: no `record`, `init`, ranges and indices, default interface members or `Span<T>`.
-- No exception escapes a Unity callback (`Awake`, `Update`, `OnGUI`, `OnDestroy`) from framework code; it is caught and logged with context.
+- No exception escapes a Unity callback (`Awake`, `Update`, `OnGUI`) from framework code, nor from the `ReloadableMod` `OnDestroy` cleanup; it is caught and logged with context.
 - Anything that can grow is bounded: log lines, dump depth, node counts, value lengths.
 - No game-specific code, names or DLLs are in the repository. Game code belongs in `src/MQDFramework.Game`, and game assemblies only in the gitignored `lib/` folder.
 - Documentation code samples are included from compiled files with `[!code-csharp[](../../path/File.cs#region)]`, not pasted. The first mention of an API type on a page uses `<xref:Full.Type.Name>`.

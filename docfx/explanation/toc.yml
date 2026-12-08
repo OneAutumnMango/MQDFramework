@@ -1,6 +1,6 @@
 - name: Overview
   href: index.md
-- name: What and why
+- name: What MQDFramework is and why
   href: what-and-why.md
 - name: Architecture
   href: architecture.md
