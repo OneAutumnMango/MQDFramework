@@ -13,5 +13,6 @@ Design: [docs/specs/2026-12-07-mqdframework-design.md](docs/specs/2026-12-07-mqd
 - [x] 8. Docs pipeline (DocFX)
 - [x] 9. Thorough docs (articles written; docs build locally; in-game checks M1–M10 and M3b all PASS on 2026-12-08; see the status page)
 - [x] 10. Docs restructured on the Diátaxis model (tutorials, how-to, reference, explanation)
+- [x] 11. Docs for adopters and mod makers, template CI, template verified on MageQuit (2026-12-08)
 
 Known issues and deferred review items: [docfx/reference/status-and-known-issues.md](docfx/reference/status-and-known-issues.md).

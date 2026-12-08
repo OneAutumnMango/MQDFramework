@@ -6,6 +6,10 @@ title: Troubleshoot problems
 
 Find the symptom you see and follow the fixes under it. Start with the log: `BepInEx/LogOutput.log` in the game folder (see [Where to look](#where-to-look)).
 
+## Prerequisites
+
+None. Have `BepInEx/LogOutput.log` from the game folder open.
+
 ## The framework does not load
 
 Symptom: no `MQDFramework <version> loaded` line in `LogOutput.log`, and the overlay key does nothing.
@@ -22,7 +26,7 @@ Symptom: no `MQDFramework <version> loaded` line in `LogOutput.log`, and the ove
 
 - **Key conflict.** Another plugin may use the same key. ScriptEngine's `ReloadKey` can clash with the framework's `ToggleKey` (see [Set up hot reload](set-up-hot-reload.md)); change either one. To change the framework's key, set `ToggleKey` to another key such as `F7` in the framework's config file (see [Work with settings](work-with-settings.md) and [Settings](../reference/settings.md)).
 - **Invalid key name.** A value that is not a `UnityEngine.KeyCode` name, or `None`, makes the framework fall back to its default key and log a warning. The warning appears only in `LogOutput.log`; the Log panel does not show it (see [Settings](../reference/settings.md)).
-- **The overlay disappears without an error.** Some games destroy BepInEx's manager game object, which also removes the framework plugin and its overlay. The usual remedy (untested here) is `HideManagerGameObject = true` in the `[Chainloader]` section of `BepInEx/config/BepInEx.cfg`.
+- **The overlay disappears without an error.** Some games destroy BepInEx's manager game object, which also removes the framework plugin and its overlay. The usual remedy (not tried in any recorded in-game check) is `HideManagerGameObject = true` in the `[Chainloader]` section of `BepInEx/config/BepInEx.cfg`.
 - **The window is off screen.** The overlay keeps part of itself on screen, so after a resolution change it can sit near an edge; drag it back by its title bar. To reset the position, delete the `WindowX` and `WindowY` entries from the config file while the game is not running (see [Settings](../reference/settings.md)).
 
 ## The log panel is empty
@@ -64,4 +68,9 @@ Mods and the framework are compiled against one `UnityEngine.Modules` version, s
 
 When you ask for help, include the relevant part of `LogOutput.log` and the framework version.
 
-These fixes follow from the code and are unverified in a running game. Known limitations and deferred items are listed in [Status and known issues](../reference/status-and-known-issues.md).
+The `netstandard.dll`, `SymbolsNotFoundException` and `NullReferenceException` entries above were seen in a game (problems 1 to 3 in [Status and known issues](../reference/status-and-known-issues.md)); the other fixes follow from the code and were not reproduced in a game. Known limitations and deferred items are listed in [Status and known issues](../reference/status-and-known-issues.md).
+
+## Next steps
+
+- Install again from the start: [Install BepInEx and the framework](install-framework.md).
+- Check what has and has not been verified: [Status and known issues](../reference/status-and-known-issues.md).

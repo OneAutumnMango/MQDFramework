@@ -4,7 +4,7 @@ title: Overlay and UI
 
 # Overlay and UI
 
-The overlay is one draggable IMGUI window, created by <xref:MQDFramework.FrameworkPlugin> as an <xref:MQDFramework.UI.OverlayWindow> component on a `DontDestroyOnLoad` object. It lists one section per registered mod and ends with a built-in "Log" section. Its behaviour in a running game is unverified; see [Status and known issues](status-and-known-issues.md).
+The overlay is one draggable IMGUI window, created by <xref:MQDFramework.FrameworkPlugin> as an <xref:MQDFramework.UI.OverlayWindow> component on a `DontDestroyOnLoad` object. It lists one section per registered mod and ends with a built-in "Log" section. The window, the log panel and error isolation were run in one game (checks M2 to M5); see [Status and known issues](status-and-known-issues.md).
 
 ## The window
 

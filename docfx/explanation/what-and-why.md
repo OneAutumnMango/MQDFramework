@@ -26,4 +26,4 @@ Failures are contained and reported. The spec states that no exception escapes a
 
 Mods have an explicit way to be switched off as well as on. Modules have a load and unload lifecycle, and a reloadable mod cleans up what it created when its plugin is destroyed. [Mods and modules](mods-and-modules.md) and [Hot reload](hot-reload.md) cover these.
 
-Most of the framework's behaviour in a running game has not yet been observed; see [Status and known issues](../reference/status-and-known-issues.md).
+The in-game checks M1-M10 passed on 2026-12-08 and M11 on MageQuit; M12 has not been run, and other games are untested. See [Status and known issues](../reference/status-and-known-issues.md).

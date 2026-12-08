@@ -26,6 +26,8 @@
   href: troubleshoot.md
 - name: Start on a real game build
   href: start-on-a-real-build.md
+- name: Set up CI and releases for your mod
+  href: set-up-ci-for-your-mod.md
 - name: Run the manual in-game checks
   href: run-manual-checks.md
 - name: Run the unit tests and the lint check

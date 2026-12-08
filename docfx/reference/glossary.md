@@ -14,4 +14,4 @@ Patch context
 : A scoped handle (<xref:MQDFramework.Modding.IPatchContext>) through which a module applies and later reverts patches. In the plugin it wraps a Harmony instance; the id formats are in [Modules and mods](modules-and-mods.md).
 
 Overlay entry
-: A mod's section in the overlay window (<xref:MQDFramework.UI.ModUIEntry>): a name, description, priority and a draw callback.
+: A mod's section in the overlay window (<xref:MQDFramework.UI.ModUIEntry>): a name, description, priority and a draw callback. The window shows it as a section; the guides use "section" for what the player sees and "overlay entry" for the registered object.

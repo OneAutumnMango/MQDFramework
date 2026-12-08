@@ -32,4 +32,4 @@ The managers split their operations along one line. Loading or unloading a singl
 
 Duplicates are handled differently by different registries, and the differences are visible in the reference. `ModManager.RegisterMod` logs a warning and returns the existing manager. `ModuleManager.RegisterModule` rejects the second module with a warning and keeps the first. `ModManager.RegisterOrReplace` exists for hot reload: it replaces an entry of the same name only if the GUID matches, and reports a name held by a different GUID as taken. [Hot reload](hot-reload.md) explains how it is used.
 
-Whether the lifecycle behaves as described inside a real game is unverified; see [Status and known issues](../reference/status-and-known-issues.md).
+The load and unload lifecycle was run in one game in checks M6 and M7. In those runs the old build was always destroyed first; the takeover path, in which a new build is added before the old one is destroyed, was not observed in a game. See [Status and known issues](../reference/status-and-known-issues.md).

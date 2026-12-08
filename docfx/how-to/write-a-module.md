@@ -31,3 +31,8 @@ Create a module that applies Harmony patches when it loads and removes them when
 10. To isolate and roll back failing patch classes, apply them with <xref:MQDFramework.Patching.SafePatch>; see [Apply a patch safely](apply-a-patch-safely.md).
 
 Copy the built mod DLL into `BepInEx/plugins` (a subfolder is fine); for the result in the game, see [Add a section and widgets to the overlay](add-an-overlay-section.md). To test the module without a game, see [Unit-test a module without a game](../tutorials/test-a-module.md).
+
+## Next steps
+
+- Make sure a reload leaves nothing behind: [Make a mod reload-safe](make-a-mod-reload-safe.md).
+- Rebuild without restarting the game: [Set up hot reload](set-up-hot-reload.md).

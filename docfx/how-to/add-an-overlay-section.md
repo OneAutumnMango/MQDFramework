@@ -9,7 +9,7 @@ Register a mod with the framework so that it gets its own section in the in-game
 ## Prerequisites
 
 - The framework installed in the game (see [Install BepInEx and the framework](install-framework.md)).
-- A mod project that compiles against the framework (see [Write your first mod](../tutorials/first-mod.md) for the project file). The code on this page is `samples/SampleMod`, included from the compiled project.
+- A mod project that compiles against the framework (see [Write your first mod from scratch](../tutorials/first-mod.md) for the project file). The code on this page is `samples/SampleMod`, included from the compiled project.
 - The .NET SDK and a Unity Mono game, as listed in [Compatibility](../reference/compatibility.md).
 
 ## Set up the project references
@@ -52,5 +52,5 @@ The sample also registers a module in `Awake`; see [Write a module](write-a-modu
 ## Check the result
 
 1. Start the game and press the overlay key.
-2. Expand your section in the overlay. For `SampleMod` it is "Sample Mod": the button logs "Sample button clicked" and the log shows "Sample Module loaded" (unverified in a running game, see [Status and known issues](../reference/status-and-known-issues.md)).
+2. Expand your section in the overlay. For `SampleMod` it is "Sample Mod": the button logs "Sample button clicked" and the log shows "Sample Module loaded" (checks M6 and M7 observed the "Sample Mod" section and the "Sample Module loaded" line in one game; clicking the sample button was not a separate check, see [Status and known issues](../reference/status-and-known-issues.md)).
 3. If the section is missing, see [Troubleshoot problems](troubleshoot.md).

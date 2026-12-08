@@ -4,7 +4,7 @@ title: Run the manual in-game checks
 
 # Run the manual in-game checks
 
-Run the checklist M1 to M12 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the [unit tests](run-unit-tests.md) cannot: the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch> and the config binding. CI cannot run them either, because they need a game.
+Run the checklist M1 to M12 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the unit tests cannot (see [Run the unit tests and the lint check](run-unit-tests.md)): the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch> and the config binding. CI cannot run them either, because they need a game.
 
 | Check | What it verifies |
 | --- | --- |
@@ -24,18 +24,29 @@ Run the checklist M1 to M12 (and M3b) against a real game with BepInEx 5 install
 
 ## Prerequisites
 
-- A game with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)) and the framework source (see [Compatibility](../reference/compatibility.md) for the tool versions).
 - A game you may modify, with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)).
+- The framework: either a release zip (see [Install BepInEx and the framework](install-framework.md)) or the framework source (see [Compatibility](../reference/compatibility.md) for the tool versions).
 - For M6 and M7 only: ScriptEngine and the sample mod set up as described in [Set up hot reload](set-up-hot-reload.md), including the framework DLLs in `BepInEx/core` and the `.pdb` next to the sample.
 
 ## Prepare the game
 
+1. If the game folder contains `doorstop_config.ini.stop`, BepInEx is switched off; rename it to `doorstop_config.ini` for the session and rename it back afterwards.
+2. Note where the BepInEx log is: `BepInEx/LogOutput.log` in the game folder. It is rewritten on every launch.
+3. If another plugin already uses the overlay key, change the `ToggleKey` setting (see [Settings](../reference/settings.md)).
+
+### With a release
+
+Use this for M1, M2, M11 and M12, and for any check that does not need the sample mod.
+
+1. Install the release zip as described in [Install BepInEx and the framework](install-framework.md) and launch the game.
+
+### From source
+
+Use this for all checks, including the ones that use `samples/SampleMod` (M6, M7 and M10).
+
 1. Copy `Directory.Build.props.user.example` to `Directory.Build.props.user` and set `DeployDir` to the game's `BepInEx/plugins` folder (the folder must already exist). Each build then copies `MQDFramework.dll` and `MQDFramework.Core.dll` there. See [Deploy the framework automatically](deploy-automatically.md).
-2. If the game folder contains `doorstop_config.ini.stop`, BepInEx is switched off; rename it to `doorstop_config.ini` for the session and rename it back afterwards.
-3. Note where the BepInEx log is: `BepInEx/LogOutput.log` in the game folder. It is rewritten on every launch.
-4. If another plugin already uses the overlay key, change the `ToggleKey` setting (see [Settings](../reference/settings.md)).
-5. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (`ToggleKey`, see [Settings](../reference/settings.md)), change one of them first. How long ScriptEngine waits before applying a rebuilt DLL is in [Set up hot reload](set-up-hot-reload.md).
-6. Build with `dotnet build MQDFramework.sln -c Release` and launch the game.
+2. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (`ToggleKey`, see [Settings](../reference/settings.md)), change one of them first. How long ScriptEngine waits before applying a rebuilt DLL is in [Set up hot reload](set-up-hot-reload.md).
+3. Build with `dotnet build MQDFramework.sln -c Release` and launch the game.
 
 ## Run the checks
 
@@ -44,13 +55,13 @@ For each check, follow the steps, compare with the expected result, and then [re
 ### M1: plugin loads
 
 1. Launch the game.
-2. Open `LogOutput.log`. It contains `MQDFramework <version> loaded`, where `<version>` is the one in `[BepInPlugin]` in `FrameworkPlugin.cs` (for example `MQDFramework 0.1.0 loaded`), and no `[Error` lines from `MQDFramework`.
+2. Open `LogOutput.log`. It contains `MQDFramework <version> loaded`, where `<version>` is the one in `[BepInPlugin]` in `FrameworkPlugin.cs` (for example `MQDFramework 0.1.1 loaded`), and no `[Error` lines from `MQDFramework`.
 
 ### M2: overlay toggle, drag and position
 
 1. Press the overlay key (the `ToggleKey` setting, see [Settings](../reference/settings.md)) to toggle the overlay.
 2. Drag the window to a new position.
-3. Close and reopen the game. The window is back at the position you left it.
+3. Quit the game from its own menu (do not kill the process) and start it again. The window is back at the position you left it. The position is saved when the overlay is hidden or when the game quits normally; a killed process loses a position that was not saved yet.
 
 ### M3: self-test entries and error isolation
 
@@ -98,7 +109,7 @@ For each check, follow the steps, compare with the expected result, and then [re
 1. Open the "MQDFramework Tools" entry and click "Dump scene (text)".
 2. A `scene-<yyyyMMdd-HHmmss>.txt` file appears under `BepInEx/MQDFramework/dumps` and its path is logged. It contains inactive objects marked `[inactive]` and `DontDestroyOnLoad` objects (for example `MQDFrameworkOverlay`).
 3. Click "Dump scene (JSON)". The `.json` file parses with any JSON validator.
-4. Click "Dump overlay settings". The log shows the settings values.
+4. Click "Dump overlay settings". The log shows the settings values. (This runs `ReflectionDumper` on the framework's own settings. On MageQuit this step logged every settings value; see [Status and known issues](../reference/status-and-known-issues.md).)
 
 ### M9: large scenes are bounded
 
@@ -115,7 +126,7 @@ For each check, follow the steps, compare with the expected result, and then [re
 ### M11: game and Unity version, and the build check
 
 1. Start the game. After the `MQDFramework <version> loaded` line, `LogOutput.log` contains `Game version <x>, Unity <y>` with the real values of the running game.
-2. From a test mod, call `GameVersion.Check("Test", "0.0.0-nomatch")` twice (see [Compatibility](../reference/compatibility.md#game-build-check)).
+2. From a test mod, call `GameVersion.Check("Test", "0.0.0-nomatch")` twice (see [Compatibility](../reference/compatibility.md#game-build-check)). A mod made from the template can instead set `ExpectedGameVersion` in `Plugin.cs` to `0.0.0-nomatch`; the template calls `Check` once, so add a second `GameVersion.Check` call for the "second call logs nothing" part.
 3. Exactly one warning appears: `Mod 'Test' expects game version '0.0.0-nomatch' but the running build is '<x>'; it may not work on this build.` The second call logs nothing, and the mod keeps running.
 
 ### M12: Installed Plugins entry

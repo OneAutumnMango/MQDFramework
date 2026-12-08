@@ -1,8 +1,11 @@
 ---
-title: Write your first mod
+title: Write your first mod from scratch
 ---
 
-# Write your first mod
+# Write your first mod from scratch
+
+> [!TIP]
+> To start from a ready-made project instead, with the framework already referenced, follow [Make a mod from the template](mod-from-template.md).
 
 In this tutorial you build a small mod, `SampleMod`, from an empty folder. It has one overlay section and one module. You finish with `SampleMod.dll` compiled in `bin/Release/net472`.
 
@@ -59,7 +62,7 @@ Create `SampleMod.csproj` with this content:
 
 Then run:
 
-```
+```powershell
 dotnet restore
 ```
 
@@ -90,7 +93,7 @@ namespace SampleMod
 
 The class derives from <xref:MQDFramework.Reload.ReloadableMod>. Run:
 
-```
+```powershell
 dotnet build -c Release
 ```
 
@@ -124,7 +127,7 @@ Run `dotnet build -c Release`. The output contains `0 Error(s)`.
 
 Run:
 
-```
+```powershell
 dotnet build -c Release
 ```
 

@@ -1,6 +1,8 @@
 - name: Overview
   href: index.md
-- name: Write your first mod
+- name: Make a mod from the template
+  href: mod-from-template.md
+- name: Write your first mod from scratch
   href: first-mod.md
 - name: Unit-test a module without a game
   href: test-a-module.md

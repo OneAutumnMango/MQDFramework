@@ -41,4 +41,9 @@ if (path != null)
 
 6. Check the end of the file. If it reports omitted nodes, raise the limits and dump again. The footer and the JSON field are described in [Diagnostics formats](../reference/diagnostics-formats.md).
 
-Dumps run only when you ask for one. The helpers are unverified in a running game, see [Status and known issues](../reference/status-and-known-issues.md). To find single objects instead of the whole hierarchy, see [Find objects in the running game](find-objects.md).
+Dumps run only when you ask for one. Checks M8 and M9 ran the dumps from the overlay in one game; see [Status and known issues](../reference/status-and-known-issues.md). To find single objects instead of the whole hierarchy, see [Find objects in the running game](find-objects.md).
+
+## Next steps
+
+- Find single objects instead: [Find objects in the running game](find-objects.md).
+- Print one object's members: [Dump the fields and properties of an object](dump-a-type.md).

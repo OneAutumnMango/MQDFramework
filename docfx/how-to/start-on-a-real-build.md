@@ -34,3 +34,8 @@ Do these in order. Do not write game-specific code until step 5 says you may.
    and [Dump the fields and properties of an object](dump-a-type.md).
 7. Design the <xref:MQDFramework.Game.IGameBridge> members from what steps 4 and 6 found, never before.
    Reference game DLLs only from the gitignored `lib/` folder.
+
+## Next steps
+
+- Find objects in the running game: [Find objects in the running game](find-objects.md).
+- Run the checklist against the game: [Run the manual in-game checks](run-manual-checks.md).

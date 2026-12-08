@@ -22,6 +22,7 @@ Publish a new version of the framework by bumping the version, moving the change
 6. Push the commit and then the tag: `git push` and `git push origin 0.2.0`.
 7. Open the Actions tab of the repository. The `Release` workflow runs on the tag (it matches `?*.?*.?*`), runs the `ci.yml` jobs, checks that the tag equals the plugin version, and creates the GitHub release with the packaged files. It refuses a tag that differs from the plugin version.
 8. Open the new release and check that its assets are the files described for `scripts/package.sh` under Scripts in [Repository layout](../reference/repository-layout.md).
+9. Bump the framework version in `MQDTemplate` (csproj, `BepInDependency`, `MyMod/README.md`), so that new mods build against the release you just made. The three places are listed in [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#change-the-framework-version).
 
 ## Preview the release files without tagging
 

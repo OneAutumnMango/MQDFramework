@@ -37,7 +37,7 @@ Open a terminal in the `ModuleTests` folder. Create `ModuleTests.csproj` there w
 
 Then run:
 
-```
+```powershell
 dotnet restore
 ```
 
@@ -55,7 +55,7 @@ Create `Helpers/FakePatchContextFactory.cs` with this content. It is an <xref:MQ
 
 Run:
 
-```
+```powershell
 dotnet build
 ```
 
@@ -121,7 +121,7 @@ Run `dotnet build`. The output contains `0 Error(s)`.
 
 Run:
 
-```
+```powershell
 dotnet test
 ```
 

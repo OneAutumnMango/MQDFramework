@@ -35,3 +35,8 @@ The keys, defaults and valid values are in [Settings](../reference/settings.md).
 4. Add `[BepInDependency]` on the framework's GUID (see [Repository layout](../reference/repository-layout.md)) so BepInEx starts the framework first.
 
 To print the loaded values in the running game, press the "Dump overlay settings" button in the Tools panel of the overlay ([Overlay and UI](../reference/overlay-and-ui.md)).
+
+## Next steps
+
+- Look up every key and its default: [Settings](../reference/settings.md).
+- Add your mod's section to the overlay: [Add a section and widgets to the overlay](add-an-overlay-section.md).

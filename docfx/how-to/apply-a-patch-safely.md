@@ -8,7 +8,7 @@ Apply Harmony patch classes one at a time with <xref:MQDFramework.Patching.SafeP
 
 ## Prerequisites
 
-- A mod project that references `MQDFramework.dll` and Harmony (see [Write your first mod](../tutorials/first-mod.md)).
+- A mod project that references `MQDFramework.dll` and Harmony (see [Write your first mod from scratch](../tutorials/first-mod.md)).
 - One or more patch classes, each annotated with `[HarmonyPatch]`.
 - A `Harmony` instance to patch with. Inside a module, `ApplyPatches` receives one (see [Write a module](write-a-module.md)).
 - Optionally an <xref:MQDFramework.Logging.ILog>; the `log` argument may be `null`.
@@ -37,4 +37,9 @@ protected override void ApplyPatches(Harmony harmony)
 5. Read the log. Each failed class logs an error with its reason, and one summary line closes the call. The outcome of every situation, the exact log texts and what a rollback does are in [Diagnostics formats](../reference/diagnostics-formats.md).
 6. If a class failed, fix it and rebuild the mod. Run it in the game again to see the new report.
 
-Whether Harmony isolates a failing patch the same way in a running game is unverified, see [Status and known issues](../reference/status-and-known-issues.md).
+Check M10 ran this in one game: the failing patch was reported and the good patch still applied; see [Status and known issues](../reference/status-and-known-issues.md).
+
+## Next steps
+
+- Wrap patches in a module that loads and unloads them: [Write a module](write-a-module.md).
+- Look up every outcome and log text: [Diagnostics formats](../reference/diagnostics-formats.md).

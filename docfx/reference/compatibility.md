@@ -4,7 +4,7 @@ title: Compatibility
 
 # Compatibility
 
-MQDFramework is a BepInEx 5 plugin plus libraries for Unity games that use the Mono scripting backend. Whether it loads in a particular game is unverified in-game; see [Status and known issues](status-and-known-issues.md).
+MQDFramework is a BepInEx 5 plugin plus libraries for Unity games that use the Mono scripting backend. It loaded in at least one Unity 2018.4 Mono game (check M1; MageQuit is the only game named in the record); other games are untested. See [Status and known issues](status-and-known-issues.md).
 
 ## Supported platforms
 

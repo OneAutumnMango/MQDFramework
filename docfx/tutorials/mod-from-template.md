@@ -1,0 +1,95 @@
+---
+title: Make a mod from the template
+---
+
+# Make a mod from the template
+
+In this tutorial you create a mod called `CoolMod` from the `MQDTemplate` project template, build it and install it in a game. The template is the fastest way to start a mod: it gives you a project that already references the framework, with a hot-reload-ready plugin class, an overlay section and one example module.
+
+At the end you have `CoolMod.dll` built in `CoolMod\CoolMod\bin\Release\net472`, installed in the game's `BepInEx\plugins` folder, and a log line from the running mod. This walkthrough was run on 2026-12-08 on a copy of MageQuit (Unity 2018.4.0f1, Mono), with a mod of another name: the log showed the `ready.` line, F6 opened the overlay with the mod's section, its description, version label and "Log a message" button, and the button wrote a line to the log (see [Status and known issues](../reference/status-and-known-issues.md)). To write the same mod by hand instead, see [Write your first mod from scratch](first-mod.md). The paths and commands in this tutorial assume Windows and PowerShell.
+
+## Prerequisites
+
+- The .NET SDK 9.0 or later (`dotnet --version` prints the version).
+- git.
+- Internet access for the first build, which downloads the framework DLLs.
+- A Unity game with the Mono scripting backend, with BepInEx 5 and the framework installed. Follow [Install BepInEx and the framework](../how-to/install-framework.md) if you have not done this.
+- Access to clone the template repository (https://github.com/OneAutumnMango/MQDTemplate): `git clone` in step 1 must succeed.
+
+## 1. Install the template
+
+Clone the template and install it from the clone. `dotnet new` cannot install straight from a Git URL, so keep the clone where it is: `dotnet new` reads the template from that folder.
+
+```powershell
+git clone https://github.com/OneAutumnMango/MQDTemplate.git
+dotnet new install .\MQDTemplate
+```
+
+Check: the output of `dotnet new install` lists `MQDFramework Mod` with the short name `mqd-mod`. `dotnet new list mqd-mod` shows one row.
+
+If `dotnet new list mqd-mod` shows two rows, another installed template uses the same short name. Step 2 then fails with `Unable to resolve the template, the following installed templates are conflicting` and exit code 103. Run `dotnet new uninstall` followed by the path of the other template (`dotnet new uninstall` without a path lists the installed templates and the command that removes each), then check that `dotnet new list mqd-mod` shows one row.
+
+## 2. Create the mod
+
+Run this in the folder where you keep your projects:
+
+```powershell
+dotnet new mqd-mod --name CoolMod --guid com.yourname.coolmod --modDescription "Adds cool things to the game."
+cd CoolMod
+```
+
+| Parameter | Replaces |
+| --- | --- |
+| `--name` | The placeholder name `MyMod` everywhere: folder, solution, project, namespace, plugin class (`CoolModPlugin`), assembly and mod name. Required. It must be a valid C# identifier: letters, digits and underscores, not starting with a digit. A name such as `3dMod` or `Cool-Mod` scaffolds a project that does not build. |
+| `--guid` | The BepInEx plugin GUID in `Plugin.cs`. Make it unique, in reverse-domain form. |
+| `--modDescription` | The description shown in the overlay entry. |
+
+If the command fails with the "conflicting" error, see the note under step 1.
+
+Check: the `CoolMod` folder holds `CoolMod.sln`, a `CoolMod` project folder with `CoolMod.csproj`, `Plugin.cs` and `Patches\ExampleModule.cs`, and a `scripts` folder. No file contains the text `MyMod`.
+
+## 3. Build
+
+Run this in the `CoolMod` folder:
+
+```powershell
+dotnet build -c Release
+```
+
+The first build downloads `MQDFramework.dll` and `MQDFramework.Core.dll` (version `0.1.1`) from the framework's GitHub release into `CoolMod\libs\0.1.1\` (next to `CoolMod.sln`). The folder is ignored by git. Later builds do not download again.
+
+Check: the output contains `0 Error(s)` and a line `CoolMod -> ` followed by a path that ends in `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). If the download fails, see [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md#framework-dll-download-fails) for the `MQDLibsDir` workaround.
+
+## 4. Deploy to the game
+
+Build again with `PluginsDeployDir` set to the game's existing `BepInEx\plugins` folder (the copy is skipped when the folder does not exist). Replace the path with your own:
+
+```powershell
+dotnet build -c Release -p:PluginsDeployDir="C:\Games\MyGame\BepInEx\plugins"
+```
+
+The build copies `CoolMod.dll` to `BepInEx\plugins\CoolMod\CoolMod.dll`. Check: the build output contains `[CoolMod] Deployed to` followed by that folder.
+
+Start the game, then open `BepInEx\LogOutput.log` in the game folder. Check: the log contains the line `CoolMod v1.0.0 ready.`. If it does not, see [Troubleshoot problems](../how-to/troubleshoot.md).
+
+To put the folder in a file instead of the command line, or to deploy for hot reload, see the README of the template repository: <https://github.com/OneAutumnMango/MQDTemplate>.
+
+## 5. Open the overlay
+
+Press `F6` in the running game, which is the default overlay key (see [Settings](../reference/settings.md) to change it). The overlay window lists mods by name; the template registers one overlay entry named after your mod, `CoolMod`, with the description you passed in step 2.
+
+Check: the overlay shows a `CoolMod` section. Expanded, it shows the description, a `CoolMod v1.0.0` label and a "Log a message" button.
+
+## 6. Set the game version check (optional)
+
+The template can warn when the running game build is not the one you built the mod for. The check is off while `ExpectedGameVersion` in `Plugin.cs` is empty. To turn it on, copy the value from the `Game version <x>` line in `BepInEx\LogOutput.log` (the line `Game version 1.0.0.42, Unity 2018.4.0f1` gives `1.0.0.42`) into `ExpectedGameVersion`, rebuild and deploy. Use the logged value, not the version the game shows in its menu: they can differ. On the game this was run on, the log said `1.0.0.42` and the menu said `2.4.7`.
+
+Check: after a start with a matching value the log has no warning. A value that does not match logs one warning, `Mod 'CoolMod' expects game version '<expected>' but the running build is '<x>'; it may not work on this build.`, and the mod keeps running.
+
+## 7. Next steps
+
+- Replace the example module with your own: [Write a module](../how-to/write-a-module.md).
+- Rebuild without restarting the game, using the template's `ScriptsDeployDir` property: [Set up hot reload](../how-to/set-up-hot-reload.md).
+- Build and package the mod on GitHub, and publish a release on a tag: [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md).
+- Upload the packaged mod: [Publish to Nexus Mods](../how-to/publish-to-nexus.md).
+- Keep the plugin GUID and mod name the same between builds, and release what the mod creates: [Make a mod reload-safe](../how-to/make-a-mod-reload-safe.md).

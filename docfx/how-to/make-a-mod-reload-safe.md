@@ -27,3 +27,8 @@ Change a mod so that a hot reload leaves nothing of the old build behind.
 ## Unsubscribe from ModManager events
 
 If you subscribe to `ModManager.ModRegistered` or `ModManager.ModUnregistered` (see [Registration events](../reference/modules-and-mods.md#registration-events)), unsubscribe in `OnBeforeCleanup`, like any other event in step 4. The manager lives as long as the framework and does not remove handlers. A handler left by an old build stays subscribed, keeps firing after the reload and keeps the old build's objects alive.
+
+## Next steps
+
+- Check a reload in the game: [Set up hot reload](set-up-hot-reload.md).
+- Read why some things cannot be cleaned up for you: [Hot reload](../explanation/hot-reload.md).

@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Added
+
+- Tutorial "Make a mod from the template" and how-to "Set up CI and releases for your mod": make a mod with the `MQDTemplate` project template, and build, package and release it on GitHub.
+
+### Changed
+
+- The documentation is reorganised for mod makers first: the landing pages lead with the template, and each section index separates pages for mod makers from pages for framework contributors.
+- The Nexus how-to covers publishing a mod as well as the framework.
+- The hot reload how-to covers mods made from the template, names the ScriptEngine release file and config file, and says to remove an earlier `plugins` copy of the mod.
+- The install how-to names the release zip and shows PowerShell steps; the manual checks page separates preparation with a release from preparation from source.
+- Stale "unverified in a running game" notes are replaced by the recorded results on the status page, which now includes the MageQuit run with the template (M1, M2, M8 step 4, M11 and two hot reloads).
+
 ## [0.1.1] - 2026-12-08
 
 ### Added

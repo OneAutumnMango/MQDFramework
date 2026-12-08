@@ -22,3 +22,8 @@ Set `DeployDir` so that every build of the framework copies `MQDFramework.dll` a
 If the folder does not exist, the copy is skipped silently, so create it first. The copy behaviour is described under Commands in [Repository layout](../reference/repository-layout.md).
 
 To deploy a hot-reloadable mod as well, see [Set up hot reload](set-up-hot-reload.md).
+
+## Next steps
+
+- Build, deploy and see the result in the game: [Install BepInEx and the framework](install-framework.md).
+- Deploy a hot-reloadable mod: [Set up hot reload](set-up-hot-reload.md).

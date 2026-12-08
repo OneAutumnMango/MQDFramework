@@ -10,9 +10,9 @@ This page records what has and has not been verified, and lists the known limita
 
 **Verified locally:** the build, the unit tests, the format check and the docs build (see Documentation build in [Repository layout](repository-layout.md)).
 
-**Run on GitHub:** the three workflows `ci.yml`, `release.yml` and `docs.yml` in `.github/workflows/` have run on GitHub on 2026-12-08 and passed: CI (the `lint`, `build` and `test` jobs, including the artifact round trip), the release workflow on the tags `0.1.0` and `0.1.1` (each published a release with the BepInEx zip and the loose DLLs and XML docs) and the docs workflow (build and Pages deploy). The first docs run failed because the solution was not built before `docfx metadata`; that is fixed. Only the `DeployToGame` build target, which no workflow runs, is still unverified.
+**Run on GitHub:** the three workflows `ci.yml`, `release.yml` and `docs.yml` in `.github/workflows/` have run on GitHub on 2026-12-08 and passed: CI (the `lint`, `build` and `test` jobs, including the artifact round trip), the release workflow on the tags `0.1.0` and `0.1.1` (each published a release with the BepInEx zip and the loose DLLs and XML docs) and the docs workflow (build and Pages deploy). The first docs run failed because the solution was not built before `docfx metadata`; that is fixed. Only the `DeployToGame` build target, which no workflow runs, is still unverified. The `MQDTemplate` workflows (`ci.yml`, `release.yml`, `template-test.yml`) have run only locally, step by step (scaffold, build, package and tag check on Windows and WSL Ubuntu), not yet on GitHub, and the template changes are not pushed yet. This page is updated after the first push.
 
-**Run in a game:** on 2026-12-08 the in-game checks M1-M10 and M3b were run once on a single Unity 2018.4 Mono game (BepInEx 5.4.23.4, ScriptEngine 11.2) and all passed after three problems found by the first runs were fixed (see the notes below the table). That is one game and one run: other games, Unity versions and ScriptEngine versions are untested, and reflection dumps (`ReflectionDumper`) were not part of the checks.
+**Run in a game:** on 2026-12-08 two runs were made. The first run covered the in-game checks M1-M10 and M3b on a single Unity 2018.4 Mono game (BepInEx 5.4.23.4, ScriptEngine 11.2; the game is not named in the record), and all passed after three problems found by the first runs were fixed (see the notes below the table). The second run was on MageQuit (Unity 2018.4.0f1, BepInEx 5.4.23.4, ScriptEngine 11.2): it installed framework 0.1.1 from its release zip on a copy of the game folder, made a mod from the template and checked M1, M2, M8 step 4 and M11 and two hot reloads of that mod (see [MageQuit run with the template](#magequit-run-with-the-template)); it passed. That is at least one game, and MageQuit is the only one named; other games, Unity versions and ScriptEngine versions are untested. `ReflectionDumper` on game objects and its limits have no in-game result.
 
 ### In-game check results
 
@@ -20,19 +20,29 @@ The checks and their steps are in [Run the manual in-game checks](../how-to/run-
 
 | Check | Result |
 | --- | --- |
-| M1 | `PASS` (the first run failed, see problem 1) |
-| M2 | `PASS` (toggle, drag, position restored after a restart) |
+| M1 | `PASS` (the first run failed, see problem 1; passed again in the second run with the release zip) |
+| M2 | `PASS` (toggle, drag, position restored after a restart; repeated in the second run, which showed that the position is saved only when the overlay is hidden or the game quits normally) |
 | M3 | `PASS` (red error row; one log entry per second) |
 | M3b | `PASS` (no Unity layout errors) |
 | M4 | `PASS` (level filter, clear, a 50-line buffer dropped the oldest lines) |
 | M5 | `PASS` (a 250 px `MaxWindowHeight` capped the window and scrolled) |
 | M6 | `PASS` (after problems 2 and 3 were fixed) |
 | M7 | `PASS` (five reloads, one "Sample Mod" section, no duplicate-registration errors) |
-| M8 | `PASS` (text and JSON dumps; inactive and `DontDestroyOnLoad` objects present; the JSON parses) |
+| M8 | `PASS` (text and JSON dumps; inactive and `DontDestroyOnLoad` objects present; the JSON parses). The first run's result does not record step 4, "Dump overlay settings"; the second run did that step, see below |
 | M9 | `PASS` (the dump ended with `(truncated: 113 nodes omitted)` in a real scene; `MaxNodes` was not lowered) |
 | M10 | `PASS` (one Error line, `Applied 1/2 patches, 1 failed`, the good patch applied) |
-| M11 | `NOT RUN` (the game was not available; added with the game build check) |
-| M12 | `NOT RUN` (the game was not available; when run, record whether a plugin loaded later, for example by ScriptEngine, appears after Refresh as an observation, not a pass criterion) |
+| M11 | `PASS` (second run: `Application.version` was `1.0.0.42`; a matching `ExpectedGameVersion` logged no warning; a non-matching one logged exactly one warning naming both values, and a repeated `Check` call logged nothing) |
+| M12 | `NOT RUN` (the Installed Plugins entry was seen only collapsed, not expanded or refreshed; when run, record whether a plugin loaded later, for example by ScriptEngine, appears after Refresh as an observation, not a pass criterion) |
+
+### MageQuit run with the template
+
+Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepInEx 5.4.23.4, ScriptEngine 11.2), with framework 0.1.1 installed from `MQDFramework-0.1.1-BepInEx.zip`. A mod was made with `dotnet new mqd-mod`, built, and deployed with `PluginsDeployDir`, following [Make a mod from the template](../tutorials/mod-from-template.md).
+
+- The log showed `MQDFramework 0.1.1 loaded`, `Game version 1.0.0.42, Unity 2018.4.0f1`, and the mod's `loading.` and `ready.` lines, with no error or warning lines. F6 opened the overlay; the mod's section showed its description, version label and "Log a message" button, and the button wrote a line to the log.
+- M11: `Application.version` was `1.0.0.42` (the game's menu shows `2.4.7`). With `ExpectedGameVersion` set to that value the log had no warning. With `0.0.0` and with `0.0.0-nomatch` (the latter with `GameVersion.Check` called twice) the log had exactly one warning naming both values; the repeated call logged nothing.
+- M8 step 4, "Dump overlay settings": the log showed every `FrameworkSettings` field (`ReflectionDumper` on the framework's own settings). Game objects and the dump limits were not run. M8 steps 1 to 3 (scene dumps) were not part of this run.
+- Hot reload with ScriptEngine 11.2: two rebuilds of the template mod, applied about 3 seconds after each build, left one section for the mod each time and no exception in the log. The five reloads of M7 and the order in which the new instance is added before the old one is destroyed were not run.
+- Found and fixed in the docs: a mod left in `BepInEx\plugins` as well as in `BepInEx\scripts` loads twice (the stale copy runs first); the ScriptEngine config file is `BepInEx\config\com.bepis.bepinex.scriptengine.cfg`; two installed templates with the short name `mqd-mod` fail with exit code 103.
 
 **Problems the first runs found, all fixed:**
 
@@ -42,8 +52,9 @@ The checks and their steps are in [Run the manual in-game checks](../how-to/run-
 
 ## Unverified surface
 
-- **One game only (medium).** The in-game checks ran on one Unity 2018.4 Mono game; see the table above.
-- **Game version check and Installed Plugins entry (medium).** M11 and M12 (the game and Unity version log line with `GameVersion.Check`, and the Installed Plugins overlay entry) are `NOT RUN`; the unit-tested Core parts are verified, but the Unity and BepInEx parts have not run in a game.
+- **One game only (medium).** The in-game checks M1-M10 ran on a single Unity 2018.4 Mono game that is not named in the record, and the template run (M1, M2, M8 step 4, M11, hot reload) on MageQuit. At least one game has run the framework; MageQuit is the only one named. See the table above.
+- **Installed Plugins entry (medium).** M12 (the Installed Plugins overlay entry and its Refresh button) is `NOT RUN`; the unit-tested Core parts are verified, but the Unity and BepInEx parts have not run in a game with the entry expanded. M11 (the game version check) passed on MageQuit.
+- **Helpers with no in-game check (medium).** No recorded result covers <xref:MQDFramework.Helpers.ObjectFinder> (it is not part of M1-M12) or <xref:MQDFramework.Diagnostics.ReflectionDumper> ("Dump overlay settings", which runs `ReflectionDumper` on the framework's own settings, was run once; `ReflectionDumper` on game objects and its limits have no in-game result). The scene dump and the `SafePatch` report were run (M8 to M10).
 - **`GameVersion` first call off the main thread (low).** `GameVersion` caches its checker the first time `Check` is used. If that first call happens off the Unity main thread, `Application.version` throws, null is cached and every check reports `Unknown` for the session. Call it from the main thread.
 - **Runtime profile (low).** Built for Unity 2018.4 Mono and BepInEx 5.4 and run on one such game (a .NET 4.x profile `mscorlib`).
   Other Unity and Mono versions are untested.

@@ -4,7 +4,7 @@ title: Diagnostics formats
 
 # Diagnostics formats
 
-The scene dump, the reflection dump and the patch report are produced on demand and are bounded. This page describes their outputs, limits and outcomes. Their behaviour in a running game is unverified; see [Status and known issues](status-and-known-issues.md).
+The scene dump, the reflection dump and the patch report are produced on demand and are bounded. This page describes their outputs, limits and outcomes. The scene dump (checks M8 and M9) and the patch report (check M10) were run in one game; `ReflectionDumper` on game objects and its limits have no in-game result ("Dump overlay settings", which dumps the framework's own settings, was run once). See [Status and known issues](status-and-known-issues.md).
 
 ## SceneDumper
 
