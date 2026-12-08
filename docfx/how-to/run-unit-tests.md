@@ -38,3 +38,14 @@ The unit tests do not cover the overlay, the UI components, the log panel, <xref
 - Test projects set `<NoWarn>$(NoWarn);1591</NoWarn>`, so a test class needs no doc comments. The missing-doc-comment rule applies only to `src/`.
 - A test must not use language features that are unavailable on `net472`; the list is under Code style in [Repository layout](../reference/repository-layout.md).
 - To write a first test of a module with the two test fakes, follow [Unit-test a module without a game](../tutorials/test-a-module.md).
+
+## Measure code coverage
+
+Coverage is informational only: no CI job or gate uses it, and the framework sets no minimum.
+
+1. Restore the report tool once with `dotnet tool restore` (it is pinned in `.config/dotnet-tools.json`).
+2. Collect coverage: `dotnet test tests/MQDFramework.Tests -c Release --collect "XPlat Code Coverage" --results-directory TestResults`. A `coverage.cobertura.xml` appears under `TestResults`.
+3. Build the report: `dotnet tool run reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:coverage-report -reporttypes:Html`.
+4. Open `coverage-report/index.html`. Both `TestResults/` and `coverage-report/` are gitignored.
+
+In VS Code, run the tasks `Coverage` and then `Coverage report` (Terminal > Run Task). The same file, `.vscode/tasks.json`, also has `Build`, `Test`, `Format check` and `Format fix`.

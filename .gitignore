@@ -1,7 +1,8 @@
 bin/
 obj/
 .vs/
-.vscode/
+.vscode/*
+!.vscode/tasks.json
 *.user
 Directory.Build.props.user
 lib/
