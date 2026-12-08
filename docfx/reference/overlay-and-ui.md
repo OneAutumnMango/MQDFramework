@@ -1,0 +1,104 @@
+---
+title: Overlay and UI
+---
+
+# Overlay and UI
+
+The overlay is one draggable IMGUI window, created by <xref:MQDFramework.FrameworkPlugin> as an <xref:MQDFramework.UI.OverlayWindow> component on a `DontDestroyOnLoad` object. It lists one section per registered mod and ends with a built-in "Log" section. Its behaviour in a running game is unverified; see [Status and known issues](status-and-known-issues.md).
+
+## The window
+
+- The toggle key is the `ToggleKey` setting (see [Settings](settings.md)).
+- The window is dragged by the title bar (the top 20 pixels). At least 60 pixels of the window always stay on screen.
+- The width is `WindowWidth`. The height follows the content up to `MaxWindowHeight`; beyond that the content scrolls inside the window.
+- Its position is rounded and written to the `WindowX` and `WindowY` config entries; when this happens is in [Settings](settings.md).
+
+Each section has a header button: `[+] Name` when collapsed, `[-] Name` when expanded. A section starts collapsed. A section whose `IsEnabled` is `false` shows `(disabled)` after its name and draws nothing.
+
+## The registry and ordering
+
+Mods add sections through <xref:MQDFramework.UI.ModUIRegistry>. The `RegisterMod` method of <xref:MQDFramework.Reload.ReloadableMod> calls it; the plugin's instance is the `UIRegistry` property of `FrameworkPlugin`.
+
+```csharp
+public void RegisterMod(string modName, string description, Action draw, int priority = 100)
+```
+
+| Rule | Behaviour |
+| --- | --- |
+| Order | Sections are sorted by `priority` ascending, then by name using ordinal comparison. The default priority is 100. |
+| Built-in entries | The Tools panel has priority 900 and the self-test entries 1000 to 1002. The Log section is always drawn last. |
+| Duplicate name | `modName` must be unique. Registering an existing name updates its description, draw callback and priority in place and keeps `IsExpanded` and `IsEnabled`. |
+| Invalid arguments | A `null` or empty name throws `ArgumentException`; a `null` draw callback throws `ArgumentNullException`. |
+| Other members | `UnregisterMod(name)`, `TryGetMod(name, out entry)`, `GetAllMods()` (a sorted snapshot) and `Clear()`. |
+
+The returned <xref:MQDFramework.UI.ModUIEntry> exposes `IsExpanded`, `IsEnabled`, `Priority`, `Description` and `Draw`.
+
+## Widgets
+
+A section's draw callback runs on every IMGUI event (layout, repaint and input events) while the overlay is open and the section is expanded and enabled. It is not called while the overlay is hidden or the section is collapsed or disabled.
+
+All widgets are static methods of <xref:MQDFramework.UI.UIComponents> and are valid only inside a draw callback.
+
+| Signature | Behaviour |
+| --- | --- |
+| `bool Button(string label, float width = 0, Color? color = null)` | A button. A `width` of 0 or less lets the layout decide; `color` tints the background. Returns `true` in the frame it was clicked. |
+| `bool Toggle(string label, bool value)` | A check box. Returns the new state. |
+| `float Slider(string label, float value, float min, float max)` | A labelled horizontal slider with the current value shown next to it (formatted `0.##`, invariant culture). Returns the new value. |
+| `void Label(string text, Color? color = null)` | A word-wrapping text label with an optional text colour. |
+| `void Section(string title, Action body)` | A titled box (title in gold) that runs `body` inside it. The box is closed even if `body` throws; `body` may be `null`. |
+| `void Space(float height = 8)` | Vertical space in pixels. |
+
+## Colours
+
+<xref:MQDFramework.UI.StyleManager> holds the shared colours, which `Label` and `Button` accept:
+
+| Field | Use |
+| --- | --- |
+| `StyleManager.Gold` | Accent colour for headings and highlighted buttons |
+| `StyleManager.Green` | Positive or enabled state |
+| `StyleManager.Red` | Errors |
+| `StyleManager.Grey` | Secondary or de-emphasised text |
+
+## The log panel
+
+The "Log" section is collapsed until opened. It shows the log lines captured from BepInEx's logging (every source, not only the framework's) with these controls:
+
+| Control | Behaviour |
+| --- | --- |
+| `Debug`, `Info`, `Warning`, `Error` | Show only lines at that level or above. The active level is tinted gold. The initial level is the `MinLogLevel` setting; clicking a button changes it for the current session only. |
+| `Clear` | Empties the buffer. Lines logged afterwards appear normally. |
+| `Auto-scroll` | On by default. Jumps to the newest line when new lines arrive. |
+
+Lines are formatted `[HH:mm:ss] [Source] message` in local time and coloured by level (red errors, gold warnings, grey debug, white otherwise). A line longer than 1000 characters is cut and ends with `...`. The panel shows at most the latest 200 lines that pass the filter, in a scroll area of fixed height; an empty view says `(no log lines)`.
+
+The captured lines are kept in a <xref:MQDFramework.Logging.LogRingBuffer> sized by `LogBufferSize`. When it is full, each new line replaces the oldest. The buffer starts listening during the framework's `Awake`, so it holds the lines logged from then on, including the framework's own `loaded` line. It is attached after the config is bound, so the warning about an invalid `ToggleKey` is written only to `LogOutput.log`.
+
+## Errors in a draw callback
+
+A draw callback that throws does not take the overlay down:
+
+- The section shows a red row `<name> UI error: <message>` (the message is cut at 200 characters).
+- The exception is logged at Error level as `<name> UI draw failed: <exception>`, at most once per second per mod name (an <xref:MQDFramework.Diagnostics.ErrorRateLimiter> keyed by the name).
+- Layout groups that the callback opened and did not close (for example `GUILayout.BeginVertical` followed by a throw) are closed again so the rest of the window stays aligned. This reads Unity's internal layout state through reflection. If that is not available on the game's Unity version, one warning is logged ("Mod layout recovery is unavailable on this Unity version...") and a throw inside an open group can disturb the rest of the window.
+
+## Self-test entries
+
+Setting `EnableSelfTest` to `true` ([Settings](settings.md)) registers three entries that exercise the overlay:
+
+| Entry | Priority | What it does |
+| --- | --- | --- |
+| "MQDFramework Self-Test" | 1000 | A button with a click counter, a toggle and a slider (0 to 1). |
+| "Self-Test (throws)" | 1001 | Always throws; it shows a red error row and about one log line per second. |
+| "Self-Test (throws in group)" | 1002 | Opens two layout groups and then throws; the rest of the window keeps working. |
+
+## The Tools panel
+
+The "MQDFramework Tools" entry (<xref:MQDFramework.UI.ToolsPanel>, priority 900) is always registered. It has three buttons:
+
+| Button | Effect |
+| --- | --- |
+| Dump scene (text) | Writes a text scene dump to a file and logs `Scene dump written to <path>`. |
+| Dump scene (JSON) | The same, as JSON. |
+| Dump overlay settings | Logs the framework's own settings (the `Settings` property of `FrameworkPlugin`), formatted by <xref:MQDFramework.Diagnostics.ReflectionDumper>. |
+
+The panel runs only those three actions; it does not point `ReflectionDumper` at game objects. The file locations and dump formats are in [Diagnostics formats](diagnostics-formats.md).

@@ -1,0 +1,20 @@
+- name: Overview
+  href: index.md
+- name: Compatibility
+  href: compatibility.md
+- name: Settings
+  href: settings.md
+- name: Modules and mods
+  href: modules-and-mods.md
+- name: Overlay and UI
+  href: overlay-and-ui.md
+- name: Diagnostics formats
+  href: diagnostics-formats.md
+- name: Repository layout
+  href: repository-layout.md
+- name: Status and known issues
+  href: status-and-known-issues.md
+- name: Glossary
+  href: glossary.md
+- name: API reference
+  href: api/

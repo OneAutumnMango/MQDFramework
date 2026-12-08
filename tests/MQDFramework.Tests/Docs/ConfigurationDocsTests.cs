@@ -9,10 +9,10 @@ using Xunit;
 
 namespace MQDFramework.Tests.Docs
 {
-    /// <summary>Keeps the table in docfx/articles/configuration.md in step with <see cref="FrameworkSettings"/>.</summary>
+    /// <summary>Keeps the table in docfx/reference/settings.md in step with <see cref="FrameworkSettings"/>.</summary>
     public class ConfigurationDocsTests
     {
-        private static readonly string[] ArticleParts = { "docfx", "articles", "configuration.md" };
+        private static readonly string[] ArticleParts = { "docfx", "reference", "settings.md" };
 
         [Fact]
         public void Every_FrameworkSettings_member_has_a_row()
@@ -20,7 +20,7 @@ namespace MQDFramework.Tests.Docs
             var rows = ReadRows();
             var missing = SettingMembers().Select(m => m.Name).Where(name => !rows.ContainsKey(name)).ToList();
 
-            Assert.True(missing.Count == 0, "configuration.md has no table row for: " + string.Join(", ", missing));
+            Assert.True(missing.Count == 0, "settings.md has no table row for: " + string.Join(", ", missing));
         }
 
         [Fact]

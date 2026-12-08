@@ -1,0 +1,36 @@
+- name: Overview
+  href: index.md
+- name: Install BepInEx and the framework
+  href: install-framework.md
+- name: Deploy the framework automatically
+  href: deploy-automatically.md
+- name: Work with settings
+  href: work-with-settings.md
+- name: Add a section and widgets to the overlay
+  href: add-an-overlay-section.md
+- name: Write a module
+  href: write-a-module.md
+- name: Set up hot reload
+  href: set-up-hot-reload.md
+- name: Make a mod reload-safe
+  href: make-a-mod-reload-safe.md
+- name: Find objects in the running game
+  href: find-objects.md
+- name: Dump the scene hierarchy
+  href: dump-a-scene.md
+- name: Dump the fields and properties of an object
+  href: dump-a-type.md
+- name: Apply a patch safely
+  href: apply-a-patch-safely.md
+- name: Troubleshoot problems
+  href: troubleshoot.md
+- name: Start on a real game build
+  href: start-on-a-real-build.md
+- name: Run the manual in-game checks
+  href: run-manual-checks.md
+- name: Run the unit tests and the lint check
+  href: run-unit-tests.md
+- name: Release a new version
+  href: release.md
+- name: Build and publish the documentation
+  href: publish-docs.md
