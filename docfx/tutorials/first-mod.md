@@ -17,7 +17,7 @@ Choose how you get the framework DLLs. Either way you end up with `MQDFramework.
 
 # [With the template (recommended)](#tab/template)
 
-Do not download anything by hand. The template pins the framework version in its project file (`MQDFrameworkVersion`) and downloads the two DLLs into `libs/0.2.0/` on the first build.
+Do not download anything by hand. The template pins the framework version in its project file (`MQDFrameworkVersion`) and references the `MQDFramework` NuGet package, which is restored on the first build (it needs internet access or a local feed).
 
 1. Follow steps 1 to 3 of [Make a mod from the template](mod-from-template.md), using `SampleMod` as the name:
 

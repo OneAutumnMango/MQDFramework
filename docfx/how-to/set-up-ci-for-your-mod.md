@@ -18,7 +18,7 @@ The template puts two workflow files in `.github/workflows/` of your mod. They c
 
 | Workflow | Runs when | What it does |
 | --- | --- | --- |
-| CI (`ci.yml`) | A push to `main` or `master`, a pull request, or a manual run from the Actions tab | Restores packages and the pinned tools, checks the code format with CSharpier, builds `<Name>.sln` in Release, packages the Nexus zip with `scripts/package.sh` and uploads it as the workflow artifact `package`. It caches the downloaded framework DLLs (`libs/`) and the NuGet packages. Both caches are keyed on the mod's csproj. |
+| CI (`ci.yml`) | A push to `main` or `master`, a pull request, or a manual run from the Actions tab | Restores packages and the pinned tools, checks the code format with CSharpier, builds `<Name>.sln` in Release, packages the Nexus zip with `scripts/package.sh` and uploads it as the workflow artifact `package`. It restores `MQDFramework` and the other packages from NuGet, and caches only the NuGet packages (the cache is keyed on the mod's csproj). |
 | Release (`release.yml`) | A push of a tag `X.Y.Z`, or a manual run from the Actions tab | Checks that the tag equals `PluginVersion` in `Plugin.cs`, runs `ci.yml`, then creates a GitHub release with the zip attached. The run also uploads the zip as the `package` artifact. A manual run is a dry run: it builds and packages, uploads the `package` artifact and creates no release. |
 
 Both run on `ubuntu-latest` with .NET SDK `9.0.x`. `release.yml` has `contents: write` permission only on the job that creates the release; everything else has `contents: read`.
@@ -57,13 +57,13 @@ Upload the zip to Nexus Mods by hand: see [Publish to Nexus Mods](publish-to-nex
 
 ## Change the framework version
 
-The mod compiles against the framework release named by three values that must agree. Change all three:
+The mod compiles against the framework version named by three values that must agree. Change all three:
 
 1. `MQDFrameworkVersion` in `<Name>/<Name>.csproj`.
 2. The version in `[BepInDependency("com.mqdframework.core", "x.y.z")]` in `Plugin.cs`. BepInEx refuses to load the mod when an older framework is installed.
 3. The version in the `MQDFramework x.y.z or later` line of `<Name>/README.md`, which is your Nexus page text.
 
-The libs cache key is a hash of the csproj, so changing `MQDFrameworkVersion` changes the key. The restored cache has no `libs/<version>/` folder for the new version, so the build downloads that release into it.
+The NuGet cache key is a hash of the csproj, so changing `MQDFrameworkVersion` changes the key and the next run restores the new package fresh. Locally, the next `dotnet build` restores the new version.
 
 ## Switch to a Windows runner
 
@@ -71,12 +71,13 @@ The workflows use `ubuntu-latest`; the project builds there because it reference
 
 ## Troubleshoot
 
-### Framework DLL download fails
+### Framework package restore fails
 
-The build downloads `MQDFramework.dll` and `MQDFramework.Core.dll` from the framework's GitHub release on first use. When the download fails (no network, or the release does not exist), MSBuild reports the URL it tried.
+The mod gets `MQDFramework` from NuGet through a `PackageReference` that is restored on the first build, so the first build needs internet access (or a local feed). When the package cannot be found, the build stops with `NU1101: Unable to find package MQDFramework`; a failed download reports the source it tried.
 
-- Check that `MQDFrameworkVersion` in the csproj names a version that has a release.
-- To use DLLs you already have, set `MQDLibsDir` to a folder that holds both DLLs, for example `dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\`. The trailing backslash is required, because the project appends the file names to the value. Nothing is downloaded when the files are there.
+- Check that `MQDFrameworkVersion` in the csproj names a version that has been published as a package. The package is not on nuget.org yet (see [Status and known issues](../reference/status-and-known-issues.md)), so until it is, use one of the two routes below.
+- To build from a package you packed yourself, or to work offline, add the folder with the `.nupkg` as a restore source: see [Use a local feed](reference-the-framework-from-nuget.md#use-a-local-feed-offline).
+- To use DLLs you already have, set `MQDLibsDir` to a folder that holds `MQDFramework.dll` and `MQDFramework.Core.dll`, for example `dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\`. The trailing backslash is required, because the project appends the file names to the value. With `MQDLibsDir` set the package is not referenced and nothing is restored for it. You can take the DLLs from the framework's GitHub release assets, or from the `ref/net472` folder of the `.nupkg` (a zip). If the folder has no `MQDFramework.dll`, the build warns `MQDLibsDir is set but MQDFramework.dll was not found in it.`
 
 ### Format check fails
 

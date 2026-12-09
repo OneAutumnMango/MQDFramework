@@ -12,7 +12,7 @@ At the end you have `CoolMod.dll` built in `CoolMod\CoolMod\bin\Release\net472`,
 
 - The .NET SDK 9.0 or later (`dotnet --version` prints the version).
 - git.
-- Internet access for the first build, which downloads the framework DLLs.
+- Internet access for the first build, which restores the framework from NuGet (or a local feed, see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md#use-a-local-feed-offline)).
 - A Unity game with the Mono scripting backend, with BepInEx 5 and the framework installed. Follow [Install BepInEx and the framework](../how-to/install-framework.md) if you have not done this.
 - Access to clone the template repository (https://github.com/OneAutumnMango/MQDTemplate): `git clone` in step 1 must succeed.
 
@@ -59,9 +59,9 @@ Run this in the `CoolMod` folder:
 dotnet build -c Release
 ```
 
-The first build downloads `MQDFramework.dll` and `MQDFramework.Core.dll` (version `0.2.0`) from the framework's GitHub release into `CoolMod\libs\0.2.0\` (next to `CoolMod.sln`). The folder is ignored by git. Later builds do not download again.
+The first build restores the `MQDFramework` package (version `0.2.0`, set by `MQDFrameworkVersion` in `CoolMod.csproj`) from NuGet into your NuGet package cache. It is used only to compile: nothing from it is copied into your output. Later builds do not restore it again.
 
-Check: the output contains `0 Error(s)` and a line `CoolMod -> ` followed by a path that ends in `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). If the download fails, see [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md#framework-dll-download-fails) for the `MQDLibsDir` workaround.
+Check: the output contains `0 Error(s)` and a line `CoolMod -> ` followed by a path that ends in `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). If the restore fails with `NU1101: Unable to find package MQDFramework`, see [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md#framework-package-restore-fails) for the local feed and the `MQDLibsDir` (loose DLLs) workaround.
 
 ## 4. Deploy to the game
 

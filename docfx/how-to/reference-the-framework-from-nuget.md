@@ -8,9 +8,9 @@ Compile a mod against the framework with a `PackageReference` instead of loose D
 
 ## When to use it
 
-Use the package when you write a mod project by hand and want NuGet to supply the framework assemblies to the compiler. A mod made from the template downloads the DLLs from the GitHub release instead (see [Make a mod from the template](../tutorials/mod-from-template.md)); the package is the alternative to the loose-DLL references in [Write your first mod from scratch](../tutorials/first-mod.md).
+Use the package when you write a mod project by hand and want NuGet to supply the framework assemblies to the compiler. A mod made from the template already contains this reference (see [Make a mod from the template](../tutorials/mod-from-template.md)); for a hand-written project the package is the alternative to the loose-DLL references in [Write your first mod from scratch](../tutorials/first-mod.md).
 
-The package exists once the release workflow has pushed it for a version; the workflow is written but has not yet run on GitHub (see [Status and known issues](../reference/status-and-known-issues.md)). Until then, use the loose DLLs or the local feed described below.
+The package exists once the release workflow has pushed it for a version; the workflow is written but has not yet run on GitHub (see [Status and known issues](../reference/status-and-known-issues.md)). Until then, use the loose DLLs or the local feed described below; a restore that cannot find the package fails with `NU1101: Unable to find package MQDFramework`.
 
 ## Add the reference
 
@@ -30,13 +30,13 @@ At run time the framework is not loaded from your output. BepInEx loads `MQDFram
 
 ## Use a folder of DLLs instead
 
-A mod made from the template can skip the download and the package by pointing `MQDLibsDir` at a folder that holds both DLLs, for example:
+A mod made from the template references the package through `MQDFrameworkVersion` (default `0.2.0`) and restores it on the first build, which needs internet access or a local feed. It can skip the package and use loose DLLs by pointing `MQDLibsDir` at a folder that holds `MQDFramework.dll` and `MQDFramework.Core.dll` (the XML documentation files are optional, for IntelliSense), for example:
 
 ```powershell
 dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\
 ```
 
-The trailing backslash is required. See [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#framework-dll-download-fails).
+The trailing backslash is required. Set it on the command line or in `Config.Build.user.props`; `MQDLibsDir` is empty by default. With it set, the package is not referenced, and the build warns `MQDLibsDir is set but MQDFramework.dll was not found in it.` when the folder has no `MQDFramework.dll`. Get the files from the framework's GitHub release assets (`MQDFramework.dll`, `MQDFramework.Core.dll` and the two XML files), from the `ref/net472` folder of the `.nupkg` (a zip), or from your own build. See [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#framework-package-restore-fails).
 
 ## Use a local feed (offline)
 
