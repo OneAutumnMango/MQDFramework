@@ -25,9 +25,9 @@ Three phases, in order. Each gets its own implementation plan.
 
 1. **MQDFramework NuGet package** (compile-time reference only). Contents: net472 `MQDFramework.dll`, `MQDFramework.Core.dll`, XML docs. **No nuspec dependencies**, so a mod's own BepInEx, HarmonyX and `UnityEngine.Modules` versions never clash (NU1605). The runtime plugin still ships via the GitHub/Nexus zip. Published as `0.x` prerelease-style versions.
 2. **Template switches to `PackageReference`**, replacing the `FetchMQDFramework` download target. `MQDLibsDir` stays as a local override (HintPath). Framework version now lives in the csproj `PackageReference` and the `[BepInDependency]`; `check-template.sh` and the snapshots check they agree.
-3. **`release.yml`** (framework) adds `dotnet pack` and `dotnet nuget push` on tag, skipped when `NUGET_API_KEY` is absent.
+3. **`release.yml`** (framework) adds `dotnet pack` and a `dotnet nuget push` on tag through NuGet trusted publishing (GitHub OIDC via `NuGet/login@v1`, no long-lived API key; skipped when the `NUGET_USER` secret is absent).
 4. **Template package** `MQDModding.MQDTemplate`, versioned with MinVer from `X.Y.Z` tags (no `v` prefix, matching the framework; MinVer's default empty tag prefix), with a `publish.yml` that runs the snapshot tests before pushing. `dotnet new install MQDModding.MQDTemplate` becomes the primary install; clone-and-install stays documented as a fallback.
-5. **Needs the user:** nuget.org account, reserved package IDs, API key stored as the `NUGET_API_KEY` secret. The workflows are written but nothing is pushed until the user approves.
+5. **Needs the user:** nuget.org account, reserved package IDs, a trusted publishing policy per repository on nuget.org (owner, repository, workflow file name, environment `nuget`), the `NUGET_USER` secret and a `nuget` GitHub environment in each repo (user decision 2026-12-09: trusted publishing instead of an API key). The workflows are written but nothing is pushed until the user approves.
 
 ### Phase 3: Game-agnostic content helpers
 
