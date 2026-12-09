@@ -11,11 +11,11 @@ Publish a new version of the framework by bumping the version, moving the change
 - Write access to the repository and its remote. The release workflow has run on GitHub for the tags `0.1.0`, `0.1.1` and `0.1.2`; see [Status and known issues](../reference/status-and-known-issues.md).
 - A clean working tree on the commit you want to release, with the build, the unit tests and the lint check passing (see [Run the unit tests and the lint check](run-unit-tests.md)).
 - The new version number, for example `0.2.0`.
-- For the NuGet package (without these the release still succeeds, but the `nuget-push` job is skipped with a warning):
+- For the NuGet package. If `NUGET_USER` is not set, the `nuget-push` job is skipped with a warning and the release still succeeds. If `NUGET_USER` is set but the nuget.org policy or the `nuget` environment is missing or does not match, the `nuget-push` job runs and fails after the GitHub release already exists: the run turns red, so fix the setup and re-run only that job (`--skip-duplicate` makes a re-run safe).
   - A nuget.org account that owns the package ID `MQDFramework`.
   - A trusted publishing policy for this repository on nuget.org: owner `OneAutumnMango`, repository `MQDFramework`, workflow file `release.yml`, environment `nuget`.
-  - The `NUGET_USER` repository secret, set to the nuget.org user name (not an email address) that owns the policy.
-  - A GitHub environment named `nuget` in the repository settings.
+  - The `NUGET_USER` secret, set to the nuget.org user name (not an email address) that owns the policy. It must be a repository secret, not a secret of the `nuget` environment: the `nuget` job has no environment and reads it to decide whether to push, so an environment-only secret looks unset and nothing is ever pushed (only a warning is printed).
+  - A GitHub environment named `nuget` in the repository settings, with a deployment rule that limits it to tags matching `*.*.*` (a required reviewer is optional but recommended). GitHub creates an environment with no protection the first time a workflow names it, and without the rule anyone with write access could tag any commit and publish through the OIDC login.
 
   No NuGet API key is stored anywhere. The `nuget-push` job asks GitHub for a short-lived OIDC token, `NuGet/login@v1` exchanges it for a temporary API key that lasts one hour, and the push uses that key. `NUGET_USER` is only a user name.
 
