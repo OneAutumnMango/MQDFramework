@@ -11,23 +11,28 @@ At the end you have `CoolMod.dll` built in `CoolMod\CoolMod\bin\Release\net472`,
 ## Prerequisites
 
 - The .NET SDK 9.0 or later (`dotnet --version` prints the version).
-- git.
-- Internet access for the first build, which restores the framework from NuGet (or a local feed, see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md#use-a-local-feed-offline)).
+- git, only if you install the template from a clone (the fallback in step 1).
+- Internet access: step 1 installs the template from NuGet and the first build restores the framework from NuGet (or a local feed, see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md#use-a-local-feed-offline)).
 - A Unity game with the Mono scripting backend, with BepInEx 5 and the framework installed. Follow [Install BepInEx and the framework](../how-to/install-framework.md) if you have not done this.
-- Access to clone the template repository (https://github.com/OneAutumnMango/MQDTemplate): `git clone` in step 1 must succeed.
 
 ## 1. Install the template
 
-Clone the template and install it from the clone. `dotnet new` cannot install straight from a Git URL, so keep the clone where it is: `dotnet new` reads the template from that folder.
+Install the template from NuGet, where it is published as the package `MQDModding.MQDTemplate`:
+
+```powershell
+dotnet new install MQDModding.MQDTemplate
+```
+
+Check: the output of `dotnet new install` lists `MQDFramework Mod` with the short name `mqd-mod`. `dotnet new list mqd-mod` shows one row. Installing a specific version, updating and uninstalling are in [Install the template from NuGet](../how-to/install-the-template-from-nuget.md). The package is published when the template repository's `publish.yml` workflow runs on a version tag; if the command reports that the package was not found, it has not been published yet, so use the clone instead.
+
+**Fallback: install from a clone.** `dotnet new` cannot install straight from a Git URL, so clone the template repository (https://github.com/OneAutumnMango/MQDTemplate) and install the folder. Keep the clone where it is: `dotnet new` reads the template from that folder.
 
 ```powershell
 git clone https://github.com/OneAutumnMango/MQDTemplate.git
 dotnet new install .\MQDTemplate
 ```
 
-Check: the output of `dotnet new install` lists `MQDFramework Mod` with the short name `mqd-mod`. `dotnet new list mqd-mod` shows one row.
-
-If `dotnet new list mqd-mod` shows two rows, another installed template uses the same short name. Step 2 then fails with `Unable to resolve the template, the following installed templates are conflicting` and exit code 103. Run `dotnet new uninstall` followed by the path of the other template (`dotnet new uninstall` without a path lists the installed templates and the command that removes each), then check that `dotnet new list mqd-mod` shows one row.
+The same check applies. If `dotnet new list mqd-mod` shows two rows, another installed template uses the same short name. Step 2 then fails with `Unable to resolve the template, the following installed templates are conflicting` and exit code 103. Run `dotnet new uninstall` followed by the path of the other template (`dotnet new uninstall` without a path lists the installed templates and the command that removes each), then check that `dotnet new list mqd-mod` shows one row.
 
 ## 2. Create the mod
 

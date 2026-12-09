@@ -15,7 +15,7 @@ Publish a new version of the framework by bumping the version, moving the change
   - A nuget.org account that owns the package ID `MQDFramework`.
   - A trusted publishing policy for this repository on nuget.org: owner `OneAutumnMango`, repository `MQDFramework`, workflow file `release.yml`, environment `nuget`.
   - The `NUGET_USER` secret, set to the nuget.org user name (not an email address) that owns the policy. It must be a repository secret, not a secret of the `nuget` environment: the `nuget` job has no environment and reads it to decide whether to push, so an environment-only secret looks unset and nothing is ever pushed (only a warning is printed).
-  - A GitHub environment named `nuget` in the repository settings, with a deployment rule that limits it to tags matching `*.*.*` (a required reviewer is optional but recommended). GitHub creates an environment with no protection the first time a workflow names it, and without the rule anyone with write access could tag any commit and publish through the OIDC login.
+  - A GitHub environment named `nuget` in the repository settings, with a deployment rule that limits it to tags matching `*.*.*`, and preferably a required reviewer. GitHub creates an environment with no protection the first time a workflow names it. The tag rule stops a run on a branch (a manual run, or a workflow edited on a branch) from using the environment and its OIDC login; it does not stop someone with write access from pushing a matching tag. A required reviewer on the environment is what gates tag runs.
 
   No NuGet API key is stored anywhere. The `nuget-push` job asks GitHub for a short-lived OIDC token, `NuGet/login@v1` exchanges it for a temporary API key that lasts one hour, and the push uses that key. `NUGET_USER` is only a user name.
 
@@ -32,7 +32,7 @@ Publish a new version of the framework by bumping the version, moving the change
    - The `nuget-push` job runs only for a tag, and only when the `NUGET_USER` secret is set; otherwise the `nuget` job prints a warning and the package is built and checked but not pushed. It runs in the `nuget` environment and pushes the package through NuGet trusted publishing.
 8. Open the new release and check that its assets are the files described for `scripts/package.sh` under Scripts in [Repository layout](../reference/repository-layout.md).
 9. Check that the `nuget-push` job succeeded (or was skipped on purpose), then check that the version appears on nuget.org.
-10. Bump the template: `MQDFrameworkVersion`, `[BepInDependency]` and the mod README, then release the template (see the template README). The framework-side view of those places is in [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#change-the-framework-version).
+10. Release the template after the framework: bump `MQDFrameworkVersion`, `[BepInDependency]` and the mod README in the template, then tag the template repository with its own `X.Y.Z` version (independent of the framework version; the first template tag is chosen at release time). See [Install the template from NuGet](install-the-template-from-nuget.md#for-the-templates-maintainers) and the template README. The framework-side view of the places to bump is in [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#change-the-framework-version).
 
 ## Preview the release files without tagging
 

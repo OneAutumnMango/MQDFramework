@@ -28,6 +28,8 @@
   href: troubleshoot.md
 - name: Start on a real game build
   href: start-on-a-real-build.md
+- name: Install the template from NuGet
+  href: install-the-template-from-nuget.md
 - name: Set up CI and releases for your mod
   href: set-up-ci-for-your-mod.md
 - name: Run the manual in-game checks

@@ -85,3 +85,16 @@ Which of these have run on GitHub is recorded in [Status and known issues](statu
 | `ci.yml` | Push to `main`, pull requests, manual runs, and as a reusable workflow | Three jobs on `windows-latest`. `lint`: restore, then `dotnet format --verify-no-changes --severity warn --no-restore`. `build`: builds the solution in Release and uploads every `bin/Release` folder as the `build-output` artifact. `test`: needs `build`, downloads `build-output` and runs `dotnet test --no-build`. |
 | `docs.yml` | Push to `main` and pull requests that touch `docfx/**`, `src/**`, `samples/**`, `tests/**` or `.github/workflows/docs.yml`; manual runs | Builds the documentation on Ubuntu, with Mono installed because DocFX needs it to read the net472 projects, pinned to DocFX 2.78.4. Fails on a non-zero `docfx metadata` exit code or any warning other than the one known warning, then runs `docfx build --warningsAsErrors`. On pull requests the site is uploaded as an artifact; on `main` it is published to GitHub Pages by the `deploy` job. |
 | `release.yml` | A tag matching `?*.?*.?*`; manual runs (dry run) | Reuses `ci.yml`, then runs three jobs. `package` downloads `build-output`, reads the version from `[BepInPlugin]`, checks that the tag equals it, packages the release with `scripts/package.sh` and creates the GitHub release. `nuget` packs `src/MQDFramework.Package` from the same `build-output`, runs the two NuGet check scripts, uploads the `nuget-package` artifact and sets the output that says whether to push. `nuget-push` (tags only, when `NUGET_USER` is set) logs in to nuget.org with `NuGet/login@v1` and pushes the package. |
+
+## The template repository
+
+The `MQDTemplate` project template lives in its own repository (https://github.com/OneAutumnMango/MQDTemplate), not in this one. It is published as the NuGet package `MQDModding.MQDTemplate` (see [Install the template from NuGet](../how-to/install-the-template-from-nuget.md)). The parts that matter for publishing:
+
+| Path in the template repository | Contents |
+| --- | --- |
+| `pack/MQDModding.MQDTemplate.csproj` | The package project (package type `Template`, version from MinVer, so the version is the tag). It compiles nothing: it packs the template files, minus the repository-only files, under `content/`. |
+| `scripts/check-template-package.sh <nupkg> [<expected-version>]` | Checks the packed package: its metadata, that no repository-only file is packed, and that it installs into a throw-away template hive and scaffolds a mod that matches the default snapshot. Prints `OK` and exits 0, or prints `FAIL` lines and exits 1. |
+| `.github/workflows/publish.yml` | Runs on a tag matching `?*.?*.?*` (`X.Y.Z`, no `v` prefix) and on manual runs. Jobs: `test` (calls `template-test.yml`), `pack` and `push`. A manual run tests, packs and checks only and never pushes. `push` runs only for a tag, in the `nuget` environment, and logs in with `NuGet/login@v1` (trusted publishing). |
+| `LICENSE` | MIT; packed into the package. |
+
+The template version is independent of the framework version.

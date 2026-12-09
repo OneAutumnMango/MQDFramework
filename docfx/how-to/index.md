@@ -21,6 +21,7 @@ How-to guides give the steps for one specific goal. Use them when you already kn
 - [Apply a patch safely](apply-a-patch-safely.md): apply Harmony patch classes one at a time and read the report.
 - [Troubleshoot problems](troubleshoot.md): fixes for the framework not loading, a silent overlay key, an empty log panel and reload errors.
 - [Start on a real game build](start-on-a-real-build.md): check a real game's engine, loader and anti-cheat before writing game code.
+- [Install the template from NuGet](install-the-template-from-nuget.md): install, update and remove the `MQDModding.MQDTemplate` template package, or install the template from a clone.
 - [Set up CI and releases for your mod](set-up-ci-for-your-mod.md): build and package a template-made mod on GitHub and publish a release from a version tag.
 - [Publish to Nexus Mods](publish-to-nexus.md): upload the release zip to a Nexus Mods page by hand and fill in the page text.
 
