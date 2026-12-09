@@ -43,6 +43,9 @@ cd CoolMod
 | `--name` | The placeholder name `MyMod` everywhere: folder, solution, project, namespace, plugin class (`CoolModPlugin`), assembly and mod name. Required. It must be a valid C# identifier: letters, digits and underscores, not starting with a digit. A name such as `3dMod` or `Cool-Mod` scaffolds a project that does not build. |
 | `--guid` | The BepInEx plugin GUID in `Plugin.cs`. Make it unique, in reverse-domain form. |
 | `--modDescription` | The description shown in the overlay entry. |
+| `--no-tutorial` | Optional switch. Leaves the explanatory comments out of the generated project files and example code. |
+| `--library` | Optional switch. Adds NuGet package metadata to the mod project so it can be packed as a library. Nothing is packed or published automatically. |
+| `--publicize` | Optional switch. Publicizes `Assembly-CSharp` so internal game members can be used. It takes effect only when the build finds the game's `Managed` folder through `GameDir`. |
 
 If the command fails with the "conflicting" error, see the note under step 1.
 
@@ -72,7 +75,7 @@ The build copies `CoolMod.dll` to `BepInEx\plugins\CoolMod\CoolMod.dll`. Check: 
 
 Start the game, then open `BepInEx\LogOutput.log` in the game folder. Check: the log contains the line `CoolMod v1.0.0 ready.`. If it does not, see [Troubleshoot problems](../how-to/troubleshoot.md).
 
-To put the folder in a file instead of the command line, or to deploy for hot reload, see the README of the template repository: <https://github.com/OneAutumnMango/MQDTemplate>.
+To put the folder in a file instead of the command line, copy `Config.Build.user.props.template` to `Config.Build.user.props` (gitignored) in the `CoolMod` folder (next to `CoolMod.sln`) and set `PluginsDeployDir` there. The same file takes `ScriptsDeployDir` for hot reload and `GameDir` to build against the game's own DLLs instead of the Unity stubs. Set only one of `ScriptsDeployDir` (hot reload) or `PluginsDeployDir` (normal install): with both set the mod is installed twice, BepInEx loads it twice, and the build warns about it. The template's file ships `ScriptsDeployDir` active and `PluginsDeployDir` commented out; to install normally, comment out `ScriptsDeployDir` and enable `PluginsDeployDir` instead. A wrong or non-existent `GameDir` prints the warning `GameDir is set but no *_Data/Managed folder was found under it`; edit the path or delete the property. See the README of the template repository: <https://github.com/OneAutumnMango/MQDTemplate>.
 
 ## 5. Open the overlay
 

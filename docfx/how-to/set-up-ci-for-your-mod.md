@@ -4,7 +4,7 @@ title: Set up CI and releases for your mod
 
 # Set up CI and releases for your mod
 
-Build and package your mod on GitHub on every push, and publish a GitHub release with the Nexus zip when you push a version tag. A mod made from the `MQDTemplate` template already contains the two workflows, so there is nothing to write: push the mod to GitHub and they run. The template's own runs on GitHub passed (build and package on `ubuntu-latest`, scaffold on Ubuntu and Windows); `release.yml` has not yet run on a real tag, so if a first run fails, see [Troubleshoot](#troubleshoot).
+Build and package your mod on GitHub on every push, and publish a GitHub release with the Nexus zip when you push a version tag. A mod made from the `MQDTemplate` template already contains the two workflows, so there is nothing to write: push the mod to GitHub and they run. The template's own workflows (`ci.yml` and `template-test.yml`) passed on GitHub before the 2026-12-09 changes; the new `snapshots` job, the CSharpier steps and the flag scaffold have not run on GitHub yet, and `release.yml` has not yet run on a real tag, so if a first run fails, see [Troubleshoot](#troubleshoot).
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ The template puts two workflow files in `.github/workflows/` of your mod. They c
 
 | Workflow | Runs when | What it does |
 | --- | --- | --- |
-| CI (`ci.yml`) | A push to `main` or `master`, a pull request, or a manual run from the Actions tab | Restores packages, builds `<Name>.sln` in Release, packages the Nexus zip with `scripts/package.sh` and uploads it as the workflow artifact `package`. It caches the downloaded framework DLLs (`libs/`) and the NuGet packages. Both caches are keyed on the mod's csproj. |
+| CI (`ci.yml`) | A push to `main` or `master`, a pull request, or a manual run from the Actions tab | Restores packages and the pinned tools, checks the code format with CSharpier, builds `<Name>.sln` in Release, packages the Nexus zip with `scripts/package.sh` and uploads it as the workflow artifact `package`. It caches the downloaded framework DLLs (`libs/`) and the NuGet packages. Both caches are keyed on the mod's csproj. |
 | Release (`release.yml`) | A push of a tag `X.Y.Z`, or a manual run from the Actions tab | Checks that the tag equals `PluginVersion` in `Plugin.cs`, runs `ci.yml`, then creates a GitHub release with the zip attached. The run also uploads the zip as the `package` artifact. A manual run is a dry run: it builds and packages, uploads the `package` artifact and creates no release. |
 
 Both run on `ubuntu-latest` with .NET SDK `9.0.x`. `release.yml` has `contents: write` permission only on the job that creates the release; everything else has `contents: read`.
@@ -77,6 +77,15 @@ The build downloads `MQDFramework.dll` and `MQDFramework.Core.dll` from the fram
 
 - Check that `MQDFrameworkVersion` in the csproj names a version that has a release.
 - To use DLLs you already have, set `MQDLibsDir` to a folder that holds both DLLs, for example `dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\`. The trailing backslash is required, because the project appends the file names to the value. Nothing is downloaded when the files are there.
+
+### Format check fails
+
+CI runs `dotnet csharpier check .` (CSharpier 1.3.0, pinned in `.config/dotnet-tools.json`) and fails on badly formatted code. Fix it locally, then commit:
+
+```powershell
+dotnet tool restore
+dotnet csharpier format .
+```
 
 ### Tag is rejected
 

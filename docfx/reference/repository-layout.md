@@ -26,6 +26,7 @@ Other files at the root: `MQDFramework.sln`, `Directory.Build.props`, `Directory
 | Path | Contents |
 | --- | --- |
 | `docfx.json` | DocFX configuration. Only `docfx/` content and the generated API are part of the site. |
+| `template/` | The site theme: an extra DocFX template listed after `modern` in `docfx.json`. `template/public/main.css` carries the PEAK-wiki palette and layout, `template/public/fonts/` the self-hosted DarumaDrop One font and its license. `scripts/check-docs-theme.sh <site-dir>` checks a built site for it. |
 | `toc.yml`, `index.md` | Top-level navigation and landing page. |
 | `tutorials/`, `how-to/`, `reference/`, `explanation/` | The hand-written pages, one folder per Diátaxis quadrant, each with its own `toc.yml` and `index.md`. |
 | `reference/api/` | Generated API pages. Gitignored. |
