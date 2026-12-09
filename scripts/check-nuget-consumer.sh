@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Usage: check-nuget-consumer.sh <feed-dir> <version>
+# Builds a throwaway net472 library that references MQDFramework <version> from <feed-dir> and checks that
+# the framework DLLs are compile-time only (not copied to the output). Prints "OK: ..." (exit 0) or "FAIL: ..." (exit 1).
+set -uo pipefail
+
+feed="${1:?usage: check-nuget-consumer.sh <feed-dir> <version>}"
+version="${2:?usage: check-nuget-consumer.sh <feed-dir> <version>}"
+
+if [ ! -d "$feed" ]; then
+  echo "FAIL: feed directory $feed does not exist"
+  exit 1
+fi
+feed="$(cd "$feed" && pwd)"
+# On Git Bash / MSYS the dotnet CLI needs a Windows path in NuGet.config.
+if command -v cygpath >/dev/null 2>&1; then
+  feed="$(cygpath -m "$feed")"
+fi
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+cat > "$work/NuGet.config" <<CONFIG
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="feed" value="$feed" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+</configuration>
+CONFIG
+
+cat > "$work/Probe.csproj" <<PROJ
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>Probe</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="UnityEngine.Modules" Version="2018.4.0" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="MQDFramework" Version="$version" />
+  </ItemGroup>
+</Project>
+PROJ
+
+cat > "$work/Probe.cs" <<'SRC'
+using System;
+
+public static class Probe
+{
+    public static Type[] Types() => new[] { typeof(MQDFramework.FrameworkPlugin), typeof(MQDFramework.Modding.ModManager) };
+}
+SRC
+
+log="$work/build.log"
+if ! (cd "$work" && dotnet build -c Release > "$log" 2>&1); then
+  tail -n 30 "$log"
+  echo "FAIL: consumer build against MQDFramework $version from $feed failed"
+  exit 1
+fi
+
+copied="$(find "$work/bin/Release/net472" -name 'MQDFramework*.dll' 2>/dev/null)"
+if [ -n "$copied" ]; then
+  echo "FAIL: framework DLLs were copied to the consumer output: $copied"
+  exit 1
+fi
+if [ ! -f "$work/bin/Release/net472/Probe.dll" ]; then
+  echo "FAIL: consumer output has no Probe.dll"
+  exit 1
+fi
+
+echo "OK: consumer built against MQDFramework $version and no MQDFramework*.dll was copied to its output"

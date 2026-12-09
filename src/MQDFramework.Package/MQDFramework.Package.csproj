@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Packs the already-built Release output as a compile-time reference. Nothing is compiled here;
+       netstandard2.0 is only a TFM so restore and pack work on any OS. Build the solution first. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128;NU5131;CS2008</NoWarn>
+    <PackageId>MQDFramework</PackageId>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>
+    <Authors>OneAutumnMango</Authors>
+    <Description>Compile-time reference to the MQDFramework BepInEx 5 plugin and its Core library; the plugin itself ships through the GitHub and Nexus release.</Description>
+    <PackageTags>bepinex;unity;modding</PackageTags>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/OneAutumnMango/MQDFramework</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <FrameworkBin>$(MSBuildThisFileDirectory)..\MQDFramework\bin\$(Configuration)\net472\</FrameworkBin>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(FrameworkBin)MQDFramework.dll" Pack="true" PackagePath="ref/net472" Visible="false" />
+    <None Include="$(FrameworkBin)MQDFramework.Core.dll" Pack="true" PackagePath="ref/net472" Visible="false" />
+    <None Include="$(FrameworkBin)MQDFramework.xml" Pack="true" PackagePath="ref/net472" Visible="false" />
+    <None Include="$(FrameworkBin)MQDFramework.Core.xml" Pack="true" PackagePath="ref/net472" Visible="false" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+  <Target Name="CheckFrameworkBuildOutput" BeforeTargets="_GetPackageFiles;GenerateNuspec">
+    <Error Condition="!Exists('$(FrameworkBin)MQDFramework.dll')" Text="Missing $(FrameworkBin)MQDFramework.dll. Run 'dotnet build MQDFramework.sln -c Release' first." />
+    <Error Condition="!Exists('$(FrameworkBin)MQDFramework.Core.dll')" Text="Missing $(FrameworkBin)MQDFramework.Core.dll. Run 'dotnet build MQDFramework.sln -c Release' first." />
+    <Error Condition="!Exists('$(FrameworkBin)MQDFramework.xml')" Text="Missing $(FrameworkBin)MQDFramework.xml. Run 'dotnet build MQDFramework.sln -c Release' first." />
+    <Error Condition="!Exists('$(FrameworkBin)MQDFramework.Core.xml')" Text="Missing $(FrameworkBin)MQDFramework.Core.xml. Run 'dotnet build MQDFramework.sln -c Release' first." />
+  </Target>
+</Project>
