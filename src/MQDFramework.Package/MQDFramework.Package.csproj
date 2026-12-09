@@ -8,6 +8,7 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- CS2008 is the "No source files specified" warning; NU5128/NU5131 are ref assets with no matching dependency group. -->
     <NoWarn>$(NoWarn);NU5128;NU5131;CS2008</NoWarn>
     <PackageId>MQDFramework</PackageId>
     <PackageVersion Condition="'$(PackageVersion)' == ''">0.0.0</PackageVersion>

@@ -65,6 +65,7 @@ with zf:
         else:
             fail("unexpected entry: " + n)
 
+    # The nuspec checks are regexes over the raw XML text, not a parsed document.
     if "MQDFramework.nuspec" in names:
         nuspec = zf.read("MQDFramework.nuspec").decode("utf-8-sig")
 

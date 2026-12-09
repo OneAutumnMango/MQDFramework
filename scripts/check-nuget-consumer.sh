@@ -16,6 +16,12 @@ feed="$(cd "$feed" && pwd)"
 if command -v cygpath >/dev/null 2>&1; then
   feed="$(cygpath -m "$feed")"
 fi
+# The feed path goes into XML: escape & < > ".
+feed_xml="$feed"
+feed_xml="${feed_xml//&/&amp;}"
+feed_xml="${feed_xml//</&lt;}"
+feed_xml="${feed_xml//>/&gt;}"
+feed_xml="${feed_xml//\"/&quot;}"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -25,8 +31,9 @@ cat > "$work/NuGet.config" <<CONFIG
 <configuration>
   <packageSources>
     <clear />
-    <add key="feed" value="$feed" />
+    <add key="feed" value="$feed_xml" />
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+    <add key="bepinex" value="https://nuget.bepinex.dev/v3/index.json" />
   </packageSources>
 </configuration>
 CONFIG
@@ -56,7 +63,12 @@ public static class Probe
 SRC
 
 log="$work/build.log"
-if ! (cd "$work" && dotnet build -c Release > "$log" 2>&1); then
+pkgs="$work/packages"
+if command -v cygpath >/dev/null 2>&1; then
+  pkgs="$(cygpath -m "$pkgs")"
+fi
+# Restore into a private packages folder so a version already in the global cache can't mask a broken package.
+if ! (cd "$work" && dotnet build -c Release -nodeReuse:false -p:RestorePackagesPath="$pkgs" > "$log" 2>&1); then
   tail -n 30 "$log"
   echo "FAIL: consumer build against MQDFramework $version from $feed failed"
   exit 1
