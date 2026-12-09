@@ -18,9 +18,14 @@ Keep the page current: when a row is done, delete it and record the outcome on [
 | Game-specific API modules (items, characters, skills, localisation, audio, content loading) | decompiled build | Only add what the game has; each is its own sub-project and spec | new projects after `Game` |
 | Networking and lobby mod-compatibility check | the game's networking layer | Identify the layer (if any); a missing-mods warning on join is the idea to revisit | `MQDFramework.Game` |
 | Mod listing page (Nexus) | the mod and game being listed | Create the page, upload the release zip using [Publish to Nexus Mods](../how-to/publish-to-nexus.md) | Nexus, `how-to/publish-to-nexus.md` |
-| NuGet package for Core | a feed and mod authors wanting `PackageReference` | Add package metadata and a pack step to the release workflow, if wanted | `.github/workflows/release.yml` |
 | Anti-cheat, DRM, obfuscation | a real build | Detect on day one; stay out of scope if present (existing non-goal) | spec risks |
 | Public builds only | game release | Use only publicly released builds, never leaked ones (existing risk note) | spec risks |
+
+## Done
+
+| Gap | Outcome |
+| --- | --- |
+| NuGet package for Core | Done in 0.2.0. The `MQDFramework` package (compile-time reference only) is packed, checked and pushed by `release.yml`; see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md). |
 
 ## Parked ideas from MQDAPI (not planned)
 

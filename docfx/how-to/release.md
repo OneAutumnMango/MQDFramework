@@ -4,13 +4,20 @@ title: Release a new version
 
 # Release a new version
 
-Publish a new version of the framework by bumping the version, moving the changelog entries, and pushing a tag that `release.yml` turns into a GitHub release.
+Publish a new version of the framework by bumping the version, moving the changelog entries, and pushing a tag that `release.yml` turns into a GitHub release and a NuGet package.
 
 ## Prerequisites
 
 - Write access to the repository and its remote. The release workflow has run on GitHub for the tags `0.1.0`, `0.1.1` and `0.1.2`; see [Status and known issues](../reference/status-and-known-issues.md).
 - A clean working tree on the commit you want to release, with the build, the unit tests and the lint check passing (see [Run the unit tests and the lint check](run-unit-tests.md)).
 - The new version number, for example `0.2.0`.
+- For the NuGet package (without these the release still succeeds, but the `nuget-push` job is skipped with a warning):
+  - A nuget.org account that owns the package ID `MQDFramework`.
+  - A trusted publishing policy for this repository on nuget.org: owner `OneAutumnMango`, repository `MQDFramework`, workflow file `release.yml`, environment `nuget`.
+  - The `NUGET_USER` repository secret, set to the nuget.org user name (not an email address) that owns the policy.
+  - A GitHub environment named `nuget` in the repository settings.
+
+  No NuGet API key is stored anywhere. The `nuget-push` job asks GitHub for a short-lived OIDC token, `NuGet/login@v1` exchanges it for a temporary API key that lasts one hour, and the push uses that key. `NUGET_USER` is only a user name.
 
 ## Steps
 
@@ -21,15 +28,19 @@ Publish a new version of the framework by bumping the version, moving the change
 5. Tag the commit with exactly the plugin version, with no `v` prefix: `git tag 0.2.0`, not `git tag v0.2.0`.
 6. Push the commit and then the tag: `git push` and `git push origin 0.2.0`.
 7. Open the Actions tab of the repository. The `Release` workflow runs on the tag (it matches `?*.?*.?*`), runs the `ci.yml` jobs, checks that the tag equals the plugin version, and creates the GitHub release with the packaged files. It refuses a tag that differs from the plugin version.
+   - The `nuget` job runs in the same workflow run. It packs `src/MQDFramework.Package` from the `ci.yml` build, runs `scripts/check-nuget-package.sh` and `scripts/check-nuget-consumer.sh`, and uploads the package as the `nuget-package` workflow artifact.
+   - The `nuget-push` job runs only for a tag, and only when the `NUGET_USER` secret is set; otherwise the `nuget` job prints a warning and the package is built and checked but not pushed. It runs in the `nuget` environment and pushes the package through NuGet trusted publishing.
 8. Open the new release and check that its assets are the files described for `scripts/package.sh` under Scripts in [Repository layout](../reference/repository-layout.md).
-9. Bump the framework version in `MQDTemplate` (csproj, `BepInDependency`, `MyMod/README.md`), so that new mods build against the release you just made. The three places are listed in [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#change-the-framework-version).
+9. Check that the `nuget-push` job succeeded (or was skipped on purpose), then check that the version appears on nuget.org.
+10. Bump the template: `MQDFrameworkVersion`, `[BepInDependency]` and the mod README, then release the template (see the template README). The framework-side view of those places is in [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#change-the-framework-version).
 
 ## Preview the release files without tagging
 
 1. Build in Release with `dotnet build MQDFramework.sln -c Release`.
 2. Run `bash scripts/package.sh <version> <outdir>` from the repository root. It writes the same files that the release contains into `<outdir>`.
-3. Alternatively, run the `Release` workflow manually from the Actions tab. A manual run is a dry run: it uploads the packaged files as the `release-assets` workflow artifact and creates no release.
+3. To check the NuGet package, run `dotnet pack src/MQDFramework.Package -c Release -p:PackageVersion=<version> -o <nupkgdir>` after the build, then `bash scripts/check-nuget-package.sh <nupkgdir>/MQDFramework.<version>.nupkg <version>`. The check exits 0 when the layout is right. For a build test against the package, run `bash scripts/check-nuget-consumer.sh <nupkgdir> <version>`.
+4. Alternatively, run the `Release` workflow manually from the Actions tab. A manual run is a dry run: it uploads the packaged files as the `release-assets` workflow artifact and the NuGet package as the `nuget-package` artifact, and creates no release and pushes nothing.
 
 ## If the release workflow fails
 
-If the version check step fails, no release was created, because that step runs before the release is created. Delete the tag (`git tag -d <tag>`, `git push origin --delete <tag>`) and push the correct tag. Re-running a failed tag release also fails on the existing release if a release was already created; see [Status and known issues](../reference/status-and-known-issues.md).
+If the version check step fails, no release was created, because that step runs before the release is created. Delete the tag (`git tag -d <tag>`, `git push origin --delete <tag>`) and push the correct tag. If only the `nuget-push` job failed, re-run that job from the Actions tab; the push uses `--skip-duplicate`, so a version that is already on nuget.org is not an error. Re-running a failed tag release also fails on the existing release if a release was already created; see [Status and known issues](../reference/status-and-known-issues.md).

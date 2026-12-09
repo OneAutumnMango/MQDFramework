@@ -59,7 +59,7 @@ Run this in the `CoolMod` folder:
 dotnet build -c Release
 ```
 
-The first build downloads `MQDFramework.dll` and `MQDFramework.Core.dll` (version `0.1.2`) from the framework's GitHub release into `CoolMod\libs\0.1.2\` (next to `CoolMod.sln`). The folder is ignored by git. Later builds do not download again.
+The first build downloads `MQDFramework.dll` and `MQDFramework.Core.dll` (version `0.2.0`) from the framework's GitHub release into `CoolMod\libs\0.2.0\` (next to `CoolMod.sln`). The folder is ignored by git. Later builds do not download again.
 
 Check: the output contains `0 Error(s)` and a line `CoolMod -> ` followed by a path that ends in `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). If the download fails, see [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md#framework-dll-download-fails) for the `MQDLibsDir` workaround.
 

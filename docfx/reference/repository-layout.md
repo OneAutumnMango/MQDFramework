@@ -11,9 +11,10 @@ title: Repository layout
 | `src/MQDFramework.Core` | The Unity-free library (`netstandard2.0` and `net472`). |
 | `src/MQDFramework` | The BepInEx plugin (`net472`, GUID `com.mqdframework.core`). |
 | `src/MQDFramework.Game` | The placeholder for game-specific code (`net472`); only <xref:MQDFramework.Game.IGameBridge> and <xref:MQDFramework.Game.GameBridge>, with no members. |
+| `src/MQDFramework.Package` | The NuGet package project (`MQDFramework`). It compiles nothing: it packs the Release output of `src/MQDFramework` as `ref/net472` assets with no dependencies. Build the solution first. |
 | `samples/SampleMod` | An example mod, compiled with the solution and included into the documentation. |
 | `tests/MQDFramework.Tests` | Unit tests of Core, including the tests that check the documentation. |
-| `scripts/` | `package.sh` and `check-tag-version.sh`. |
+| `scripts/` | `package.sh`, `check-tag-version.sh`, `check-nuget-package.sh`, `check-nuget-consumer.sh` and `check-docs-theme.sh`. |
 | `.github/workflows/` | `ci.yml`, `docs.yml` and `release.yml`. |
 | `docfx/` | The documentation site sources. |
 | `docs/` | Internal documents (`specs/`, `plans/`) that are not published. |
@@ -38,6 +39,8 @@ Other files at the root: `MQDFramework.sln`, `Directory.Build.props`, `Directory
 | --- | --- |
 | `scripts/package.sh <version> <outdir>` | Builds the release files from a Release build into `<outdir>`: `MQDFramework-<version>-BepInEx.zip`, with `BepInEx/plugins/MQDFramework/` containing `MQDFramework.dll`, `MQDFramework.Core.dll` and `LICENSE`, plus the loose `MQDFramework.dll`, `MQDFramework.Core.dll`, `MQDFramework.xml` and `MQDFramework.Core.xml`. |
 | `scripts/check-tag-version.sh <tag>` | Exits 0 if the tag equals the version in the `[BepInPlugin]` attribute of <xref:MQDFramework.FrameworkPlugin> (`src/MQDFramework/FrameworkPlugin.cs`). |
+| `scripts/check-nuget-package.sh <nupkg> <version>` | Checks the layout of a packed `MQDFramework` package: the `ref/net472` DLLs and XML docs, no dependencies, the version. Prints `OK` and exits 0, or prints `FAIL` and exits 1. |
+| `scripts/check-nuget-consumer.sh <feed-dir> <version>` | Builds a throwaway `net472` library that references the package from `<feed-dir>` and checks that the framework DLLs are not copied to its output. Prints `OK` and exits 0, or prints `FAIL` and exits 1. |
 
 ## Commands
 
@@ -75,10 +78,10 @@ The build writes the plugin and Core DLLs to `src/MQDFramework/bin/Release/net47
 
 ## Workflows
 
-None of the three workflows has run; see [Status and known issues](status-and-known-issues.md).
+Which of these have run on GitHub is recorded in [Status and known issues](status-and-known-issues.md).
 
 | Workflow | Trigger | Behaviour |
 | --- | --- | --- |
 | `ci.yml` | Push to `main`, pull requests, manual runs, and as a reusable workflow | Three jobs on `windows-latest`. `lint`: restore, then `dotnet format --verify-no-changes --severity warn --no-restore`. `build`: builds the solution in Release and uploads every `bin/Release` folder as the `build-output` artifact. `test`: needs `build`, downloads `build-output` and runs `dotnet test --no-build`. |
 | `docs.yml` | Push to `main` and pull requests that touch `docfx/**`, `src/**`, `samples/**`, `tests/**` or `.github/workflows/docs.yml`; manual runs | Builds the documentation on Ubuntu, with Mono installed because DocFX needs it to read the net472 projects, pinned to DocFX 2.78.4. Fails on a non-zero `docfx metadata` exit code or any warning other than the one known warning, then runs `docfx build --warningsAsErrors`. On pull requests the site is uploaded as an artifact; on `main` it is published to GitHub Pages by the `deploy` job. |
-| `release.yml` | A tag matching `?*.?*.?*`; manual runs (dry run) | Reuses `ci.yml`, downloads its `build-output`, reads the version from `[BepInPlugin]`, checks that the tag equals it, and packages the release with `scripts/package.sh`. |
+| `release.yml` | A tag matching `?*.?*.?*`; manual runs (dry run) | Reuses `ci.yml`, then runs three jobs. `package` downloads `build-output`, reads the version from `[BepInPlugin]`, checks that the tag equals it, packages the release with `scripts/package.sh` and creates the GitHub release. `nuget` packs `src/MQDFramework.Package` from the same `build-output`, runs the two NuGet check scripts, uploads the `nuget-package` artifact and sets the output that says whether to push. `nuget-push` (tags only, when `NUGET_USER` is set) logs in to nuget.org with `NuGet/login@v1` and pushes the package. |

@@ -1,0 +1,64 @@
+---
+title: Reference the framework from NuGet
+---
+
+# Reference the framework from NuGet
+
+Compile a mod against the framework with a `PackageReference` instead of loose DLLs.
+
+## When to use it
+
+Use the package when you write a mod project by hand and want NuGet to supply the framework assemblies to the compiler. A mod made from the template downloads the DLLs from the GitHub release instead (see [Make a mod from the template](../tutorials/mod-from-template.md)); the package is the alternative to the loose-DLL references in [Write your first mod from scratch](../tutorials/first-mod.md).
+
+The package exists once the release workflow has pushed it for a version; the workflow is written but has not yet run on GitHub (see [Status and known issues](../reference/status-and-known-issues.md)). Until then, use the loose DLLs or the local feed described below.
+
+## Add the reference
+
+Add this line to the `ItemGroup` of your mod's project file:
+
+```xml
+<PackageReference Include="MQDFramework" Version="0.2.0" />
+```
+
+The mod must target `net472`. Use the version of the framework you want to compile against; the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) lists what each version changed.
+
+## Why the package adds nothing to your output
+
+The package holds only `ref/net472/` assets: `MQDFramework.dll`, `MQDFramework.Core.dll` and their XML documentation files. Assemblies under `ref/` are used by the compiler and never copied to your build output, and the package declares no dependencies, so it pulls in no other package. Your mod's output holds only your own DLL.
+
+At run time the framework is not loaded from your output. BepInEx loads `MQDFramework.dll` and `MQDFramework.Core.dll` from `BepInEx/plugins/MQDFramework/`, so the framework must be installed in the game (see [Install BepInEx and the framework](install-framework.md)), and your plugin declares it with `[BepInDependency]`. The package version and the installed framework version should match.
+
+## Use a folder of DLLs instead
+
+A mod made from the template can skip the download and the package by pointing `MQDLibsDir` at a folder that holds both DLLs, for example:
+
+```powershell
+dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\
+```
+
+The trailing backslash is required. See [Set up CI and releases for your mod](set-up-ci-for-your-mod.md#framework-dll-download-fails).
+
+## Use a local feed (offline)
+
+To test a package that is not on nuget.org, or to work offline, pack it yourself and add the output folder as an extra restore source.
+
+1. From the framework repository root, build and pack:
+
+   ```powershell
+   dotnet build MQDFramework.sln -c Release
+   dotnet pack src/MQDFramework.Package -c Release -p:PackageVersion=0.2.0 -o C:\feeds\mqd
+   ```
+
+   The pack project does not compile anything; it packs the Release output of the build before it, and stops with an error if that output is missing.
+
+2. In your mod's project file, add the folder as a restore source:
+
+   ```xml
+   <PropertyGroup>
+     <RestoreAdditionalProjectSources>C:\feeds\mqd</RestoreAdditionalProjectSources>
+   </PropertyGroup>
+   ```
+
+3. Run `dotnet restore`. NuGet finds `MQDFramework` 0.2.0 in the folder.
+
+To check a package without a mod project of your own, run `bash scripts/check-nuget-package.sh <nupkg> <version>` (the package layout) and `bash scripts/check-nuget-consumer.sh <feed-dir> <version>` (a throwaway project that restores and builds against the package). See [Repository layout](../reference/repository-layout.md).

@@ -2,6 +2,8 @@
   href: index.md
 - name: Install BepInEx and the framework
   href: install-framework.md
+- name: Reference the framework from NuGet
+  href: reference-the-framework-from-nuget.md
 - name: Deploy the framework automatically
   href: deploy-automatically.md
 - name: Work with settings

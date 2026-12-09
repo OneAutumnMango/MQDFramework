@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+### Added
+
+- NuGet package `MQDFramework` (compile-time reference only: `ref/net472` DLLs and XML docs, no dependencies); `release.yml` packs it, checks it and pushes it through NuGet trusted publishing when `NUGET_USER` is set.
+- Scripts `check-nuget-package.sh` and `check-nuget-consumer.sh`.
+
 ## [0.1.2] - 2026-12-08
 
 No framework code changed in this release; only the plugin version and the documentation did.

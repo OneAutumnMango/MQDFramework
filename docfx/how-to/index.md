@@ -9,6 +9,7 @@ How-to guides give the steps for one specific goal. Use them when you already kn
 ## For mod makers
 
 - [Install BepInEx and the framework](install-framework.md): install BepInEx, install the framework from a release or from source, confirm that it loads and open the overlay.
+- [Reference the framework from NuGet](reference-the-framework-from-nuget.md): compile a mod against the framework with a `PackageReference`, or against a local feed or a folder of DLLs.
 - [Work with settings](work-with-settings.md): change the config file, change the overlay key and read the settings from a mod.
 - [Add a section and widgets to the overlay](add-an-overlay-section.md): register a mod, draw widgets and check the result.
 - [Write a module](write-a-module.md): create a Harmony module and register and load it.

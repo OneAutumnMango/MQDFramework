@@ -55,7 +55,7 @@ For each check, follow the steps, compare with the expected result, and then [re
 ### M1: plugin loads
 
 1. Launch the game.
-2. Open `LogOutput.log`. It contains `MQDFramework <version> loaded`, where `<version>` is the one in `[BepInPlugin]` in `FrameworkPlugin.cs` (for example `MQDFramework 0.1.2 loaded`), and no `[Error` lines from `MQDFramework`.
+2. Open `LogOutput.log`. It contains `MQDFramework <version> loaded`, where `<version>` is the one in `[BepInPlugin]` in `FrameworkPlugin.cs` (for example `MQDFramework 0.2.0 loaded`), and no `[Error` lines from `MQDFramework`.
 
 ### M2: overlay toggle, drag and position
 
