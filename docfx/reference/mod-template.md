@@ -118,6 +118,7 @@ To change the framework version, see [Update the framework version](#update-the-
 | `ExpectedGameVersion` | `Plugin.cs` | Set to the game's `Application.version` once known (empty = no check). Copy it from the `Game version <x>` line in `BepInEx/LogOutput.log`; it may differ from the version the game displays (MageQuit logs 1.0.0.42 while its menu shows 2.4.7) |
 | `ExampleModule`, `ExamplePatch`, `ExampleTarget` | `Patches/ExampleModule.cs` | Replace the stub target with a real game method after decompiling the game, or delete the file and `LoadExampleModule` |
 | Overlay UI | `DrawUI` in `Plugin.cs` | Add widgets with `UIComponents` |
+| Example content id | `Plugin.cs` (omitted with `--no-tutorial`) | `Awake` claims one content id with `RegisterContent`; replace it with the ids of your own content (see [Use the content registry](../how-to/use-the-content-registry.md)) |
 | Page text | `CoolMod/README.md` | Fill in the placeholders (used for the Nexus page) |
 | Version | `PluginVersion` in `Plugin.cs` | Bump before each release |
 
@@ -166,7 +167,7 @@ dotnet csharpier format .
 
 ## Update the framework version
 
-Change the version in three places, all to the same number (for example `0.3.0`):
+Change the version in three places, all to the same number (for example `0.4.0`):
 
 1. `MQDFrameworkVersion` in `CoolMod/CoolMod.csproj`. The next restore fetches that package version from NuGet.
 2. The version in `[BepInDependency("com.mqdframework.core", "x.y.z")]` in `CoolMod/Plugin.cs`. BepInEx refuses to
