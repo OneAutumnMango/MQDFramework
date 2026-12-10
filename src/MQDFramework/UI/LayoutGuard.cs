@@ -88,7 +88,14 @@ namespace MQDFramework.UI
                     }
                 }
 
-                return RestoreResult.DepthCapReached;
+                // The last group closed in the loop may have been the one that brought the stack back to depth.
+                var final = GetStack(GetCache());
+                if (final == null)
+                {
+                    return RestoreResult.Unsupported;
+                }
+
+                return final.Count <= depth ? RestoreResult.Restored : RestoreResult.DepthCapReached;
             }
             catch
             {

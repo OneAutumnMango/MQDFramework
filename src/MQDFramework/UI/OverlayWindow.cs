@@ -64,6 +64,12 @@ namespace MQDFramework.UI
             }
         }
 
+        /// <summary>Writes the window position to the config now; used by the plugin before it clears the settings.</summary>
+        internal void SaveNow()
+        {
+            SavePosition();
+        }
+
         // Saving here too keeps a moved window's position when the game quits (or the overlay is destroyed) while
         // the overlay is still open. SavePosition guards itself and only writes values that changed.
         private void OnApplicationQuit()

@@ -60,8 +60,7 @@ namespace MQDFramework.Helpers
 
         /// <summary>
         /// Finds a scene GameObject by its slash-joined hierarchy path, for example <c>Root/Child/Leaf</c>.
-        /// Names are matched exactly, segment by segment; if several objects share the path, an arbitrary one of them
-        /// is returned. An object whose own name contains a slash is therefore not found by a path through that name.
+        /// Names are matched exactly; if several objects share the path, an arbitrary one of them is returned.
         /// </summary>
         /// <param name="path">The path as produced by <see cref="GetPath"/>.</param>
         /// <param name="includeInactive">Whether objects that are not active in the hierarchy are included.</param>
@@ -73,11 +72,9 @@ namespace MQDFramework.Helpers
                 return null;
             }
 
-            // Compare segment by segment from the leaf upwards, so no path string is built per scanned object.
-            var segments = path.Split('/');
             foreach (var go in FindByType<GameObject>(includeInactive))
             {
-                if (PathMatches(go, segments))
+                if (PathMatches(go, path))
                 {
                     return go;
                 }
@@ -86,21 +83,31 @@ namespace MQDFramework.Helpers
             return null;
         }
 
-        private static bool PathMatches(GameObject go, string[] segments)
+        // Same result as GetPath(go) == path, without building a path string for every scanned object.
+        private static bool PathMatches(GameObject go, string path)
         {
+            var end = path.Length;
             var t = go.transform;
-            for (var i = segments.Length - 1; i >= 0; i--)
+            while (true)
             {
-                if (t == null || t.name != segments[i])
+                if (!PathMatcher.TryConsumeName(path, ref end, t.name))
                 {
                     return false;
                 }
 
-                t = t.parent;
-            }
+                var parent = t.parent;
+                if (parent == null)
+                {
+                    return end == 0;
+                }
 
-            // The path must start at a root object.
-            return t == null;
+                if (!PathMatcher.TryConsumeSeparator(path, ref end))
+                {
+                    return false;
+                }
+
+                t = parent;
+            }
         }
 
         /// <summary>Builds the slash-joined path of names from the root down to an object.</summary>

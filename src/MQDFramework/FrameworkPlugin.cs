@@ -17,6 +17,7 @@ namespace MQDFramework
     {
         private LogCapture _capture;
         private GameObject _overlayObject;
+        private OverlayWindow _overlay;
         private int _selfTestClicks;
         private bool _selfTestToggle;
         private float _selfTestSlider = 0.5f;
@@ -118,7 +119,7 @@ namespace MQDFramework
                 // OnDestroy still destroys it explicitly.
                 _overlayObject.hideFlags = HideFlags.HideAndDontSave;
                 DontDestroyOnLoad(_overlayObject);
-                _overlayObject.AddComponent<OverlayWindow>();
+                _overlay = _overlayObject.AddComponent<OverlayWindow>();
             }
             catch (Exception ex)
             {
@@ -167,10 +168,14 @@ namespace MQDFramework
 
         private void OnDestroy()
         {
+            // Release first: the overlay saves its position through Settings before they are cleared.
             Release();
-            ResetState();
-            Instance = null;
-            Log = null;
+            if (Instance == this)
+            {
+                ResetState();
+                Instance = null;
+                Log = null;
+            }
         }
 
         // Clears every static so a destroyed (or failed) plugin does not keep its registries alive or reachable.
@@ -187,6 +192,13 @@ namespace MQDFramework
         {
             try
             {
+                if (_overlay != null)
+                {
+                    // Destroy is deferred to the end of the frame, after Settings is cleared, so save now.
+                    _overlay.SaveNow();
+                    _overlay = null;
+                }
+
                 if (_overlayObject != null)
                 {
                     Destroy(_overlayObject);

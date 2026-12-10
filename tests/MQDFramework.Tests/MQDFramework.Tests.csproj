@@ -12,8 +12,9 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
-    <!-- SafePatch needs only Harmony and Core, so it is compiled into the tests to run against a real Harmony instance without Unity. -->
+    <!-- SafePatch (needs only Harmony) and PathMatcher (no Unity types) are compiled into the tests so they run without Unity. -->
     <Compile Include="..\..\src\MQDFramework\Patching\SafePatch.cs" Link="Linked\SafePatch.cs" />
+    <Compile Include="..\..\src\MQDFramework\Helpers\PathMatcher.cs" Link="Linked\PathMatcher.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MQDFramework.Core\MQDFramework.Core.csproj" />
