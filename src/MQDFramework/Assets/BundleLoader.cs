@@ -55,7 +55,7 @@ namespace MQDFramework.Assets
 
         /// <summary>Creates a loader.</summary>
         /// <param name="ownerGuid">GUID of the plugin that owns the bundles; used to recognise an older build of the same plugin.</param>
-        /// <param name="generation">Number of this build of the plugin; differs between two builds of the same plugin.</param>
+        /// <param name="generation">The generation of the build that owns this loader; it rises with each build of the same plugin, and a higher generation takes over the bundles of a lower one.</param>
         /// <param name="log">Where problems are reported; may be <c>null</c> to log nothing.</param>
         public BundleLoader(string ownerGuid, int generation, ILog log)
         {
