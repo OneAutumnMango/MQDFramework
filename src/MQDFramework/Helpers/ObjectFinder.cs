@@ -60,7 +60,8 @@ namespace MQDFramework.Helpers
 
         /// <summary>
         /// Finds a scene GameObject by its slash-joined hierarchy path, for example <c>Root/Child/Leaf</c>.
-        /// Names are matched exactly; if several objects share the path, an arbitrary one of them is returned.
+        /// Names are matched exactly, segment by segment; if several objects share the path, an arbitrary one of them
+        /// is returned. An object whose own name contains a slash is therefore not found by a path through that name.
         /// </summary>
         /// <param name="path">The path as produced by <see cref="GetPath"/>.</param>
         /// <param name="includeInactive">Whether objects that are not active in the hierarchy are included.</param>
@@ -72,15 +73,34 @@ namespace MQDFramework.Helpers
                 return null;
             }
 
+            // Compare segment by segment from the leaf upwards, so no path string is built per scanned object.
+            var segments = path.Split('/');
             foreach (var go in FindByType<GameObject>(includeInactive))
             {
-                if (GetPath(go) == path)
+                if (PathMatches(go, segments))
                 {
                     return go;
                 }
             }
 
             return null;
+        }
+
+        private static bool PathMatches(GameObject go, string[] segments)
+        {
+            var t = go.transform;
+            for (var i = segments.Length - 1; i >= 0; i--)
+            {
+                if (t == null || t.name != segments[i])
+                {
+                    return false;
+                }
+
+                t = t.parent;
+            }
+
+            // The path must start at a root object.
+            return t == null;
         }
 
         /// <summary>Builds the slash-joined path of names from the root down to an object.</summary>
