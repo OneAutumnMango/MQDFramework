@@ -27,9 +27,13 @@ namespace MQDFramework.Assets
     /// dispose it yourself.
     /// </para>
     /// <para>
-    /// Unity refuses to load the same bundle twice. If an older build of the same plugin (same owner GUID, another
+    /// Unity refuses to load the same bundle twice. If an older build of the same plugin (same owner GUID, a lower
     /// generation) still holds a bundle that this loader loads from the same file or embedded resource, that older bundle
-    /// is unloaded first and this build takes it over; the older build's later <see cref="UnloadAll"/> leaves it alone. Bundles
+    /// is unloaded first and this build takes it over; the older build's later <see cref="UnloadAll"/> leaves it alone. If a
+    /// newer build (a higher generation) already holds the bundle, the load is refused with an error and nothing changes.
+    /// A bundle is identified by the owner GUID plus the full file path, or for an embedded bundle the resource name. The
+    /// assembly name is deliberately not part of the identity: ScriptEngine renames every reloaded assembly, so it differs
+    /// between builds and would stop a reloaded build from recognising the bundle of the build it replaces. Bundles
     /// loaded with <see cref="LoadFromStream"/> have no source name and are never taken over.
     /// </para>
     /// <para>
@@ -167,7 +171,7 @@ namespace MQDFramework.Assets
                 // From here the stream belongs to LoadCore, which disposes it on every failure.
                 var owned = stream;
                 stream = null;
-                return LoadCore("embedded:" + assemblyName + "/" + resourceName, resourceName, owned, () => AssetBundle.LoadFromStream(owned));
+                return LoadCore("embedded:" + resourceName, resourceName, owned, () => AssetBundle.LoadFromStream(owned));
             }
             catch (Exception ex)
             {
@@ -338,6 +342,12 @@ namespace MQDFramework.Assets
             if (existing.Loader._generation == _generation)
             {
                 LogError($"Asset bundle '{display}' is already loaded by another BundleLoader of this plugin build; nothing was loaded.");
+                return false;
+            }
+
+            if (existing.Loader._generation > _generation)
+            {
+                LogError($"Asset bundle '{display}' is already held by a newer build (generation {existing.Loader._generation}) of this mod; this older build (generation {_generation}) did not load it.");
                 return false;
             }
 
