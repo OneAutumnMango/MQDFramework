@@ -275,5 +275,27 @@ namespace MQDFramework.Tests.Diagnostics
             Assert.NotNull(n.Components);
             Assert.NotNull(n.Children);
         }
+
+        [Fact]
+        public void Format_NameWithNewline_IsEscaped()
+        {
+            var text = SceneNodeFormatter.ToText(new[] { Node("a\nb\rc", true, null, Node("child")) });
+
+            Assert.Equal("a\\nb\\rc\n  child", text);
+            Assert.DoesNotContain("a\nb", text);
+        }
+
+        [Fact]
+        public void Format_MaxOmittedNodes_DoesNotOverflow()
+        {
+            var options = new SceneFormatOptions { MaxDepth = 0, OmittedNodes = int.MaxValue };
+            var roots = new[] { Node("A", true, null, Node("B"), Node("C")) };
+
+            var text = SceneNodeFormatter.ToText(roots, options);
+            var json = SceneNodeFormatter.ToJson(roots, options);
+
+            Assert.Equal("A\n(truncated: " + int.MaxValue + " nodes omitted)", text);
+            Assert.StartsWith("{\"truncated\":" + int.MaxValue + ",", json);
+        }
     }
 }

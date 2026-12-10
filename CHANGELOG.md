@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Added
+
+- `LogRingBuffer.Revision`: a counter that grows on every added entry and every `Clear`, to tell whether the buffer changed.
+- `ModuleManager.IsDetached`: `true` once `ModManager.UnregisterMod` or `ModManager.RegisterOrReplace` removed the manager from the registry.
+
+### Fixed
+
+- `ReflectionDumper.Dump` no longer throws when inspecting the target fails (for example a `TypeLoadException`); it returns `(dump failed: ExceptionType: message)`.
+- `SceneNodeFormatter` escapes `\n` and `\r` in node names in the text dump, and `OmittedNodes = int.MaxValue` no longer overflows the omitted count (the shown count is clamped to `int.MaxValue`).
+- `ModUIRegistry.GetAllMods` reflects a changed `ModUIEntry.Priority` or `ModName` instead of returning the stale cached order.
+- A detached `ModuleManager` refuses `RegisterModule` and `LoadModule` with a logged warning (`LoadModule` returns `false`); `UnloadModule`, `UnloadAll` and `Clear` keep working, so hot-reload cleanup is unaffected.
+
 ### Changed
 
 - `NuGet.config` maps packages to sources (`packageSourceMapping`): `BepInEx.*` and `UnityEngine.*` come from the BepInEx feed, everything else from nuget.org.

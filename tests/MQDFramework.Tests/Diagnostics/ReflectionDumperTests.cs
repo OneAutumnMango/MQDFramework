@@ -486,5 +486,35 @@ namespace MQDFramework.Tests.Diagnostics
             Assert.Equal(20, o.MaxCollectionItems);
             Assert.True(o.IncludeNonPublic);
         }
+
+        private sealed class ThrowingTypeName : System.Reflection.TypeDelegator
+        {
+            public ThrowingTypeName()
+                : base(typeof(int))
+            {
+            }
+
+            public override string ToString()
+            {
+                throw new TypeLoadException("cannot load type");
+            }
+        }
+
+        [Fact]
+        public void Dump_ThrowingPropertyGetter_DoesNotThrow_AndNamesException()
+        {
+            var text = ReflectionDumper.Dump(new Thrower());
+
+            Assert.Contains("Bad = <throws InvalidOperationException>", text);
+            Assert.Contains("After = 7", text);
+        }
+
+        [Fact]
+        public void Dump_TargetWhoseInspectionThrows_ReturnsFailureLine_InsteadOfThrowing()
+        {
+            var text = ReflectionDumper.Dump(new ThrowingTypeName());
+
+            Assert.Equal("(dump failed: TypeLoadException: cannot load type)", text);
+        }
     }
 }

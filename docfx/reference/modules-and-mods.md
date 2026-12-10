@@ -65,7 +65,7 @@ For a plain `BaseModule`, a throwing `OnLoad` leaves whatever it had already don
 | Outcome | Condition | Effect |
 | --- | --- | --- |
 | `Registered` | The name was free. | A new entry is created. |
-| `Replaced` | The name belongs to an entry with the same GUID (ordinal comparison). | The old entry's loaded modules are unloaded (failures are logged, not thrown), the entry is removed and a fresh entry with an empty `ModuleManager` takes its place. The old `ModuleManager` keeps working but is no longer listed. |
+| `Replaced` | The name belongs to an entry with the same GUID (ordinal comparison). | The old entry's loaded modules are unloaded (failures are logged, not thrown), the entry is removed and a fresh entry with an empty `ModuleManager` takes its place. The old `ModuleManager` is no longer listed and its `IsDetached` is `true`: it refuses `RegisterModule` and `LoadModule` with a logged warning, while `UnloadModule`, `UnloadAll` and `Clear` still work. |
 | `NameTaken` | The name belongs to a mod with a different GUID. | Nothing changes, `modules` is `null`, nothing is logged. |
 
 ## Patch contexts

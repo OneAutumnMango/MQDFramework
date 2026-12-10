@@ -20,7 +20,8 @@ namespace MQDFramework.Diagnostics
         /// <summary>
         /// Number of nodes the caller already left out when it built the tree (for example to bound memory).
         /// It is added to the omitted count shown in the <c>(truncated: N nodes omitted)</c> footer and the JSON
-        /// <c>truncated</c> field. Defaults to 0; negative values are treated as 0.
+        /// <c>truncated</c> field. Defaults to 0; negative values are treated as 0. The shown count is clamped to
+        /// <see cref="int.MaxValue"/>.
         /// </summary>
         public int OmittedNodes;
     }
@@ -70,7 +71,7 @@ namespace MQDFramework.Diagnostics
         {
             var sb = new StringBuilder();
             bool anyLine = false;
-            int omitted = Walk(
+            long omitted = Walk(
                 roots,
                 o,
                 (node, depth, first) =>
@@ -82,7 +83,7 @@ namespace MQDFramework.Diagnostics
 
                     anyLine = true;
                     sb.Append(' ', depth * 2);
-                    sb.Append(node.Name ?? string.Empty);
+                    AppendEscapedLine(sb, node.Name);
                     if (!node.Active)
                     {
                         sb.Append(" [inactive]");
@@ -103,7 +104,7 @@ namespace MQDFramework.Diagnostics
                     sb.Append('\n');
                 }
 
-                sb.Append("(truncated: ").Append(omitted).Append(" nodes omitted)");
+                sb.Append("(truncated: ").Append(Clamp(omitted)).Append(" nodes omitted)");
             }
 
             return sb.ToString();
@@ -120,7 +121,7 @@ namespace MQDFramework.Diagnostics
         public static string ToJson(IEnumerable<SceneNode> roots, SceneFormatOptions o = null)
         {
             var body = new StringBuilder();
-            int omitted = Walk(
+            long omitted = Walk(
                 roots,
                 o,
                 (node, depth, first) =>
@@ -150,8 +151,38 @@ namespace MQDFramework.Diagnostics
                 (node, depth) => body.Append("]}"));
 
             var result = new StringBuilder();
-            result.Append("{\"truncated\":").Append(omitted).Append(",\"roots\":[").Append(body).Append("]}");
+            result.Append("{\"truncated\":").Append(Clamp(omitted)).Append(",\"roots\":[").Append(body).Append("]}");
             return result.ToString();
+        }
+
+        private static int Clamp(long omitted)
+        {
+            return (int)Math.Min(omitted, int.MaxValue);
+        }
+
+        // A name with a line break would split its text line in two; show it as a backslash escape instead.
+        private static void AppendEscapedLine(StringBuilder sb, string value)
+        {
+            if (value == null)
+            {
+                return;
+            }
+
+            foreach (char c in value)
+            {
+                if (c == '\n')
+                {
+                    sb.Append("\\n");
+                }
+                else if (c == '\r')
+                {
+                    sb.Append("\\r");
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
         }
 
         private static List<string> VisibleComponents(SceneNode node)
@@ -179,7 +210,7 @@ namespace MQDFramework.Diagnostics
         /// Pre-order walk with an explicit stack. Calls <paramref name="enter"/> for each shown node and
         /// <paramref name="leave"/> after its children. Returns the number of nodes not shown.
         /// </summary>
-        private static int Walk(IEnumerable<SceneNode> roots, SceneFormatOptions options, EnterHandler enter, LeaveHandler leave)
+        private static long Walk(IEnumerable<SceneNode> roots, SceneFormatOptions options, EnterHandler enter, LeaveHandler leave)
         {
             var effective = options ?? new SceneFormatOptions();
             int maxDepth = Math.Min(effective.MaxDepth, HardMaxDepth);
@@ -188,7 +219,7 @@ namespace MQDFramework.Diagnostics
             var stack = new Stack<Frame>();
             stack.Push(new Frame { Node = null, Children = roots == null ? new List<SceneNode>() : new List<SceneNode>(roots), Depth = -1 });
             int shown = 0;
-            int omitted = Math.Max(0, effective.OmittedNodes);
+            long omitted = Math.Max(0, effective.OmittedNodes);
 
             while (stack.Count > 0)
             {

@@ -33,7 +33,8 @@ namespace MQDFramework.Diagnostics
     /// the type name, then one <c>Name = value</c> line per member, indented two spaces per nesting level; lines are
     /// separated by <c>\n</c>. The dump is bounded by <see cref="ReflectionDumpOptions"/> plus a hard cap on
     /// depth (64) and total lines (10000). Cycles print <c>&lt;cycle&gt;</c>, throwing getters print
-    /// <c>&lt;throws ExceptionType&gt;</c>. Only instance members are read (no statics, no indexers) and the only
+    /// <c>&lt;throws ExceptionType&gt;</c>, and a failure that cannot be absorbed per member (such as a type that fails to
+    /// load) yields the single line <c>(dump failed: ExceptionType: message)</c>. Only instance members are read (no statics, no indexers) and the only
     /// code invoked on the target is property getters, <c>ToString</c> of value types that override it, and
     /// enumeration of collections (<see cref="IEnumerable"/>) to list their first items.
     /// </summary>
@@ -46,10 +47,31 @@ namespace MQDFramework.Diagnostics
         /// <summary>Dumps <paramref name="target"/>.</summary>
         /// <param name="target">Object to dump; <c>null</c> yields the text <c>null</c>.</param>
         /// <param name="options">Limits; <c>null</c> uses the defaults.</param>
-        /// <returns>The dump text, without a trailing newline.</returns>
+        /// <returns>
+        /// The dump text, without a trailing newline. Never throws: if inspecting the target fails in a way the
+        /// dump cannot absorb, the single line <c>(dump failed: ExceptionType: message)</c> is returned instead.
+        /// </returns>
         public static string Dump(object target, ReflectionDumpOptions options = null)
         {
-            return new Session(options ?? new ReflectionDumpOptions()).Run(target);
+            try
+            {
+                return new Session(options ?? new ReflectionDumpOptions()).Run(target);
+            }
+            catch (Exception ex)
+            {
+                return FailureLine(ex);
+            }
+        }
+
+        private static string FailureLine(Exception ex)
+        {
+            while (ex is TargetInvocationException && ex.InnerException != null)
+            {
+                ex = ex.InnerException;
+            }
+
+            string message = ex.Message ?? string.Empty;
+            return "(dump failed: " + ex.GetType().Name + ": " + message.Replace("\r", "\\r").Replace("\n", "\\n") + ")";
         }
 
         private sealed class ReferenceComparer : IEqualityComparer<object>

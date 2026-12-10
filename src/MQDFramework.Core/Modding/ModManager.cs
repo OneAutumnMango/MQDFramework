@@ -116,8 +116,9 @@ namespace MQDFramework.Modding
         /// When the name belongs to an entry with the same GUID (ordinal comparison), that entry's loaded modules are
         /// unloaded (failures are logged, not thrown), the entry is removed, a fresh entry with an empty
         /// <see cref="ModuleManager"/> takes its place and <see cref="ModRegistration.Replaced"/> is returned. The old
-        /// <see cref="ModuleManager"/> keeps working but is no longer listed, so a later <see cref="ModuleManager.UnloadAll"/>
-        /// on it does nothing for the modules unloaded here.
+        /// <see cref="ModuleManager"/> is marked <see cref="ModuleManager.IsDetached"/> and no longer listed: it refuses new
+        /// registrations and loads, but a later <see cref="ModuleManager.UnloadAll"/> on it still works and does nothing for the
+        /// modules unloaded here.
         /// </para>
         /// <para>
         /// When the name belongs to a mod with a different GUID, nothing changes, <paramref name="modules"/> is
@@ -155,6 +156,7 @@ namespace MQDFramework.Modding
                 }
 
                 existing.Modules.UnloadAll();
+                existing.Modules.IsDetached = true;
                 _mods.Remove(modName);
                 result = ModRegistration.Replaced;
                 replaced = existing;
@@ -183,6 +185,7 @@ namespace MQDFramework.Modding
             }
 
             entry.Modules.UnloadAll();
+            entry.Modules.IsDetached = true;
             _mods.Remove(modName);
             Raise(ModUnregistered, entry, nameof(ModUnregistered));
             return true;

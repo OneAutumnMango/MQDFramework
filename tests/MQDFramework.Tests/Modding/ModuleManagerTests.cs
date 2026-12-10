@@ -213,5 +213,80 @@ namespace MQDFramework.Tests.Modding
             Assert.Equal(0, m.UnloadCalls);
             Assert.True(m.IsLoaded);
         }
+
+        // Stays loaded when its first unload throws, as a module with a custom IModule might.
+        private sealed class StubbornModule : IModule
+        {
+            public string ModuleName => "Stubborn";
+
+            public bool IsLoaded { get; private set; } = true;
+
+            public int UnloadCalls { get; private set; }
+
+            public void Load(IPatchContext ctx)
+            {
+                IsLoaded = true;
+            }
+
+            public void Unload(IPatchContext ctx)
+            {
+                UnloadCalls++;
+                if (UnloadCalls == 1)
+                {
+                    throw new InvalidOperationException("first unload fails");
+                }
+
+                IsLoaded = false;
+            }
+        }
+
+        [Fact]
+        public void Detached_RegisterAndLoad_ReturnFalse_AndLog()
+        {
+            var mods = new ModManager(_factory, _log);
+            var modules = mods.RegisterMod("A", "mod.A");
+            Assert.False(modules.IsDetached);
+            mods.UnregisterMod("A");
+            Assert.True(modules.IsDetached);
+
+            modules.RegisterModule(new TestModule("M"));
+            bool loaded = modules.LoadModule("M");
+
+            Assert.False(loaded);
+            Assert.Empty(modules.GetAllModuleNames());
+            Assert.Equal(2, _log.Entries.Count(e => e.Level == LogLevel.Warning));
+        }
+
+        [Fact]
+        public void Detached_UnloadAll_StillUnloadsLoadedModules()
+        {
+            var mods = new ModManager(_factory, _log);
+            var modules = mods.RegisterMod("A", "mod.A");
+            var module = new StubbornModule();
+            modules.RegisterModule(module);
+            mods.UnregisterMod("A"); // the first unload fails and is logged, the module stays loaded
+            Assert.True(modules.IsDetached);
+            Assert.True(module.IsLoaded);
+
+            modules.UnloadAll();
+
+            Assert.False(module.IsLoaded);
+            Assert.Equal(2, module.UnloadCalls);
+        }
+
+        [Fact]
+        public void Detached_Clear_StillWorks()
+        {
+            var mods = new ModManager(_factory, _log);
+            var modules = mods.RegisterMod("A", "mod.A");
+            modules.RegisterModule(new TestModule("M"));
+            mods.UnregisterMod("A");
+            Assert.True(modules.IsDetached);
+
+            modules.Clear();
+
+            Assert.Empty(modules.GetAllModuleNames());
+            Assert.False(modules.UnloadModule("M"));
+        }
     }
 }

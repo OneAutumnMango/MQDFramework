@@ -28,13 +28,30 @@ namespace MQDFramework.Modding
             _log = log ?? NullLog.Instance;
         }
 
-        /// <summary>Registers a module. A module whose name is already registered is rejected with a warning.</summary>
+        /// <summary>
+        /// Tells whether this manager was removed from its <see cref="ModManager"/> by <see cref="ModManager.UnregisterMod"/> or
+        /// <see cref="ModManager.RegisterOrReplace"/>. A detached manager refuses <see cref="RegisterModule"/> and
+        /// <see cref="LoadModule"/> with a logged warning (it never throws), while <see cref="UnloadModule"/>,
+        /// <see cref="UnloadAll"/> and <see cref="Clear"/> keep working so cleanup is never blocked.
+        /// </summary>
+        public bool IsDetached { get; internal set; }
+
+        /// <summary>
+        /// Registers a module. A module whose name is already registered is rejected with a warning. On a
+        /// <see cref="IsDetached"/> manager nothing is registered and a warning is logged.
+        /// </summary>
         /// <param name="m">The module to register.</param>
         public void RegisterModule(IModule m)
         {
             if (m == null)
             {
                 throw new ArgumentNullException(nameof(m));
+            }
+
+            if (IsDetached)
+            {
+                _log.Warn($"Module '{m.ModuleName}' was not registered: the manager for '{_modId}' is detached from the mod manager.");
+                return;
             }
 
             if (_modules.ContainsKey(m.ModuleName))
@@ -48,9 +65,18 @@ namespace MQDFramework.Modding
 
         /// <summary>Loads a module by name. An exception thrown by the module's own load propagates to the caller.</summary>
         /// <param name="name">Module name.</param>
-        /// <returns><c>false</c> if the module is unknown (error logged) or already loaded (warning logged); otherwise <c>true</c>.</returns>
+        /// <returns>
+        /// <c>false</c> if the manager is <see cref="IsDetached"/> (warning logged), the module is unknown (error logged) or
+        /// already loaded (warning logged); otherwise <c>true</c>.
+        /// </returns>
         public bool LoadModule(string name)
         {
+            if (IsDetached)
+            {
+                _log.Warn($"Module '{name}' was not loaded: the manager for '{_modId}' is detached from the mod manager.");
+                return false;
+            }
+
             if (name == null || !_modules.TryGetValue(name, out var module))
             {
                 _log.Error($"Cannot load unknown module '{name}' for '{_modId}'.");

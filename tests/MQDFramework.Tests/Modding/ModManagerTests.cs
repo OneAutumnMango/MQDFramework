@@ -273,5 +273,37 @@ namespace MQDFramework.Tests.Modding
             Assert.Empty(mgr.GetAllMods());
             Assert.Equal(0, m.UnloadCalls);
         }
+
+        [Fact]
+        public void RegisterOrReplace_OldManagerDetached_ThenCleanup_UnpatchesOldModules()
+        {
+            var mgr = Create();
+            mgr.RegisterOrReplace("A", "guid.a", "guid.a#1", out var old);
+            var oldModule = new TestModule("M");
+            old.RegisterModule(oldModule);
+            old.LoadModule("M");
+
+            // Hot reload: the new build registers first and replaces the old entry.
+            mgr.RegisterOrReplace("A", "guid.a", "guid.a#2", out var fresh);
+            Assert.True(old.IsDetached);
+            Assert.False(fresh.IsDetached);
+            Assert.False(oldModule.IsLoaded);
+
+            // The old build's late cleanup still works and a late load is refused.
+            var late = new TestModule("Late");
+            old.RegisterModule(late);
+            Assert.False(old.LoadModule("Late"));
+            old.UnloadAll();
+            old.Clear();
+
+            Assert.Equal(1, oldModule.UnloadCalls);
+            Assert.Equal(0, late.UnloadCalls);
+            Assert.False(late.IsLoaded);
+            Assert.Contains(_log.Entries, e => e.Level == LogLevel.Warning);
+
+            // The new build is unaffected.
+            fresh.RegisterModule(new TestModule("M"));
+            Assert.True(fresh.LoadModule("M"));
+        }
     }
 }

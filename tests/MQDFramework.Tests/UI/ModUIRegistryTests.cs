@@ -139,5 +139,33 @@ namespace MQDFramework.Tests.UI
             Assert.Throws<ArgumentException>(() => registry.RegisterMod("", "d", Noop));
             Assert.Throws<ArgumentNullException>(() => registry.RegisterMod("A", "d", null));
         }
+
+        [Fact]
+        public void GetAllMods_AfterPriorityChange_ReflectsNewOrder()
+        {
+            var registry = new ModUIRegistry();
+            registry.RegisterMod("A", "a", Noop, 10);
+            registry.RegisterMod("B", "b", Noop, 20);
+            Assert.Equal(new[] { "A", "B" }, Names(registry));
+
+            registry.TryGetMod("A", out var a);
+            a.Priority = 30;
+
+            Assert.Equal(new[] { "B", "A" }, Names(registry));
+        }
+
+        [Fact]
+        public void GetAllMods_AfterModNameChange_ReflectsNewOrder()
+        {
+            var registry = new ModUIRegistry();
+            registry.RegisterMod("A", "a", Noop);
+            registry.RegisterMod("B", "b", Noop);
+            Assert.Equal(new[] { "A", "B" }, Names(registry));
+
+            registry.TryGetMod("A", out var a);
+            a.ModName = "Z";
+
+            Assert.Equal(new[] { "B", "Z" }, Names(registry));
+        }
     }
 }

@@ -234,5 +234,25 @@ namespace MQDFramework.Tests.Logging
             Assert.InRange(buffer.Count, 0, capacity);
             AssertPerThreadOrder(buffer.Snapshot());
         }
+
+        [Fact]
+        public void Revision_IncrementsOnAddAndClear()
+        {
+            var buffer = new LogRingBuffer(2);
+            long start = buffer.Revision;
+
+            buffer.Add(Entry("a"));
+            Assert.Equal(start + 1, buffer.Revision);
+
+            buffer.Add(null);
+            Assert.Equal(start + 1, buffer.Revision);
+
+            buffer.Add(Entry("b"));
+            buffer.Add(Entry("c"));
+            Assert.Equal(start + 3, buffer.Revision);
+
+            buffer.Clear();
+            Assert.Equal(start + 4, buffer.Revision);
+        }
     }
 }

@@ -89,15 +89,10 @@ Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepIn
 
 ## Core
 
-- <xref:MQDFramework.Diagnostics.ReflectionDumper> prints the items of `IEnumerable` objects instead of their members (a `Transform` shows its
-  children, not its position) (low).
-- `ReflectionDumper` has no outer try/catch; the Tools panel wraps it, but direct callers can see a
-  `TypeLoadException` (low).
-- Scene names containing newlines are not escaped in the text dump (low).
-- <xref:MQDFramework.UI.ModUIRegistry> and <xref:MQDFramework.Modding.ModuleManager> are main-thread only and their entries are mutable (changing `Priority` or
-  `ModName` on an entry bypasses the sort cache) (low).
-- A `ModuleManager` detached by `UnregisterMod` or `RegisterOrReplace` stays usable (low).
-- <xref:MQDFramework.Diagnostics.SceneNodeFormatter>'s `omitted` counter can overflow with `OmittedNodes = int.MaxValue` (low).
+- Won't fix: <xref:MQDFramework.Diagnostics.ReflectionDumper> prints the items of `IEnumerable` objects instead of their members (a `Transform` shows its
+  children, not its position). This is by design (low).
+- <xref:MQDFramework.UI.ModUIRegistry> and <xref:MQDFramework.Modding.ModuleManager> are main-thread only and their entries are mutable; the registry notices a
+  changed `Priority` or `ModName` when the list is next read, but a list already returned stays a snapshot (low).
 
 ## Plugin
 

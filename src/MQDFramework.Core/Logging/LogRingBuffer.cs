@@ -14,6 +14,7 @@ namespace MQDFramework.Logging
         private int _start;
         private int _count;
         private long _totalAdded;
+        private long _revision;
 
         /// <summary>Creates a buffer holding at most <paramref name="capacity"/> entries.</summary>
         /// <param name="capacity">Maximum number of retained entries; values below 1 are clamped to 1.</param>
@@ -52,6 +53,21 @@ namespace MQDFramework.Logging
             }
         }
 
+        /// <summary>
+        /// Counts every change to the retained entries: it grows by one on each accepted <see cref="Add"/> and on each
+        /// <see cref="Clear"/>. Compare it with an earlier value to tell whether the buffer changed.
+        /// </summary>
+        public long Revision
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return _revision;
+                }
+            }
+        }
+
         /// <summary>Appends an entry, overwriting the oldest one when the buffer is full.</summary>
         /// <param name="e">The entry to add; <c>null</c> is ignored.</param>
         public void Add(LogEntry e)
@@ -75,6 +91,7 @@ namespace MQDFramework.Logging
                 }
 
                 _totalAdded++;
+                _revision++;
             }
         }
 
@@ -107,6 +124,7 @@ namespace MQDFramework.Logging
                 Array.Clear(_items, 0, _items.Length);
                 _start = 0;
                 _count = 0;
+                _revision++;
             }
         }
     }
