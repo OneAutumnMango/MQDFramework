@@ -59,9 +59,19 @@ namespace SampleMod
         }
         #endregion
 
-        // Runs once, after Awake and outside the register-mod snippet that the docs include.
-        private void Start()
+        private bool _demoRan;
+
+        // Runs from OnEnable, not Awake, only so the documented Awake snippet stays unchanged.
+        // OnEnable runs immediately after Awake on a new build, so this still happens while the
+        // previous build is alive. Real mods should call RegisterContent from Awake.
+        private void OnEnable()
         {
+            if (_demoRan)
+            {
+                return;
+            }
+
+            _demoRan = true;
             DemoContentAndBundle();
         }
 
@@ -100,7 +110,7 @@ namespace SampleMod
                 var directory = string.IsNullOrEmpty(Info?.Location) ? null : Path.GetDirectoryName(Info.Location);
                 return directory == null ? null : Path.Combine(directory, "SampleMod.bundle");
             }
-            catch (ArgumentException)
+            catch (Exception)
             {
                 return null;
             }
