@@ -18,7 +18,7 @@ Do these in order. Do not write game-specific code until step 5 says you may.
 1. Check the game's Unity version (the file version of `UnityPlayer.dll`, or the header of
    `<Game>_Data/globalgamemanagers`) and confirm the game is Mono: `<Game>_Data/Managed/Assembly-CSharp.dll`
    must exist. An IL2CPP game (`GameAssembly.dll`, no `Assembly-CSharp.dll`) is out of scope.
-2. If the game is not net472-compatible, change `UnityTargetFramework` and `UnityVersion`
+2. In the framework repository, if the game is not net472-compatible, change `UnityTargetFramework` and `UnityVersion`
    in `Directory.Build.props`. They are defined only there.
 3. Install BepInEx 5 and confirm the shell loads: run manual checks M1 to M5 (see [Run the manual in-game checks](run-manual-checks.md)) and record the results in [Status and known issues](../reference/status-and-known-issues.md) (`PASS`, `FAIL` with notes, or `NOT RUN`). To install, see [Install BepInEx and the framework](install-framework.md).
 4. Decompile `Assembly-CSharp.dll` (for example with ILSpy). Check for obfuscation

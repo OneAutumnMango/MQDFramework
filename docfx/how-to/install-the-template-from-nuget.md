@@ -6,7 +6,7 @@ title: Install the template from NuGet
 
 Install the `MQDTemplate` project template as the NuGet package `MQDModding.MQDTemplate`, update it, remove it, or fall back to installing it from a clone of the template repository.
 
-The package is published by the template repository's `publish.yml` workflow when a version tag is pushed. Version 0.1.0 was published on 2026-12-10 (see [Status and known issues](../reference/status-and-known-issues.md)). If you cannot reach nuget.org, use [the clone fallback](#install-from-a-clone).
+The package is published by the template repository's `publish.yml` workflow when a version tag is pushed. The published versions are listed on nuget.org. If you cannot reach nuget.org, use [the clone fallback](#install-from-a-clone).
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ The template version is independent of the framework version. The framework vers
 dotnet new install MQDModding.MQDTemplate::<version>
 ```
 
-Replace `<version>` with a published version, for example `0.1.0`. A version with a suffix, such as `1.0.0-rc1`, is a prerelease: name it explicitly like this to install it.
+Replace `<version>` with a published version, for example the version shown on nuget.org. A version with a suffix, such as `1.0.0-rc1`, is a prerelease: name it explicitly like this to install it.
 
 ## Update
 
@@ -70,4 +70,4 @@ With the template installed, follow [Make a mod from the template](../tutorials/
 
 ## For the template's maintainers
 
-The template is released separately from the framework, after it: release the framework first (see [Release a new version](release.md)), then bump the framework pin in the template and push a tag of the form `X.Y.Z` (no `v` prefix) to the template repository. The tag is the package version. The steps, the behaviour of `publish.yml` and the one-time trusted publishing setup (the nuget.org policy, the `NUGET_USER` secret and the `nuget` environment) are in the "Releasing the template" section of the template repository's [CONTRIBUTING.md](https://github.com/OneAutumnMango/MQDTemplate/blob/main/CONTRIBUTING.md#releasing-the-template). The setup mirrors the framework's, which is described under Prerequisites in [Release a new version](release.md), with the repository `MQDTemplate` and the workflow file `publish.yml`. The scaffold's own `Release` workflow also starts on a template tag and is expected to fail at its tag check; see step 10 of [Release a new version](release.md).
+The template is released separately, after the framework. The steps, the `publish.yml` workflow and the one-time setup are in [Release the template](release-the-template.md).

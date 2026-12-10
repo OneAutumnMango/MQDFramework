@@ -6,7 +6,7 @@ title: Make a mod from the template
 
 In this tutorial you create a mod called `CoolMod` from the `MQDTemplate` project template, build it and install it in a game. The template is the fastest way to start a mod: it gives you a project that already references the framework, with a hot-reload-ready plugin class, an overlay section and one example module.
 
-At the end you have `CoolMod.dll` built in `CoolMod\CoolMod\bin\Release\net472`, installed in the game's `BepInEx\plugins` folder, and a log line from the running mod. This walkthrough was run on 2026-12-08 on a copy of MageQuit (Unity 2018.4.0f1, Mono), with a mod of another name: the log showed the `ready.` line, F6 opened the overlay with the mod's section, its description, version label and "Log a message" button, and the button wrote a line to the log (see [Status and known issues](../reference/status-and-known-issues.md)). To write the same mod by hand instead, see [Write your first mod from scratch](first-mod.md). The paths and commands in this tutorial assume Windows and PowerShell.
+At the end you have `CoolMod.dll` built in `CoolMod\CoolMod\bin\Release\net472`, installed in the game's `BepInEx\plugins` folder, and a log line from the running mod. To write the same mod by hand instead, see [Write your first mod from scratch](first-mod.md). The paths and commands in this tutorial assume Windows and PowerShell.
 
 ## Prerequisites
 
@@ -23,16 +23,7 @@ Install the template from NuGet, where it is published as the package `MQDModdin
 dotnet new install MQDModding.MQDTemplate
 ```
 
-Check: the output of `dotnet new install` lists `MQDFramework Mod` with the short name `mqd-mod`. `dotnet new list mqd-mod` shows one row. Installing a specific version, updating and uninstalling are in [Install the template from NuGet](../how-to/install-the-template-from-nuget.md). The package is published when the template repository's `publish.yml` workflow runs on a version tag (version 0.1.0 was published on 2026-12-10). Without nuget.org access, use the clone instead.
-
-**Fallback: install from a clone.** `dotnet new` cannot install straight from a Git URL, so clone the template repository (https://github.com/OneAutumnMango/MQDTemplate) and install the folder. Keep the clone where it is: `dotnet new` reads the template from that folder.
-
-```powershell
-git clone https://github.com/OneAutumnMango/MQDTemplate.git
-dotnet new install .\MQDTemplate
-```
-
-The same check applies. If `dotnet new list mqd-mod` shows two rows, another installed template uses the same short name. Step 2 then fails with `Unable to resolve the template, the following installed templates are conflicting` and exit code 103. Run `dotnet new uninstall` followed by the path of the other template (`dotnet new uninstall` without a path lists the installed templates and the command that removes each), then check that `dotnet new list mqd-mod` shows one row.
+Check: the output of `dotnet new install` lists `MQDFramework Mod` with the short name `mqd-mod`. `dotnet new list mqd-mod` shows one row. Installing a specific version, updating and uninstalling are in [Install the template from NuGet](../how-to/install-the-template-from-nuget.md). Without access to nuget.org, or if `dotnet new list mqd-mod` shows two rows, see [Install the template from NuGet](../how-to/install-the-template-from-nuget.md#install-from-a-clone).
 
 ## 2. Create the mod
 
@@ -52,7 +43,7 @@ cd CoolMod
 | `--library` | Optional switch. Adds NuGet package metadata to the mod project so it can be packed as a library. Nothing is packed or published automatically. |
 | `--publicize` | Optional switch. Publicizes `Assembly-CSharp` so internal game members can be used. It takes effect only when the build finds the game's `Managed` folder through `GameDir`. |
 
-If the command fails with the "conflicting" error, see the note under step 1.
+If the command fails with the "conflicting" error, see [Fix a short-name clash](../how-to/install-the-template-from-nuget.md#fix-a-short-name-clash).
 
 Check: the `CoolMod` folder holds `CoolMod.sln`, a `CoolMod` project folder with `CoolMod.csproj`, `Plugin.cs` and `Patches\ExampleModule.cs`, and a `scripts` folder. No file contains the text `MyMod`.
 
@@ -64,7 +55,7 @@ Run this in the `CoolMod` folder:
 dotnet build -c Release
 ```
 
-The first build restores the `MQDModding.MQDFramework` package (version `0.2.0`, set by `MQDFrameworkVersion` in `CoolMod.csproj`) from NuGet into your NuGet package cache. It is used only to compile: nothing from it is copied into your output. Later builds do not download it again.
+The first build restores the `MQDModding.MQDFramework` package (the version set by `MQDFrameworkVersion` in `CoolMod.csproj`) from NuGet into your NuGet package cache. It is used only to compile: nothing from it is copied into your output. Later builds do not download it again.
 
 Check: the output contains `0 Error(s)` and a line `CoolMod -> ` followed by a path that ends in `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). If the restore fails with `NU1101: Unable to find package MQDModding.MQDFramework`, see [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md#framework-package-restore-fails) for the local feed and the `MQDLibsDir` (loose DLLs) workaround.
 
@@ -80,7 +71,7 @@ The build copies `CoolMod.dll` to `BepInEx\plugins\CoolMod\CoolMod.dll`. Check: 
 
 Start the game, then open `BepInEx\LogOutput.log` in the game folder. Check: the log contains the line `CoolMod v1.0.0 ready.`. If it does not, see [Troubleshoot problems](../how-to/troubleshoot.md).
 
-To put the folder in a file instead of the command line, copy `Config.Build.user.props.template` to `Config.Build.user.props` (gitignored) in the `CoolMod` folder (next to `CoolMod.sln`) and set `PluginsDeployDir` there. The same file takes `ScriptsDeployDir` for hot reload and `GameDir` to build against the game's own DLLs instead of the Unity stubs. Set only one of `ScriptsDeployDir` (hot reload) or `PluginsDeployDir` (normal install): with both set the mod is installed twice, BepInEx loads it twice, and the build warns about it. The template's file ships `ScriptsDeployDir` active and `PluginsDeployDir` commented out; to install normally, comment out `ScriptsDeployDir` and enable `PluginsDeployDir` instead. A wrong or non-existent `GameDir` prints the warning `GameDir is set but no *_Data/Managed folder was found under it`; edit the path or delete the property. See [Mod template reference](../reference/mod-template.md) for the deploy folders, `GameDir` and `ManagedDir`.
+To put the folder in a file instead of the command line, copy `Config.Build.user.props.template` to `Config.Build.user.props` (gitignored) in the `CoolMod` folder (next to `CoolMod.sln`) and set `PluginsDeployDir` there. Set only one of `ScriptsDeployDir` and `PluginsDeployDir`; see [Mod template reference](../reference/mod-template.md#run-it-in-a-game). The template's file ships `ScriptsDeployDir` active and `PluginsDeployDir` commented out, so for a normal install comment out the first and enable the second.
 
 ## 5. Open the overlay
 

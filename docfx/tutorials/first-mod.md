@@ -9,11 +9,11 @@ title: Write your first mod from scratch
 
 In this tutorial you build a small mod, `SampleMod`, from an empty folder. It has one overlay section and one module. You finish with `SampleMod.dll` compiled in `bin/Release/net472`.
 
-You need the .NET SDK and the two framework DLLs from the [0.2.0 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.2.0), the version this tutorial's code is written for (see [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
+You need the .NET SDK and the framework package `MQDModding.MQDFramework`, which NuGet restores for you (see [Compatibility](../reference/compatibility.md) for supported versions). The code you write is the code in `samples/SampleMod`, shown here from the compiled project. For how the pieces relate, see [Architecture](../explanation/architecture.md) and [Mods and modules](../explanation/mods-and-modules.md). The paths and commands in this tutorial assume Windows.
 
 ## 1. Get the framework
 
-Choose how you get the framework DLLs. Either way you end up with `MQDFramework.dll` and `MQDFramework.Core.dll` from release 0.2.0, both built for `net472`, which is what your mod compiles against.
+Choose how you get the framework. Either way your mod compiles against `MQDFramework.dll` and `MQDFramework.Core.dll`, built for `net472`.
 
 # [With the template (recommended)](#tab/template)
 
@@ -29,19 +29,7 @@ Do not download anything by hand. The template pins the framework version in its
 
 # [Without the template](#tab/manual)
 
-Create a folder named `SampleMod` and, inside it, a folder named `lib`. Download these two files from the [0.2.0 release](https://github.com/OneAutumnMango/MQDFramework/releases/tag/0.2.0) into `lib`:
-
-- `MQDFramework.dll`
-- `MQDFramework.Core.dll`
-
-```powershell
-New-Item -ItemType Directory -Force lib | Out-Null
-$release = "https://github.com/OneAutumnMango/MQDFramework/releases/download/0.2.0"
-Invoke-WebRequest "$release/MQDFramework.dll" -OutFile lib\MQDFramework.dll
-Invoke-WebRequest "$release/MQDFramework.Core.dll" -OutFile lib\MQDFramework.Core.dll
-```
-
-They are attached to the release as separate files (the same two files are inside the release zip, under `BepInEx/plugins/MQDFramework/`). To use a newer framework release, change `0.2.0` in the address and check the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) for changes that affect the code below. Continue with step 2.
+Create an empty folder named `SampleMod`. Nothing to download. Step 2 adds a `PackageReference` to `MQDModding.MQDFramework`; NuGet restores it on the first build (internet access or a local feed, see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md)). Continue with step 2.
 
 ***
 
@@ -73,16 +61,7 @@ Create `SampleMod.csproj` with this content:
     <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" ExcludeAssets="runtime" />
     <PackageReference Include="HarmonyX" Version="2.7.0" PrivateAssets="all" ExcludeAssets="runtime" />
     <PackageReference Include="UnityEngine.Modules" Version="2018.4.0" PrivateAssets="all" ExcludeAssets="runtime" />
-  </ItemGroup>
-  <ItemGroup>
-    <Reference Include="MQDFramework">
-      <HintPath>lib\MQDFramework.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="MQDFramework.Core">
-      <HintPath>lib\MQDFramework.Core.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <PackageReference Include="MQDModding.MQDFramework" Version="0.3.0" PrivateAssets="all" />
   </ItemGroup>
 </Project>
 ```

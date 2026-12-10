@@ -47,7 +47,7 @@ Rebuild a mod and see the change in the running game without restarting it, by l
    </Project>
    ```
 
-   Set only one of `ScriptsDeployDir` (hot reload, this page) or `PluginsDeployDir` (a normal install). With both set the mod is installed twice, BepInEx loads it twice, and the build warns `Both ScriptsDeployDir and PluginsDeployDir are set; BepInEx will load the mod twice. Set only one.` If `GameDir` in the file is wrong or the folder does not exist, the build warns `GameDir is set but no *_Data/Managed folder was found under it` and uses the Unity stubs: edit the path or delete the `GameDir` property.
+   Set only one of `ScriptsDeployDir` and `PluginsDeployDir`; see [Mod template reference](../reference/mod-template.md#run-it-in-a-game). With both set the build warns `Both ScriptsDeployDir and PluginsDeployDir are set; BepInEx will load the mod twice. Set only one.` If `GameDir` in the file is wrong or the folder does not exist, the build warns `GameDir is set but no *_Data/Managed folder was found under it` and uses the Unity stubs: edit the path or delete the `GameDir` property.
 
    Check: the build output contains `[<Name>] Deployed to` followed by the scripts folder, and the folder holds `<Name>.dll` and `<Name>.pdb`.
 3. Start the game, open the overlay and expand the mod's section. It shows the label `<Name> v1.0.0`.

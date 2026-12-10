@@ -4,7 +4,7 @@ title: Set up CI and releases for your mod
 
 # Set up CI and releases for your mod
 
-Build and package your mod on GitHub on every push, and publish a GitHub release with the Nexus zip when you push a version tag. A mod made from the `MQDTemplate` template already contains the two workflows, so there is nothing to write: push the mod to GitHub and they run. The template's own workflows have run on GitHub (the template's CI ran its `build`, `snapshots`, `scaffold` and `package` jobs on 2026-12-10, see [Status and known issues](../reference/status-and-known-issues.md)), but the scaffold's `release.yml` has not yet published a GitHub release for a real mod tag, so if a first run fails, see [Troubleshoot](#troubleshoot).
+Build and package your mod on GitHub on every push, and publish a GitHub release with the Nexus zip when you push a version tag. A mod made from the `MQDTemplate` template already contains the two workflows, so there is nothing to write: push the mod to GitHub and they run. If a run fails, see [Troubleshoot](#troubleshoot).
 
 ## Prerequisites
 
@@ -57,13 +57,7 @@ Upload the zip to Nexus Mods by hand: see [Publish to Nexus Mods](publish-to-nex
 
 ## Change the framework version
 
-The mod compiles against the framework version named by three values that must agree. Change all three:
-
-1. `MQDFrameworkVersion` in `<Name>/<Name>.csproj`.
-2. The version in `[BepInDependency("com.mqdframework.core", "x.y.z")]` in `Plugin.cs`. BepInEx refuses to load the mod when an older framework is installed.
-3. The version in the `MQDFramework x.y.z or later` line of `<Name>/README.md`, which is your Nexus page text.
-
-The NuGet cache key is a hash of the csproj, so changing `MQDFrameworkVersion` changes the key and the next run restores the new package fresh. Locally, the next `dotnet build` restores the new version.
+Change the three places listed in [Update the framework version](../reference/mod-template.md#update-the-framework-version), then rebuild; the NuGet cache key is a hash of the csproj, so the next CI run restores the new package.
 
 ## Switch to a Windows runner
 
@@ -75,9 +69,9 @@ The workflows use `ubuntu-latest`; the project builds there because it reference
 
 The mod gets `MQDModding.MQDFramework` from NuGet through a `PackageReference` that is restored on the first build, so the first build needs internet access (or a local feed). When the package cannot be found, the build stops with `NU1101: Unable to find package MQDModding.MQDFramework`; NuGet lists the sources it searched.
 
-- Check that `MQDFrameworkVersion` in the csproj names a version that has been published as a package. Version 0.2.0 is on nuget.org (see [Status and known issues](../reference/status-and-known-issues.md)). If the version you named does not exist or nuget.org is not reachable, use one of the two routes below.
+- Check that `MQDFrameworkVersion` in the csproj names a version that has been published as a package. The published versions are listed on nuget.org. If the version you named does not exist or nuget.org is not reachable, use one of the two routes below.
 - To build from a package you packed yourself, or to work offline, add the folder with the `.nupkg` as a restore source: see [Use a local feed](reference-the-framework-from-nuget.md#use-a-local-feed-offline).
-- To use DLLs you already have, set `MQDLibsDir` to a folder that holds `MQDFramework.dll` and `MQDFramework.Core.dll`, for example `dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\`. The trailing backslash is required, because the project appends the file names to the value. With `MQDLibsDir` set the package is not referenced and nothing is restored for it. You can take the DLLs from the framework's GitHub release assets, or from the `ref/net472` folder of the `.nupkg` (a zip). If the folder has no `MQDFramework.dll`, the build warns `MQDLibsDir is set but MQDFramework.dll was not found in it.`
+- To use DLLs you already have, set `MQDLibsDir`; see [Use a folder of DLLs instead](reference-the-framework-from-nuget.md#use-a-folder-of-dlls-instead).
 
 ### Format check fails
 

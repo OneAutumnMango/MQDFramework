@@ -65,7 +65,7 @@ The paths in the zip start at `BepInEx/`, so it extracts into the game folder: b
 
 1. Tag the release as described in [Release a new version](release.md) and wait for the `Release` workflow to create the GitHub release.
 2. Download the zip from the release and open it. Check that it contains only the three files above: no game files, no game assemblies and no decompiled code.
-3. Check that the version you enter on the Nexus page equals the tag (for example `0.2.0`, with no `v` prefix).
+3. Check that the version you enter on the Nexus page equals the tag (for example `1.0.1`, with no `v` prefix).
 4. Read Nexus's current rules for AI-generated content and for permissions and credits, and follow them. They change, so do not rely on an earlier reading.
 
 ### Upload steps

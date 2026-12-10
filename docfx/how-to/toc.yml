@@ -42,6 +42,8 @@
   href: run-unit-tests.md
 - name: Release a new version
   href: release.md
+- name: Release the template
+  href: release-the-template.md
 - name: Publish to Nexus Mods
   href: publish-to-nexus.md
 - name: Build and publish the documentation

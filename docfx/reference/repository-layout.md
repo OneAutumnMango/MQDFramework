@@ -99,6 +99,6 @@ The `MQDTemplate` project template lives in its own repository (https://github.c
 | `.github/workflows/publish.yml` | Runs on a tag matching `?*.?*.?*` (`X.Y.Z`, no `v` prefix) and on manual runs. Jobs: `test` (calls `template-test.yml`), `pack` and `push`. A manual run tests, packs and checks only and never pushes. `push` runs only for a tag, in the `nuget` environment, and logs in with `NuGet/login@v1` (trusted publishing). |
 | `LICENSE` | MIT; packed into the package. |
 | `README.md` | A short overview with links to this documentation; packed into the package as its readme, not copied into a scaffold. |
-| `CONTRIBUTING.md` | The maintainer documentation: the template structure, how to run the snapshot tests and scaffold checks, and the steps to release the template. Not copied into a scaffold and not packed. |
+| `CONTRIBUTING.md` | The maintainer documentation: the template structure, and how to run the snapshot tests and scaffold checks. The release steps are in [Release the template](../how-to/release-the-template.md). Not copied into a scaffold and not packed. |
 
 The template version is independent of the framework version.

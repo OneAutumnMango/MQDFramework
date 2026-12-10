@@ -13,12 +13,7 @@ dotnet new install MQDModding.MQDTemplate
 dotnet new mqd-mod --name CoolMod --guid com.yourname.coolmod --modDescription "Adds cool things to the game."
 ```
 
-Without access to nuget.org, install from a clone instead (this needs git):
-
-```powershell
-git clone https://github.com/OneAutumnMango/MQDTemplate.git
-dotnet new install .\MQDTemplate
-```
+Without access to nuget.org, [install from a clone](https://oneautumnmango.github.io/MQDFramework/how-to/install-the-template-from-nuget.html#install-from-a-clone) instead.
 
 Then follow [Make a mod from the template](https://oneautumnmango.github.io/MQDFramework/tutorials/mod-from-template.html). The scaffolded mod includes GitHub workflows that build it and package the Nexus zip; see [Set up CI and releases for your mod](https://oneautumnmango.github.io/MQDFramework/how-to/set-up-ci-for-your-mod.html).
 
@@ -26,11 +21,7 @@ Then follow [Make a mod from the template](https://oneautumnmango.github.io/MQDF
 
 To compile a hand-written mod against the framework, reference the `MQDModding.MQDFramework` package (the package ID differs from the assembly name: the DLLs are still `MQDFramework.dll` and `MQDFramework.Core.dll`). It is a compile-time reference only (compile-time assets under `ref/net472`, no dependencies), not a runtime dependency: the framework itself is installed in the game, see [Install BepInEx and the framework](https://oneautumnmango.github.io/MQDFramework/how-to/install-framework.html).
 
-```xml
-<PackageReference Include="MQDModding.MQDFramework" Version="0.3.0" PrivateAssets="all" />
-```
-
-`PrivateAssets="all"` keeps the framework out of the dependencies of a mod you pack as a library. See [Reference the framework from NuGet](https://oneautumnmango.github.io/MQDFramework/how-to/reference-the-framework-from-nuget.html).
+The `PackageReference` line and its options are in [Reference the framework from NuGet](https://oneautumnmango.github.io/MQDFramework/how-to/reference-the-framework-from-nuget.html).
 
 ## Learn the framework
 

@@ -33,4 +33,5 @@ How-to guides give the steps for one specific goal. Use them when you already kn
 - [Run the manual in-game checks](run-manual-checks.md): run the checklist M1 to M13 against a real game and record the results.
 - [Deploy the framework automatically](deploy-automatically.md): set `DeployDir` so every build copies the framework into the game.
 - [Release a new version](release.md): bump the version, update the changelog and push the tag that creates the release.
+- [Release the template](release-the-template.md): bump the framework pin, tag the template repository and publish the template package.
 - [Build and publish the documentation](publish-docs.md): build the site, browse it with working search and publish it with GitHub Pages.

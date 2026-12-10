@@ -4,7 +4,7 @@ title: Mod template reference
 
 # Mod template reference
 
-Facts about the `MQDTemplate` project template and the mod it scaffolds: the scaffold parameters, the build, deploy and game-reference properties, the framework package, the generated CI workflows and the files you change to make the mod yours. To create a mod step by step, follow [Make a mod from the template](../tutorials/mod-from-template.md); to install the template, see [Install the template from NuGet](../how-to/install-the-template-from-nuget.md). The template's own repository is at <https://github.com/OneAutumnMango/MQDTemplate>; its maintainer documentation (structure, tests, releasing) is in its [CONTRIBUTING.md](https://github.com/OneAutumnMango/MQDTemplate/blob/main/CONTRIBUTING.md).
+Facts about the `MQDTemplate` project template and the mod it scaffolds: the scaffold parameters, the build, deploy and game-reference properties, the framework package, the generated CI workflows and the files you change to make the mod yours. To create a mod step by step, follow [Make a mod from the template](../tutorials/mod-from-template.md); to install the template, see [Install the template from NuGet](../how-to/install-the-template-from-nuget.md). The template's own repository is at <https://github.com/OneAutumnMango/MQDTemplate>; its maintainer documentation for structure and tests is in its [CONTRIBUTING.md](https://github.com/OneAutumnMango/MQDTemplate/blob/main/CONTRIBUTING.md), and releasing is covered in [Release the template](../how-to/release-the-template.md).
 
 ## Scaffold parameters
 
@@ -28,7 +28,7 @@ The three flags are switches: add them to the command to turn them on, for examp
 
 ## Build output
 
-Build the scaffold with `dotnet build CoolMod.sln -c Release` in the `CoolMod` folder. Output: `CoolMod\bin\Release\net472\CoolMod.dll` (inside the scaffolded folder). The project targets `net472` because a Unity 2018.4 game may
+Build the scaffold with `dotnet build CoolMod.sln -c Release` in the `CoolMod` folder. Output: `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). The project targets `net472` because a Unity 2018.4 game may
 ship no `netstandard.dll`. When the real game's Unity version and runtime profile are known, edit `UnityVersion`
 and `TargetFramework` in `CoolMod/CoolMod.csproj`.
 
@@ -108,11 +108,7 @@ The mod compiles against `MQDFramework.dll` and `MQDFramework.Core.dll`, which c
 `ExcludeAssets="runtime"`: compile-time only, so nothing is copied into your output (BepInEx loads the runtime copy from
 `BepInEx/plugins/MQDFramework/`). The XML docs ship in the package for IntelliSense. Nothing to install by hand.
 
-To use loose DLLs instead (for example your own build of the framework), set `MQDLibsDir` to a folder holding both
-DLLs, on the command line or in `Config.Build.user.props`, for example
-`dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\` (the trailing backslash is
-required: the project appends the file name directly). With `MQDLibsDir` set the package is not referenced.
-`MQDLibsDir` is empty by default, and `libs/` stays gitignored for a folder you keep in the repository.
+`libs/` stays gitignored, for a folder of loose DLLs you keep in the repository. To use loose DLLs instead, set `MQDLibsDir`; see [Use a folder of DLLs instead](../how-to/reference-the-framework-from-nuget.md#use-a-folder-of-dlls-instead).
 To change the framework version, see [Update the framework version](#update-the-framework-version).
 
 ## Make it yours
@@ -131,7 +127,7 @@ Keep the plugin GUID and the mod name the same between builds, and release resou
 ## Continuous integration
 
 The scaffold includes two GitHub Actions workflows in `.github/workflows/`. They use only the default
-`GITHUB_TOKEN`; no secrets are needed. On GitHub, the template's CI ran for the first time on 2026-12-10 in pull request 1 (`build`, `snapshots` and `scaffold` on Ubuntu and Windows, and `package`) and found two Linux-only defects, both fixed before the release (see [Status and known issues](status-and-known-issues.md)). The template was then published as `MQDModding.MQDTemplate` 0.1.0 by `publish.yml`. The scaffold's `release.yml` has not yet published a GitHub release for a real mod tag.
+`GITHUB_TOKEN`; no secrets are needed. Their verification status is on [Status and known issues](status-and-known-issues.md).
 
 - **`ci.yml`** runs on every push to `main` or `master`, every pull request and on demand. It checks the code format
   with CSharpier (`dotnet tool restore` then `dotnet csharpier check .`), builds the solution in Release,
@@ -141,21 +137,7 @@ The scaffold includes two GitHub Actions workflows in `.github/workflows/`. They
   (`workflow_dispatch`), even from a tag, it only builds and uploads the `package` artifact and publishes nothing.
   Re-running a tag's workflow updates the existing release instead of failing.
 
-Release steps. Tags are exactly `X.Y.Z` with no `v` prefix:
-
-1. Bump `PluginVersion` in `CoolMod/Plugin.cs` (for example `"1.0.1"`).
-2. Commit the change.
-3. Tag and push:
-
-   ```powershell
-   git tag 1.0.1
-   git push origin 1.0.1
-   ```
-
-The zip, `CoolMod-1.0.1-BepInEx.zip`, appears under the repository's **Releases** page. It holds
-`BepInEx/plugins/CoolMod/CoolMod.dll` (plus `LICENSE` when the repository has one) and no game files. Download it from
-there to upload to Nexus Mods by hand (Nexus has no publishing command-line tool), and list BepInEx 5 and MQDFramework
-as requirements.
+To release, see [Release a version](../how-to/set-up-ci-for-your-mod.md#release-a-version).
 
 To package locally without GitHub, run this in Git Bash (the scripts are bash scripts and need Python 3 for the zip):
 
@@ -184,9 +166,9 @@ dotnet csharpier format .
 
 ## Update the framework version
 
-Change the version in three places, all to the same number:
+Change the version in three places, all to the same number (for example `0.3.0`):
 
 1. `MQDFrameworkVersion` in `CoolMod/CoolMod.csproj`. The next restore fetches that package version from NuGet.
-2. The version in `[BepInDependency("com.mqdframework.core", "0.2.0")]` in `CoolMod/Plugin.cs`. BepInEx refuses to
+2. The version in `[BepInDependency("com.mqdframework.core", "x.y.z")]` in `CoolMod/Plugin.cs`. BepInEx refuses to
    load the mod when an older framework is installed.
 3. The `MQDFramework ... or later` requirement line in `CoolMod/README.md`.
