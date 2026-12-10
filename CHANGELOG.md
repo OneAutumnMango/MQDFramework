@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
-## [0.4.0] - UNRELEASED
+## [0.4.0] - 2026-12-10
 
 Not run in a game: the plugin and overlay changes in this release (modules panel, resize handle, style settings, `FrameworkPlugin` and overlay fixes) are covered by unit tests of the Core logic only, and manual checks M14 to M16 are `NOT RUN`.
 
