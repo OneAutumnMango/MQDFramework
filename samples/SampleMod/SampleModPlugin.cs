@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using BepInEx;
 using HarmonyLib;
 using MQDFramework;
@@ -54,6 +55,25 @@ namespace SampleMod
             {
                 // A module's own load failure propagates; never let it escape Awake.
                 Logger.LogError($"Could not load Sample Module: {ex}");
+            }
+
+            RegisterContent("sample:thing");
+            Logger.LogInfo(FrameworkPlugin.Content.TryGetOwner("sample:thing", out var owner)
+                ? $"Content 'sample:thing' owner: {owner}"
+                : "Content 'sample:thing' owner: none");
+
+            var bundlePath = Path.Combine(Path.GetDirectoryName(Info.Location), "SampleMod.bundle");
+            if (File.Exists(bundlePath))
+            {
+                var bundle = Bundles.LoadFromFile(bundlePath);
+                if (bundle != null)
+                {
+                    Logger.LogInfo($"Sample bundle loaded: {bundle.GetAllAssetNames().Length} assets");
+                }
+            }
+            else
+            {
+                Logger.LogInfo("No SampleMod.bundle next to the plugin; skipping the bundle demo");
             }
         }
         #endregion
