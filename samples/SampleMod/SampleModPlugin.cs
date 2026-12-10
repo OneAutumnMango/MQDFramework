@@ -56,14 +56,30 @@ namespace SampleMod
                 // A module's own load failure propagates; never let it escape Awake.
                 Logger.LogError($"Could not load Sample Module: {ex}");
             }
+        }
+        #endregion
 
+        // Runs once, after Awake and outside the register-mod snippet that the docs include.
+        private void Start()
+        {
+            DemoContentAndBundle();
+        }
+
+        private void DemoContentAndBundle()
+        {
             RegisterContent("sample:thing");
-            Logger.LogInfo(FrameworkPlugin.Content.TryGetOwner("sample:thing", out var owner)
-                ? $"Content 'sample:thing' owner: {owner}"
-                : "Content 'sample:thing' owner: none");
+            var registry = FrameworkPlugin.Content;
+            if (registry != null && registry.TryGetOwner("sample:thing", out var owner))
+            {
+                Logger.LogInfo($"Content 'sample:thing' owner: {owner}");
+            }
+            else
+            {
+                Logger.LogInfo("Content 'sample:thing' owner: none");
+            }
 
-            var bundlePath = Path.Combine(Path.GetDirectoryName(Info.Location), "SampleMod.bundle");
-            if (File.Exists(bundlePath))
+            var bundlePath = FindBundlePath();
+            if (bundlePath != null && File.Exists(bundlePath))
             {
                 var bundle = Bundles.LoadFromFile(bundlePath);
                 if (bundle != null)
@@ -76,7 +92,19 @@ namespace SampleMod
                 Logger.LogInfo("No SampleMod.bundle next to the plugin; skipping the bundle demo");
             }
         }
-        #endregion
+
+        private string FindBundlePath()
+        {
+            try
+            {
+                var directory = string.IsNullOrEmpty(Info?.Location) ? null : Path.GetDirectoryName(Info.Location);
+                return directory == null ? null : Path.Combine(directory, "SampleMod.bundle");
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
 
         #region draw-ui
         private void DrawUI()
