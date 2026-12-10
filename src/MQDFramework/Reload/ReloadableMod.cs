@@ -103,8 +103,8 @@ namespace MQDFramework.Reload
         /// <summary>
         /// Gets the asset bundle loader of this plugin, created on first use. Every bundle loaded through it is unloaded
         /// (with <c>Unload(true)</c>, which also destroys the assets loaded from it) when this plugin is destroyed, after
-        /// the owned objects have been destroyed in cleanup order and before the content ids are removed. Never null. Loading bundles has not been verified
-        /// in a real game yet.
+        /// the owned objects have been passed to Destroy (Unity removes them at the end of the frame) and before the
+        /// content ids are removed. Never null. Loading bundles has not been verified in a real game yet.
         /// </summary>
         protected BundleLoader Bundles
         {
