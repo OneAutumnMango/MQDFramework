@@ -59,7 +59,7 @@ Run from the repository root.
 | Docs: API metadata | `docfx metadata docfx/docfx.json` |
 | Docs: site | `docfx build docfx/docfx.json --warningsAsErrors` |
 
-The build writes the plugin and Core DLLs to `src/MQDFramework/bin/Release/net472/`. With `DeployDir` set in `Directory.Build.props.user`, a build also copies `MQDFramework.dll` and `MQDFramework.Core.dll` into that folder when it exists; if it does not exist the copy is skipped silently. The optional `ScriptsDeployDir` in the same file deploys the sample mod for hot reload.
+The build writes the plugin and Core DLLs to `src/MQDFramework/bin/Release/net472/`. With `DeployDir` set in `Directory.Build.props.user`, a build also copies `MQDFramework.dll` and `MQDFramework.Core.dll` into that folder when it exists; if it does not exist the copy is skipped silently. It also copies them into `BepInEx/core` when a `core` folder exists next to `DeployDir`, or into the folder set as `BepInExCoreDir`. The optional `ScriptsDeployDir` in the same file deploys the sample mod for hot reload.
 
 The documentation build steps are in [Build and publish the documentation](../how-to/publish-docs.md).
 

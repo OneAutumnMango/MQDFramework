@@ -19,7 +19,7 @@ Set `DeployDir` so that every build of the framework copies `MQDFramework.dll` a
 4. Build with `dotnet build MQDFramework.sln -c Release`.
 5. Check the game's `BepInEx/plugins` folder: both DLLs are there with the time of the build.
 
-If the folder does not exist, the copy is skipped silently, so create it first. The copy behaviour is described under Commands in [Repository layout](../reference/repository-layout.md).
+If the folder does not exist, the copy is skipped silently, so create it first. If `BepInEx/core` exists next to `DeployDir`, the build copies both DLLs there too, because ScriptEngine resolves the framework base class from that folder; to use another folder, set `BepInExCoreDir` in `Directory.Build.props.user`. The copy behaviour is described under Commands in [Repository layout](../reference/repository-layout.md).
 
 To deploy a hot-reloadable mod as well, see [Set up hot reload](set-up-hot-reload.md).
 

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Changed
+
+- `NuGet.config` maps packages to sources (`packageSourceMapping`): `BepInEx.*` and `UnityEngine.*` come from the BepInEx feed, everything else from nuget.org.
+- `release.yml`: re-running a tag release updates the existing GitHub release instead of failing (`allowUpdates`, `omitBodyDuringUpdate`).
+- `docs.yml`: read-only workflow permissions (`pages` and `id-token` write only on the `deploy` job), the `pages` concurrency group only on `deploy`, and `Directory.Build.props` and `NuGet.config` in the path filters.
+- `scripts/package.sh` picks `python3` or `python` by running it, so the Windows Store stub is skipped.
+- The `DeployToGame` build target also copies `MQDFramework.dll` and `MQDFramework.Core.dll` into `BepInEx/core` when that folder exists next to `DeployDir` or `BepInExCoreDir` is set. Not yet run on GitHub: the workflow changes.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

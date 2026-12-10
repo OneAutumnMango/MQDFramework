@@ -15,5 +15,11 @@
   </ItemGroup>
   <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(DeployDir)' != '' And Exists('$(DeployDir)')">
     <Copy SourceFiles="$(TargetPath);$(OutDir)MQDFramework.Core.dll" DestinationFolder="$(DeployDir)" />
+    <!-- ScriptEngine resolves the framework base class only from BepInEx/core, so copy the DLLs there too.
+         BepInExCoreDir defaults to the "core" folder next to DeployDir (BepInEx/plugins -> BepInEx/core), when it exists. -->
+    <PropertyGroup>
+      <BepInExCoreDir Condition="'$(BepInExCoreDir)' == '' And Exists('$(DeployDir)\..\core')">$([System.IO.Path]::GetFullPath('$(DeployDir)\..\core'))</BepInExCoreDir>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath);$(OutDir)MQDFramework.Core.dll" DestinationFolder="$(BepInExCoreDir)" Condition="'$(BepInExCoreDir)' != '' And Exists('$(BepInExCoreDir)')" />
   </Target>
 </Project>

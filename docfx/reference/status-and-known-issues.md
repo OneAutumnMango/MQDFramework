@@ -14,7 +14,7 @@ This page records what has and has not been verified, and lists the known limita
 
 - **Framework workflows, 2026-12-08, all passed.** `ci.yml` (the `lint`, `build` and `test` jobs, including the artifact round trip), `release.yml` on the tags `0.1.0`, `0.1.1` and `0.1.2` (each published a release with the BepInEx zip, the loose DLLs and the XML docs) and `docs.yml` (build and Pages deploy). The first docs run failed because the solution was not built before `docfx metadata`; that is fixed. Later release runs are under NuGet publishing.
 - **Template workflows.** On 2026-12-08 the `MQDTemplate` `ci.yml` built the placeholder mod on `ubuntu-latest`, and `template-test.yml` scaffolded a mod, built it and packaged it on `ubuntu-latest` and `windows-latest`; both passed. On 2026-12-10 pull request 1 ran the template's CI on GitHub for the first time (`build`, `snapshots` and `scaffold` on Ubuntu and Windows, and `package`). It found two Linux-only defects that the local Windows rehearsal had not shown, both fixed in commit 72d2c08 before the release: a `/tmp` path in a scaffold comment that the snapshot verifier scrubs on Linux, and a backslash in the pack project's `PackagePath` that produced a package with missing content on Linux.
-- **Not yet run on GitHub:** the `allowUpdates` re-run path of `release.yml` (only run step by step locally); `ci.yml` in a mod repository made from the template; a real mod tag through the scaffold's `release.yml` (a GitHub release for a mod); the switch of the generated CI to `windows-latest` in such a repository; the `DeployToGame` build target, which no workflow runs.
+- **Not yet run on GitHub:** the workflow changes of the CI and build hardening (the `allowUpdates` and `omitBodyDuringUpdate` settings of the `release.yml` release step, which re-run path was only run step by step locally; the narrowed permissions, the `deploy`-only `pages` concurrency group and the widened path filters of `docs.yml`; the `NuGet.config` `packageSourceMapping`, which passed a local restore into an empty package folder and the package and consumer scripts but has not run in CI); `ci.yml` in a mod repository made from the template; a real mod tag through the scaffold's `release.yml` (a GitHub release for a mod); the switch of the generated CI to `windows-latest` in such a repository; the `DeployToGame` build target (its `BepInEx/core` copy was run locally against a temporary folder tree), which no workflow runs.
 
 **NuGet publishing:** both packages were first published on 2026-12-10, the framework first and then the template, and both show in the nuget.org flat-container index.
 
@@ -80,18 +80,12 @@ Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepIn
   the "new added first" order, and the takeover code for it, was not observed. M7 does not cover patch
   survival because the sample applies no patches.
 - **ScriptEngine setup is manual (low).** Hot reload needs the extra steps in [Set up hot reload](../how-to/set-up-hot-reload.md): a `.pdb` next to the
-  mod DLL and copies of the framework DLLs in `BepInEx/core`. The `DeployToGame` build target does not copy into `BepInEx/core`, so a
-  rebuilt framework needs a manual copy there (a stale copy is only used to resolve the base class, not run).
+  mod DLL and copies of the framework DLLs in `BepInEx/core`. The `DeployToGame` build target copies them there when `BepInEx/core` exists next to `DeployDir` (or `BepInExCoreDir` is set); a mod built from the template does not, and a stale copy is only used to resolve the base class, not run.
 
 ## Build and CI
 
-- No NuGet `packageSourceMapping` in `NuGet.config` (low; dependency-confusion hardening).
 - Unverified: the `DeployToGame` target, which no workflow runs (low). The CI artifact round trip and the lint job have run green on GitHub.
-- `release.yml`: re-running a failed tag release fails on the existing release because `allowUpdates` is not set (low).
-- `scripts/package.sh`: `command -v python3` can find the Windows Store stub on Windows (low; CI runs on Linux).
-- `docs.yml` (low to medium): the shared `pages` concurrency group can let a queued PR run replace a pending main
-  deploy; `pages` and `id-token` permissions are granted at workflow level; the path filter omits
-  `Directory.Build.props`; the `docfx metadata` warning filter is a text regex.
+- `docs.yml` (low): the `docfx metadata` warning filter is a text regex (won't fix).
 
 ## Core
 

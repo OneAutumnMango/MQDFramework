@@ -58,6 +58,8 @@ jobs:
           tag: ${{ github.ref_name }}
           artifacts: "dist/*"
           generateReleaseNotes: true
+          allowUpdates: true
+          omitBodyDuringUpdate: true
 
   # Packs and checks the compile-time NuGet package on every run (the nupkg is uploaded as a workflow artifact);
   # it never pushes. It builds nothing from the tag: the DLLs come from the ci build artifact. The gate step
