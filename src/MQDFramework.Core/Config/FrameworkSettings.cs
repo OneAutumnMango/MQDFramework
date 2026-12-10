@@ -6,9 +6,6 @@ namespace MQDFramework.Config
     /// <summary>Framework configuration values, bound to the config file by the Unity layer.</summary>
     public sealed class FrameworkSettings
     {
-        /// <summary>Smallest allowed overlay width and maximum height, in pixels.</summary>
-        private const float MinWindowExtent = 200f;
-
         /// <summary>Name of the key that toggles the overlay.</summary>
         public string ToggleKey = "F6";
 
@@ -92,7 +89,7 @@ namespace MQDFramework.Config
 
         private static float AtLeastMinExtent(float value)
         {
-            return value < MinWindowExtent ? MinWindowExtent : value;
+            return value < WindowResize.MinExtent ? WindowResize.MinExtent : value;
         }
 
         private static float FiniteOr(float value, float fallback)

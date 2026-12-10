@@ -84,6 +84,8 @@ FrameworkSettings
   LogBufferSize = 1000
   MinLogLevel = Info
   EnableSelfTest = False
+  FontSize = 0
+  AccentColor = #FFD740
 ```
 
 Nested objects and collections are expanded to the depth limit:

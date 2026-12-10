@@ -55,7 +55,7 @@ namespace MQDFramework.Modding
         /// <summary>
         /// Applies and removes all waiting requests in order. A request for an unknown mod or module, one that changes
         /// nothing (for example loading a loaded module) and one whose module throws is logged and skipped; the rest
-        /// still run. Requests added while draining wait for the next call. Never throws.
+        /// still run. Requests added while draining wait for the next call. Never throws, even if the log does.
         /// </summary>
         /// <param name="mods">The registry to apply the requests to.</param>
         /// <param name="log">Log for skipped and failed requests; <c>null</c> discards messages.</param>
@@ -70,6 +70,7 @@ namespace MQDFramework.Modding
             }
 
             var applied = 0;
+            log = log ?? NullLog.Instance;
             foreach (var entry in batch)
             {
                 var verb = entry.Load ? "load" : "unload";
@@ -77,7 +78,7 @@ namespace MQDFramework.Modding
                 {
                     if (mods == null || !mods.TryGetModuleManager(entry.ModName, out var manager))
                     {
-                        log.Warn($"Cannot {verb} module '{entry.ModuleName}': mod '{entry.ModName}' is not registered.");
+                        Report(log, LogLevel.Warning, $"Cannot {verb} module '{entry.ModuleName}': mod '{entry.ModName}' is not registered.");
                         continue;
                     }
 
@@ -88,16 +89,29 @@ namespace MQDFramework.Modding
                     }
                     else
                     {
-                        log.Warn($"Did not {verb} module '{entry.ModuleName}' of mod '{entry.ModName}': it is unknown or already in that state.");
+                        Report(log, LogLevel.Warning, $"Did not {verb} module '{entry.ModuleName}' of mod '{entry.ModName}': it is unknown or already in that state.");
                     }
                 }
                 catch (Exception ex)
                 {
-                    log.Error($"Failed to {verb} module '{entry.ModuleName}' of mod '{entry.ModName}': {ex}");
+                    Report(log, LogLevel.Error, $"Failed to {verb} module '{entry.ModuleName}' of mod '{entry.ModName}': {ex}");
                 }
             }
 
             return applied;
+        }
+
+        // A log that throws must not escape Drain: the failure is dropped, the remaining requests still run.
+        private static void Report(ILog log, LogLevel level, string message)
+        {
+            try
+            {
+                log.Log(level, message);
+            }
+            catch
+            {
+                // Deliberately ignored: reporting a problem must never raise another one.
+            }
         }
 
         private sealed class Entry

@@ -156,5 +156,54 @@ namespace MQDFramework.Tests.Modding
             Assert.Equal(0, queue.Drain(_mods, _log));
             Assert.Equal(new[] { "load one" }, _events);
         }
+
+        private sealed class ThrowingLog : ILog
+        {
+            public int Calls { get; private set; }
+
+            public void Log(LogLevel level, string message)
+            {
+                Calls++;
+                throw new InvalidOperationException("log boom");
+            }
+        }
+
+        [Fact]
+        public void Drain_ThrowingLog_DoesNotEscapeAndStillAppliesRemaining()
+        {
+            var queue = new ModuleToggleQueue();
+            var log = new ThrowingLog();
+            queue.Request("missing", "x", true);
+            queue.Request("A", "one", true);
+
+            var applied = queue.Drain(_mods, log);
+
+            Assert.Equal(1, applied);
+            Assert.Equal(1, log.Calls);
+            Assert.Equal(new[] { "load one" }, _events);
+        }
+
+        [Fact]
+        public void Drain_ThrowingModuleAndThrowingLog_DoesNotEscape()
+        {
+            var module = new TestModule("bad", _events) { ThrowOnLoad = true };
+            _modA.RegisterModule(module);
+            var queue = new ModuleToggleQueue();
+            queue.Request("A", "bad", true);
+            queue.Request("A", "one", true);
+
+            var applied = queue.Drain(_mods, new ThrowingLog());
+
+            Assert.Equal(1, applied);
+        }
+
+        [Fact]
+        public void Drain_NullLog_DoesNotThrow()
+        {
+            var queue = new ModuleToggleQueue();
+            queue.Request("missing", "x", true);
+
+            Assert.Equal(0, queue.Drain(_mods, null));
+        }
     }
 }
