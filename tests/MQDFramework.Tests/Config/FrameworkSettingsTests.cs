@@ -21,6 +21,52 @@ namespace MQDFramework.Tests.Config
             Assert.False(s.EnableSelfTest);
         }
 
+        [Fact]
+        public void Defaults_FontSize0_Accent_FFD740()
+        {
+            var s = new FrameworkSettings();
+
+            Assert.Equal(0, s.FontSize);
+            Assert.Equal("#FFD740", s.AccentColor);
+        }
+
+        [Theory]
+        [InlineData(-5, 0)]
+        [InlineData(0, 0)]
+        [InlineData(3, 8)]
+        [InlineData(7, 8)]
+        [InlineData(8, 8)]
+        [InlineData(12, 12)]
+        [InlineData(32, 32)]
+        [InlineData(99, 32)]
+        [InlineData(int.MaxValue, 32)]
+        public void Normalize_FontSize_Clamps(int input, int expected)
+        {
+            var s = new FrameworkSettings { FontSize = input };
+            s.Normalize();
+            Assert.Equal(expected, s.FontSize);
+        }
+
+        [Theory]
+        [InlineData("red")]
+        [InlineData("#FFF")]
+        [InlineData("")]
+        [InlineData(null)]
+        public void Normalize_InvalidAccentColor_FallsBackToDefault(string input)
+        {
+            var s = new FrameworkSettings { AccentColor = input };
+            s.Normalize();
+            Assert.Equal("#FFD740", s.AccentColor);
+        }
+
+        [Fact]
+        public void Normalize_ValidAccentColor_IsKept()
+        {
+            var s = new FrameworkSettings { AccentColor = "#00ff7f" };
+            s.Normalize();
+            Assert.Equal("#00ff7f", s.AccentColor);
+        }
+
         [Theory]
         [InlineData(-5, 1)]
         [InlineData(0, 1)]

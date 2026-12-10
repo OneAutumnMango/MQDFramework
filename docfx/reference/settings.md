@@ -28,6 +28,8 @@ The file is created the first time the game runs with the framework installed. E
 | `LogBufferSize` | `1000` | Logging | Number of log lines kept for the log panel. Clamped to 1 through 100000. |
 | `MinLogLevel` | `Info` | Logging | Level the log panel filters on when it first opens: `Debug`, `Info`, `Warning` or `Error`. |
 | `EnableSelfTest` | `false` | Debug | Registers the self-test entries in the overlay (see [Overlay and UI](overlay-and-ui.md)). |
+| `FontSize` | `0` | Style | Overlay font size in pixels, available from 0.4.0. `0` keeps the default GUI font size. Values 1 through 7 are raised to 8, values above 32 are lowered to 32, negative values become `0`. |
+| `AccentColor` | `#FFD740` | Style | Overlay accent colour as `#RRGGBB` (case-insensitive), available from 0.4.0. A value that is not in that form is replaced by `#FFD740`. |
 
 The `Default` column is checked against `new FrameworkSettings()` by a unit test (`ConfigurationDocsTests`). Floating point values are written without a decimal part (`20`, not `20.0`).
 
@@ -40,6 +42,8 @@ After binding, the plugin calls <xref:MQDFramework.Config.FrameworkSettings.Norm
 - `LogBufferSize` is limited to 1 through 100000.
 - `WindowWidth` and `MaxWindowHeight` are raised to at least 200 pixels.
 - `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` values that are not finite numbers (`NaN`, `Infinity`, `-Infinity`) are replaced by their defaults (`20`, `20`, `500`, `800`).
+- `FontSize` stays `0` when it is `0` or negative, is raised to 8 when it is 1 through 7 and is lowered to 32 when it is above 32.
+- An `AccentColor` that is not `#RRGGBB` is replaced by the default `#FFD740` (parsed by <xref:MQDFramework.UI.ColorParser.TryParseHex*>).
 - Other `WindowX` and `WindowY` values, `MinLogLevel` and `EnableSelfTest` are not changed. The on-screen limit the overlay applies at runtime is in [Overlay and UI](overlay-and-ui.md).
 
 Normalization changes only the values the framework uses; it does not rewrite the config file.

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
+- `FrameworkSettings.FontSize` (default `0`, meaning the GUI default) and `FrameworkSettings.AccentColor` (default `#FFD740`) with `Normalize` rules, for the `[Style]` config section.
+- `ModuleToggleQueue` (queue module load/unload requests and apply them later with `Drain`), `WindowResize.Apply` (size arithmetic for dragging the window corner) and `ColorParser.TryParseHex` (`#RRGGBB` parsing) in Core.
 - `HarmonyModule.ApplyPatchClasses(Harmony, params Type[])`: applies patch classes through `SafePatch` with the module's log and returns the `PatchReport`.
 - `LogRingBuffer.Revision`: a counter that grows on every added entry and every `Clear`, to tell whether the buffer changed.
 - `ModuleManager.IsDetached`: `true` once `ModManager.UnregisterMod` or `ModManager.RegisterOrReplace` removed the manager from the registry.
