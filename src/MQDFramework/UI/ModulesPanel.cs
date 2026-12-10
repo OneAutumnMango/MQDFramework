@@ -7,14 +7,14 @@ using UnityEngine;
 namespace MQDFramework.UI
 {
     /// <summary>
-    /// The built-in "Modules" overlay entry: one check box per module of every registered mod. A click only queues a
+    /// The built-in "MQDFramework Modules" overlay entry: one check box per module of every registered mod. A click only queues a
     /// request (<see cref="FrameworkPlugin.ToggleQueue"/>); the plugin applies it in its next <c>Update</c>, so the
     /// number of controls does not change in the middle of an IMGUI event.
     /// </summary>
     public static class ModulesPanel
     {
         /// <summary>The name of the overlay entry.</summary>
-        public const string ModName = "Modules";
+        public const string ModName = "MQDFramework Modules";
 
         private static List<ModRow> _rows;
 

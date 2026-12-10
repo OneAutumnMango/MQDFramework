@@ -95,7 +95,8 @@ namespace MQDFramework.Tests.Modding
             var applied = queue.Drain(_mods, _log);
 
             Assert.Equal(1, applied);
-            Assert.True(_log.Has(LogLevel.Warning));
+            Assert.Single(_log.Entries);
+            Assert.Equal(LogLevel.Warning, _log.Entries[0].Level);
             Assert.True(_modA.IsModuleLoaded("two"));
         }
 
@@ -109,8 +110,44 @@ namespace MQDFramework.Tests.Modding
             var applied = queue.Drain(_mods, _log);
 
             Assert.Equal(1, applied);
-            Assert.True(_log.Has(LogLevel.Warning));
+            Assert.Single(_log.Entries);
+            Assert.Equal(LogLevel.Error, _log.Entries[0].Level);
             Assert.True(_modA.IsModuleLoaded("two"));
+        }
+
+        [Fact]
+        public void Drain_UnloadUnknownModule_LogsOneWarning()
+        {
+            var queue = new ModuleToggleQueue();
+            queue.Request("A", "missing", false);
+
+            Assert.Equal(0, queue.Drain(_mods, _log));
+            Assert.Single(_log.Entries);
+            Assert.Equal(LogLevel.Warning, _log.Entries[0].Level);
+        }
+
+        [Fact]
+        public void Drain_LoadAlreadyLoaded_LogsOneLine()
+        {
+            _modA.LoadModule("one");
+            _log.Entries.Clear();
+            var queue = new ModuleToggleQueue();
+            queue.Request("A", "one", true);
+
+            Assert.Equal(0, queue.Drain(_mods, _log));
+            Assert.Single(_log.Entries);
+            Assert.Equal(LogLevel.Warning, _log.Entries[0].Level);
+        }
+
+        [Fact]
+        public void Drain_UnloadNotLoaded_LogsOneWarning()
+        {
+            var queue = new ModuleToggleQueue();
+            queue.Request("A", "one", false);
+
+            Assert.Equal(0, queue.Drain(_mods, _log));
+            Assert.Single(_log.Entries);
+            Assert.Equal(LogLevel.Warning, _log.Entries[0].Level);
         }
 
         [Fact]
@@ -125,7 +162,14 @@ namespace MQDFramework.Tests.Modding
             var applied = queue.Drain(_mods, _log);
 
             Assert.Equal(1, applied);
-            Assert.True(_log.Has(LogLevel.Error));
+
+            // The stub module has no log of its own, so the only line is the short one from Drain (a real module
+            // logs its own stack trace, which Drain no longer repeats).
+            Assert.Single(_log.Entries);
+            Assert.Equal(LogLevel.Error, _log.Entries[0].Level);
+            var drainLine = _log.Entries[0].Message;
+            Assert.Contains("InvalidOperationException: load boom", drainLine);
+            Assert.DoesNotContain(" at ", drainLine);
             Assert.True(_modA.IsModuleLoaded("one"));
         }
 

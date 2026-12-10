@@ -55,7 +55,8 @@ namespace MQDFramework.Modding
         /// <summary>
         /// Applies and removes all waiting requests in order. A request for an unknown mod or module, one that changes
         /// nothing (for example loading a loaded module) and one whose module throws is logged and skipped; the rest
-        /// still run. Requests added while draining wait for the next call. Never throws, even if the log does.
+        /// still run. Each failed request adds one line to <paramref name="log"/> from this method; a load that the
+        /// <see cref="ModuleManager"/> refuses is already logged by it, so no second line is added for it. Requests added while draining wait for the next call. Never throws, even if the log does.
         /// </summary>
         /// <param name="mods">The registry to apply the requests to.</param>
         /// <param name="log">Log for skipped and failed requests; <c>null</c> discards messages.</param>
@@ -87,14 +88,17 @@ namespace MQDFramework.Modding
                     {
                         applied++;
                     }
-                    else
+                    else if (!entry.Load)
                     {
-                        Report(log, LogLevel.Warning, $"Did not {verb} module '{entry.ModuleName}' of mod '{entry.ModName}': it is unknown or already in that state.");
+                        // ModuleManager.LoadModule logs its own reason when it returns false (unknown module, already
+                        // loaded, detached manager), so only an unload that did nothing needs a line here.
+                        Report(log, LogLevel.Warning, $"Did not unload module '{entry.ModuleName}' of mod '{entry.ModName}': it is unknown or not loaded.");
                     }
                 }
                 catch (Exception ex)
                 {
-                    Report(log, LogLevel.Error, $"Failed to {verb} module '{entry.ModuleName}' of mod '{entry.ModName}': {ex}");
+                    // The module already logged its own stack trace; one short line names the request.
+                    Report(log, LogLevel.Error, $"Failed to {verb} module '{entry.ModuleName}' of mod '{entry.ModName}': {ex.GetType().Name}: {ex.Message}");
                 }
             }
 

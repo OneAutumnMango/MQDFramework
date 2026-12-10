@@ -22,7 +22,7 @@ Run the checklist M1 to M16 (and M3b) against a real game with BepInEx 5 install
 | M11 | Startup logs the game and Unity version; `GameVersion.Check` warns once on mismatch |
 | M12 | The Installed Plugins entry lists plugins and Refresh rebuilds the list without error |
 | M13 | A bundle loads, and it and its content entry are released on hot reload |
-| M14 | The Modules entry toggles a module on and off |
+| M14 | The MQDFramework Modules entry toggles a module on and off |
 | M15 | The overlay window resizes by its corner handle and keeps its size after a restart |
 | M16 | `FontSize` and `AccentColor` change the overlay look; an invalid colour falls back with one warning |
 
@@ -156,7 +156,7 @@ Record `PASS`, `FAIL` with notes, or `NOT RUN`, and the reload order seen in ste
 
 Needs a mod that registers at least one module, for example `samples/SampleMod` (see [Run from source](#from-source)). This check is `NOT RUN` until you record it.
 
-1. Open the overlay and expand the "Modules" entry. Each registered mod is listed with one check box per module; a check box is ticked when the module is loaded.
+1. Open the overlay and expand the "MQDFramework Modules" entry. Each registered mod is listed with one check box per module; a check box is ticked when the module is loaded.
 2. Untick a loaded module. Within a frame the box stays unticked, and the log contains no error. If the module's `OnUnload` logs something, that line appears.
 3. Tick it again. The box stays ticked and the module's `OnLoad` runs (a log line from it, if it writes one).
 4. Click the same box several times quickly. The final box state matches the module's real state (the module log lines alternate load and unload), and there is no `[Error` line from `MQDFramework`.
