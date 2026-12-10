@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - `ContentRegistry` and `ContentRegistration` (Core): record which mod owns which content id, with per-generation takeover and cleanup.
