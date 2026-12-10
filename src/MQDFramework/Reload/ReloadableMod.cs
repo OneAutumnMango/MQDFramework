@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using BepInEx;
 using HarmonyLib;
+using MQDFramework.Assets;
 using MQDFramework.Content;
 using MQDFramework.Modding;
 using MQDFramework.UI;
@@ -13,14 +14,14 @@ namespace MQDFramework.Reload
     /// <summary>
     /// Base class for mods that BepInEx ScriptEngine can reload at runtime. When ScriptEngine destroys the plugin,
     /// everything created through this class is cleaned up: modules are unloaded, Harmony patches removed, owned
-    /// game objects destroyed and the content ids, overlay and mod registrations removed. The new build then registers again
+    /// game objects destroyed, asset bundles unloaded and the content ids, overlay and mod registrations removed. The new build then registers again
     /// from its own <c>Awake</c>.
     /// </summary>
     /// <remarks>
     /// <para>
     /// Cleanup runs from this class's private <c>OnDestroy</c> and also from a small hidden component that is added to
-    /// the plugin's game object the first time <see cref="RegisterMod"/>, <see cref="Modules"/>, <see cref="Harmony"/> or
-    /// <see cref="CreateOwnedObject"/> is used. A derived class that declares its own <c>OnDestroy</c> (which hides this
+    /// the plugin's game object the first time <see cref="RegisterMod"/>, <see cref="RegisterContent"/>, <see cref="Modules"/>,
+    /// <see cref="Harmony"/>, <see cref="Bundles"/> or <see cref="CreateOwnedObject"/> is used. A derived class that declares its own <c>OnDestroy</c> (which hides this
     /// one, because Unity calls only the most derived method) therefore does not disable cleanup; the cleanup runs at
     /// most once. Prefer <see cref="OnBeforeCleanup"/> for work that must happen before the framework cleans up.
     /// </para>
@@ -49,6 +50,7 @@ namespace MQDFramework.Reload
         private int _generation;
         private ModuleManager _modules;
         private Harmony _harmony;
+        private BundleLoader _bundles;
         private string _registeredModName;
 
         // What this instance actually registered. Cleanup removes a registration only if the registry still
@@ -95,6 +97,26 @@ namespace MQDFramework.Reload
                 }
 
                 return _harmony;
+            }
+        }
+
+        /// <summary>
+        /// Gets the asset bundle loader of this plugin, created on first use. Every bundle loaded through it is unloaded
+        /// (with <c>Unload(true)</c>, which also destroys the assets loaded from it) when this plugin is destroyed, after
+        /// the owned objects and before the content ids are removed. Never null. Loading bundles has not been verified
+        /// in a real game yet.
+        /// </summary>
+        protected BundleLoader Bundles
+        {
+            get
+            {
+                EnsureCleanupSentinel();
+                if (_bundles == null)
+                {
+                    _bundles = new BundleLoader(PluginGuid, Generation, new BepInExLogAdapter(Logger));
+                }
+
+                return _bundles;
             }
         }
 
@@ -212,7 +234,7 @@ namespace MQDFramework.Reload
                 switch (content.Register(contentId, PluginGuid, Generation))
                 {
                     case ContentRegistration.OwnedByOther:
-                        Logger.LogError($"content id already registered by another mod: {contentId}");
+                        Logger.LogError($"content id already registered by another mod: {contentId}{DescribeOwner(content, contentId)}");
                         return false;
                     case ContentRegistration.Replaced:
                         Logger.LogInfo($"took over content '{contentId}' of an earlier build of this plugin.");
@@ -225,6 +247,20 @@ namespace MQDFramework.Reload
             {
                 Logger.LogError($"RegisterContent failed for '{contentId}': {ex}");
                 return false;
+            }
+        }
+
+        // Names the current owner for an error message; never throws, so it cannot break the error path it belongs to.
+        private static string DescribeOwner(ContentRegistry content, string contentId)
+        {
+            try
+            {
+                string owner;
+                return content.TryGetOwner(contentId, out owner) ? $" (owner: {owner})" : string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
             }
         }
 
@@ -384,6 +420,7 @@ namespace MQDFramework.Reload
             RunCleanupStep("unloading modules", () => _modules?.UnloadAll());
             RunCleanupStep("removing Harmony patches", () => _harmony?.UnpatchSelf());
             RunCleanupStep("destroying owned objects", DestroyOwnedObjects);
+            RunCleanupStep("unloading asset bundles", () => _bundles?.UnloadAll(true));
             RunCleanupStep("removing content", () => FrameworkPlugin.Content?.RemoveGeneration(PluginGuid, Generation));
             RunCleanupStep("unregistering from the mod manager", () =>
             {
