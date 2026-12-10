@@ -68,7 +68,7 @@
 
 **Does NOT cover:** thread safety; a content kind or type system (an id is an opaque string; docs recommend a `kind:name` convention); persistence; events.
 
-- [ ] **Step 1: Write the failing tests** in `ContentRegistryTests.cs` (xUnit, `Assert`, file-scoped to namespace `MQDFramework.Tests.Content`). Each test builds its own `new ContentRegistry()`:
+- [x] **Step 1: Write the failing tests** in `ContentRegistryTests.cs` (xUnit, `Assert`, file-scoped to namespace `MQDFramework.Tests.Content`). Each test builds its own `new ContentRegistry()`:
 
 ```csharp
 Register_free_id_returns_Registered_and_owner_is_found()
@@ -99,19 +99,19 @@ Register_throws_ArgumentException_for_null_or_empty_id_or_owner_and_lookups_do_n
 Clear_removes_everything()
 ```
 
-- [ ] **Step 2: Run to verify they fail**
+- [x] **Step 2: Run to verify they fail**
 
 Run: `dotnet test tests/MQDFramework.Tests -c Release --filter FullyQualifiedName~ContentRegistryTests`
 Expected: FAIL to compile (`ContentRegistry` does not exist).
 
-- [ ] **Step 3: Implement** `ContentRegistry` and `ContentRegistration` in `src/MQDFramework.Core/Content/ContentRegistry.cs`. Storage: a `Dictionary<string, (string Owner, int Generation)>`-style map with `StringComparer.Ordinal` (use a small private class if value tuples are unavailable on netstandard2.0). `Register`: free -> `Registered`; same owner and generation -> `AlreadyRegistered`; same owner, different generation -> update generation, `Replaced`; different owner -> `OwnedByOther`, no change. `GetContent` returns a new sorted (`string.CompareOrdinal`) list each call. XML docs on every public member, including the thread-safety note ("use from the main thread only", like `ModManager`).
+- [x] **Step 3: Implement** `ContentRegistry` and `ContentRegistration` in `src/MQDFramework.Core/Content/ContentRegistry.cs`. Storage: a `Dictionary<string, (string Owner, int Generation)>`-style map with `StringComparer.Ordinal` (use a small private class if value tuples are unavailable on netstandard2.0). `Register`: free -> `Registered`; same owner and generation -> `AlreadyRegistered`; same owner, different generation -> update generation, `Replaced`; different owner -> `OwnedByOther`, no change. `GetContent` returns a new sorted (`string.CompareOrdinal`) list each call. XML docs on every public member, including the thread-safety note ("use from the main thread only", like `ModManager`).
 
-- [ ] **Step 4: Run to verify they pass**
+- [x] **Step 4: Run to verify they pass**
 
 Run: `dotnet test tests/MQDFramework.Tests -c Release --filter FullyQualifiedName~ContentRegistryTests` then `dotnet build MQDFramework.sln -c Release`
 Expected: all new tests PASS; solution builds with 0 warnings (Core compiles for both frameworks).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/MQDFramework.Core/Content/ContentRegistry.cs tests/MQDFramework.Tests/Content/ContentRegistryTests.cs
@@ -135,14 +135,14 @@ git commit -m "Add ContentRegistry to Core"
 
 **Does NOT cover:** unregistering a single id from a mod (mods may call `FrameworkPlugin.Content.Unregister` themselves); an overlay panel listing content; `BundleLoader` (Task 3).
 
-- [ ] **Step 1: Failing check.** There is no unit test (Unity types). Add a temporary compile reference: in a scratch edit of `SampleModPlugin.cs` call `RegisterContent("sample:thing")`; run `dotnet build MQDFramework.sln -c Release`. Expected: FAIL ("RegisterContent does not exist"). Revert the scratch edit (Task 4 adds the real call).
-- [ ] **Step 2: Implement.** In `FrameworkPlugin.Awake`, next to the `Mods` and `UIRegistry` assignments, create `Content = new ContentRegistry()` and add the static property with an XML doc comment. In `ReloadableMod`, add `RegisterContent`: call `EnsureCleanupSentinel()`, call `FrameworkPlugin.Content.Register(contentId, PluginGuid, Generation)`; map `Registered`/`AlreadyRegistered`/`Replaced` to true (log info for `Replaced`: "took over content ... of an earlier build"), `OwnedByOther` to false with an error log naming the id; wrap in try/catch like `RegisterMod` (log, never throw), and a null `Content` logs "MQDFramework did not initialize". Add a cleanup step named `"removing content"` that calls `FrameworkPlugin.Content?.RemoveGeneration(PluginGuid, Generation)`, placed after `"destroying owned objects"` and before `"unregistering from the mod manager"`. Update the class XML remarks to list content among what cleanup removes.
-- [ ] **Step 3: Verify**
+- [x] **Step 1: Failing check.** There is no unit test (Unity types). Add a temporary compile reference: in a scratch edit of `SampleModPlugin.cs` call `RegisterContent("sample:thing")`; run `dotnet build MQDFramework.sln -c Release`. Expected: FAIL ("RegisterContent does not exist"). Revert the scratch edit (Task 4 adds the real call).
+- [x] **Step 2: Implement.** In `FrameworkPlugin.Awake`, next to the `Mods` and `UIRegistry` assignments, create `Content = new ContentRegistry()` and add the static property with an XML doc comment. In `ReloadableMod`, add `RegisterContent`: call `EnsureCleanupSentinel()`, call `FrameworkPlugin.Content.Register(contentId, PluginGuid, Generation)`; map `Registered`/`AlreadyRegistered`/`Replaced` to true (log info for `Replaced`: "took over content ... of an earlier build"), `OwnedByOther` to false with an error log naming the id; wrap in try/catch like `RegisterMod` (log, never throw), and a null `Content` logs "MQDFramework did not initialize". Add a cleanup step named `"removing content"` that calls `FrameworkPlugin.Content?.RemoveGeneration(PluginGuid, Generation)`, placed after `"destroying owned objects"` and before `"unregistering from the mod manager"`. Update the class XML remarks to list content among what cleanup removes.
+- [x] **Step 3: Verify**
 
 Run: `dotnet build MQDFramework.sln -c Release` and `dotnet format MQDFramework.sln --verify-no-changes --severity warn`
 Expected: 0 warnings, 0 errors; format clean.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/MQDFramework/FrameworkPlugin.cs src/MQDFramework/Reload/ReloadableMod.cs
@@ -174,8 +174,8 @@ git commit -m "Wire ContentRegistry into FrameworkPlugin and ReloadableMod clean
 
 **Does NOT cover:** async loading; downloading bundles; asset-bundle dependency manifests; caching or sharing a bundle across mods; scenes inside bundles; any bundle format or Unity-version check.
 
-- [ ] **Step 1: Failing check.** Reference `Bundles` from a scratch edit in the sample; `dotnet build` fails ("BundleLoader does not exist"). Revert.
-- [ ] **Step 2: Implement `BundleLoader`.** Behaviour (decisions, not code):
+- [x] **Step 1: Failing check.** Reference `Bundles` from a scratch edit in the sample; `dotnet build` fails ("BundleLoader does not exist"). Revert.
+- [x] **Step 2: Implement `BundleLoader`.** Behaviour (decisions, not code):
   - Every `Load*` method never throws: a null/empty path or resource name, a missing file, a missing embedded resource (the error lists the assembly's resource names), Unity returning `null` and any exception are logged with `ILog.Error` and return `null`; nothing is tracked and a passed-in stream is disposed.
   - Tracking: each loaded bundle is tracked with its source key (`file:<full path>` or `embedded:<assembly name>/<resource name>`) and its stream (if any). A `private static readonly Dictionary<string, Held>` in this class (lives in the framework assembly, survives reloads) maps `"{ownerGuid}|{sourceKey}"` to the loader and bundle holding it. Before loading a key held by another loader with the same `ownerGuid` and a different `generation` (an older build that has not been cleaned up yet), unload that older bundle first (`Unload(true)`, dispose its stream), log an info line that this build took over the bundle, then load. The older loader's later `UnloadAll` must skip entries that were taken over (compare the held loader reference).
   - `LoadFromStream` is for streams the caller already has; `LoadEmbedded` opens `assembly.GetManifestResourceStream(resourceName)`, and uses a `MemoryStream` copy only when the stream cannot seek.
@@ -183,12 +183,12 @@ git commit -m "Wire ContentRegistry into FrameworkPlugin and ReloadableMod clean
   - `UnloadAll(bool)`: for each tracked bundle, skip Unity-destroyed (`== null`) bundles, call `Unload(unloadAllLoadedObjects)` and dispose its stream inside its own try/catch (a failure is logged and does not stop the rest), remove the static entry if it still points at this loader, clear the tracking list; return the count unloaded. Safe to call twice.
   - XML docs on every public member; remarks explain that loaded assets die with `Unload(true)` and that ownership of streams is taken.
   Then add `Bundles` to `ReloadableMod` (field `_bundles`, constructed with `new BundleLoader(PluginGuid, Generation, new BepInExLogAdapter(Logger))`) and a cleanup step `"unloading asset bundles"` calling `_bundles?.UnloadAll(true)`, placed after `"destroying owned objects"` (so owned objects that reference bundle assets are destroyed first) and before `"removing content"`. Update the class remarks to list bundles.
-- [ ] **Step 3: Verify**
+- [x] **Step 3: Verify**
 
 Run: `dotnet build MQDFramework.sln -c Release`, `dotnet test tests/MQDFramework.Tests -c Release --no-build`, `dotnet format MQDFramework.sln --verify-no-changes --severity warn`
 Expected: 0 warnings, 0 errors; all tests pass (no new tests); format clean. If `AssetBundle` APIs cannot be resolved, stop and report (see Assumptions).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/MQDFramework/Assets/BundleLoader.cs src/MQDFramework/Reload/ReloadableMod.cs
@@ -210,13 +210,13 @@ git commit -m "Add BundleLoader and ReloadableMod.Bundles with cleanup"
 
 **Does NOT cover:** shipping a bundle (the repo contains none; the user supplies `SampleMod.bundle` for M13); the template (separate repo).
 
-- [ ] **Step 1:** In `Awake`, after the existing registration: call `RegisterContent("sample:thing")` and log `Content 'sample:thing' owner: <owner>` (or `none`) using `FrameworkPlugin.Content.TryGetOwner`; compute the path `Path.Combine(Path.GetDirectoryName(Info.Location), "SampleMod.bundle")`; if the file exists call `Bundles.LoadFromFile(path)` and log `Sample bundle loaded: <n> assets` using `bundle.GetAllAssetNames().Length`, else log `No SampleMod.bundle next to the plugin; skipping the bundle demo`. Keep the file formatted and the existing `#region` markers intact.
-- [ ] **Step 2: Verify**
+- [x] **Step 1:** In `Awake`, after the existing registration: call `RegisterContent("sample:thing")` and log `Content 'sample:thing' owner: <owner>` (or `none`) using `FrameworkPlugin.Content.TryGetOwner`; compute the path `Path.Combine(Path.GetDirectoryName(Info.Location), "SampleMod.bundle")`; if the file exists call `Bundles.LoadFromFile(path)` and log `Sample bundle loaded: <n> assets` using `bundle.GetAllAssetNames().Length`, else log `No SampleMod.bundle next to the plugin; skipping the bundle demo`. Keep the file formatted and the existing `#region` markers intact.
+- [x] **Step 2: Verify**
 
 Run: `dotnet build MQDFramework.sln -c Release` (the sample is part of the solution if it is today; if it is not, build `samples/SampleMod/SampleMod.csproj -c Release`) and `dotnet format MQDFramework.sln --verify-no-changes --severity warn`
 Expected: 0 warnings, 0 errors, format clean.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add samples/SampleMod/SampleModPlugin.cs
@@ -237,18 +237,18 @@ git commit -m "SampleMod: demonstrate content registration and an optional bundl
 
 **Does NOT cover:** the template repo's docs; Items/Stats/UI/network helpers (parked in the gaps ledger); claiming any in-game result.
 
-- [ ] **Step 1 (content): the two how-tos**, written in the repo's Diataxis how-to style (front matter `title:`, a one-paragraph goal, numbered steps, a "Check" line, a short troubleshooting list; use `<xref:...>` links to the API types).
+- [x] **Step 1 (content): the two how-tos**, written in the repo's Diataxis how-to style (front matter `title:`, a one-paragraph goal, numbered steps, a "Check" line, a short troubleshooting list; use `<xref:...>` links to the API types).
   - `load-asset-bundles.md`: when to use `Bundles` from a `ReloadableMod`; building a bundle in the Unity 2018.4 editor (an editor script calling `BuildPipeline.BuildAssetBundles` with `BuildTarget.StandaloneWindows64`; the editor version must match the game's Unity version); loading from a file next to the plugin (`Info.Location`), from an embedded resource (`LoadEmbedded(Assembly.GetExecutingAssembly(), "MyMod.Assets.my.bundle")` and the `EmbeddedResource` csproj item), loading an asset with `LoadAsset<GameObject>`; what cleanup does (bundles unloaded with `Unload(true)` after owned objects are destroyed, so do not keep references to loaded assets across reloads); the takeover behaviour; failures return `null` and are logged; a clear statement that this is unverified in a game until M13 is recorded.
   - `use-the-content-registry.md`: what the registry is for (who owns which content id), the `kind:name` id convention, `RegisterContent` from a `ReloadableMod`, reading with `FrameworkPlugin.Content.TryGetOwner` / `GetContent`, what the results of a duplicate registration mean (`OwnedByOther` logged and false; the same build registering twice is fine), cleanup removes the build's entries, and use outside `ReloadableMod` (calling `Register` with your own owner GUID and generation and `RemoveOwner` yourself). Core-only: the registry holds ids, not objects.
   - Add both to `how-to/toc.yml` after "Make a mod reload-safe" and to the "For mod makers" list in `how-to/index.md`; add one sentence each to `make-a-mod-reload-safe.md` (cleanup now also unloads bundles and removes content) and a row-level mention in `repository-layout.md` for the new folders `Content/` (Core) and `Assets/` (plugin).
-- [ ] **Step 2 (content): M13 in `run-manual-checks.md`.** Change "M1 to M12 (and M3b)" to "M1 to M13 (and M3b)" everywhere in the page, add the table row `| M13 | A bundle loads, and it and its content entry are released on hot reload |`, and add the section `### M13: asset bundle and content registry`: prerequisites (a small bundle built in the game's Unity version, saved as `SampleMod.bundle` next to `SampleMod.dll`, containing at least one asset); steps: 1 start the game, expect `Sample bundle loaded: <n> assets` and `Content 'sample:thing' owner: <the plugin GUID>` once each; 2 reload (rebuild SampleMod) and expect exactly one new `Sample bundle loaded` line and no Unity error about a bundle already being loaded, noting which reload order happened (the `took over the bundle` line appears only if the new build was added first); 3 repeat the reload five times, the log shows no error and the content owner line is unchanged; 4 remove `SampleMod.bundle` and reload: expect the `No SampleMod.bundle` line and, in Unity's log, no leaked-bundle error. Record `PASS`/`FAIL`/`NOT RUN`.
-- [ ] **Step 3 (content): records.** `status-and-known-issues.md`: add M13 to the checks table as `NOT RUN` with the reason (needs a bundle built in the game's Unity version) and a "Known issues" bullet: `BundleLoader`, the content wiring in `ReloadableMod` cleanup and the bundle takeover are compile-verified and reviewed but have no in-game result until M13 runs (severity medium). `post-release-gaps.md`: confirm the NuGet-package-for-Core row is already marked done (Phase 2); change nothing there if it is, and add a row to the parked-items list only if one for Items/Stats/UI/network is missing. `CHANGELOG.md` under `## [Unreleased]`: `### Added` with `ContentRegistry` (Core), `BundleLoader` (plugin), `ReloadableMod.RegisterContent` and `ReloadableMod.Bundles`, the two how-tos, check M13, and SampleMod demo.
-- [ ] **Step 4: Verify**
+- [x] **Step 2 (content): M13 in `run-manual-checks.md`.** Change "M1 to M12 (and M3b)" to "M1 to M13 (and M3b)" everywhere in the page, add the table row `| M13 | A bundle loads, and it and its content entry are released on hot reload |`, and add the section `### M13: asset bundle and content registry`: prerequisites (a small bundle built in the game's Unity version, saved as `SampleMod.bundle` next to `SampleMod.dll`, containing at least one asset); steps: 1 start the game, expect `Sample bundle loaded: <n> assets` and `Content 'sample:thing' owner: <the plugin GUID>` once each; 2 reload (rebuild SampleMod) and expect exactly one new `Sample bundle loaded` line and no Unity error about a bundle already being loaded, noting which reload order happened (the `took over the bundle` line appears only if the new build was added first); 3 repeat the reload five times, the log shows no error and the content owner line is unchanged; 4 remove `SampleMod.bundle` and reload: expect the `No SampleMod.bundle` line and, in Unity's log, no leaked-bundle error. Record `PASS`/`FAIL`/`NOT RUN`.
+- [x] **Step 3 (content): records.** `status-and-known-issues.md`: add M13 to the checks table as `NOT RUN` with the reason (needs a bundle built in the game's Unity version) and a "Known issues" bullet: `BundleLoader`, the content wiring in `ReloadableMod` cleanup and the bundle takeover are compile-verified and reviewed but have no in-game result until M13 runs (severity medium). `post-release-gaps.md`: confirm the NuGet-package-for-Core row is already marked done (Phase 2); change nothing there if it is, and add a row to the parked-items list only if one for Items/Stats/UI/network is missing. `CHANGELOG.md` under `## [Unreleased]`: `### Added` with `ContentRegistry` (Core), `BundleLoader` (plugin), `ReloadableMod.RegisterContent` and `ReloadableMod.Bundles`, the two how-tos, check M13, and SampleMod demo.
+- [x] **Step 4: Verify**
 
 Run: `dotnet build MQDFramework.sln -c Release`, `docfx metadata docfx/docfx.json`, `docfx build docfx/docfx.json --warningsAsErrors`, `bash scripts/check-docs-theme.sh docfx/_site`
 Expected: build 0 warnings; `docfx build` exit 0 with 0 warnings (one known metadata warning from `docfx metadata` is fine); theme check prints OK; every new `xref` and relative link resolves.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docfx CHANGELOG.md
@@ -268,13 +268,13 @@ git commit -m "Docs: asset bundles, content registry, manual check M13"
 
 **Does NOT cover:** tagging, pushing, publishing, the template version bump (a separate step after the framework package is on nuget.org, see the runbook), setting the real release date.
 
-- [ ] **Step 1:** Change the version in `[BepInPlugin]` from `0.2.0` to `0.3.0`. In `CHANGELOG.md`, move the `[Unreleased]` entries under `## [0.3.0] - YYYY-MM-DD` (use the literal placeholder date of the day you run this; the release step sets the real one) and leave an empty `## [Unreleased]` above it. Update `PROGRESS.md` with a Phase 3 line: items done, M13 `NOT RUN`.
-- [ ] **Step 2: Verify**
+- [x] **Step 1:** Change the version in `[BepInPlugin]` from `0.2.0` to `0.3.0`. In `CHANGELOG.md`, move the `[Unreleased]` entries under `## [0.3.0] - YYYY-MM-DD` (use the literal placeholder date of the day you run this; the release step sets the real one) and leave an empty `## [Unreleased]` above it. Update `PROGRESS.md` with a Phase 3 line: items done, M13 `NOT RUN`.
+- [x] **Step 2: Verify**
 
 Run: `bash scripts/check-tag-version.sh 0.3.0` (prints "Tag 0.3.0 matches FrameworkPlugin version"), `dotnet build MQDFramework.sln -c Release`, `dotnet test tests/MQDFramework.Tests -c Release --no-build`, `dotnet format MQDFramework.sln --verify-no-changes --severity warn`, then pack the package: `dotnet pack src/MQDFramework.Package/MQDFramework.Package.csproj -c Release -p:PackageVersion=0.3.0 -o <temp feed>` and `bash scripts/check-nuget-package.sh <temp feed>/MQDModding.MQDFramework.0.3.0.nupkg 0.3.0` and `bash scripts/check-nuget-consumer.sh <temp feed> 0.3.0`
 Expected: all OK; the package has no dependencies and lists the same 10 entries as 0.2.0; the XML doc file in the package contains `ContentRegistry` and `BundleLoader`.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add src/MQDFramework/FrameworkPlugin.cs CHANGELOG.md PROGRESS.md
