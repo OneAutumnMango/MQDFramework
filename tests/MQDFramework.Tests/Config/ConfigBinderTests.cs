@@ -74,6 +74,57 @@ namespace MQDFramework.Tests.Config
         }
 
         [Fact]
+        public void Bind_StyleDefaults()
+        {
+            var s = ConfigBinder.Bind(new ConfigFile(_path, true));
+
+            Assert.Equal(0, s.FontSize);
+            Assert.Equal("#FFD740", s.AccentColor);
+            Assert.Equal("#FFD740", ConfigBinder.RawAccentColor);
+        }
+
+        [Fact]
+        public void Bind_StyleValues_AreRead()
+        {
+            File.WriteAllText(_path, "[Style]\nFontSize = 20\nAccentColor = #00ff80\n");
+
+            var s = ConfigBinder.Bind(new ConfigFile(_path, true));
+
+            Assert.Equal(20, s.FontSize);
+            Assert.Equal("#00ff80", s.AccentColor);
+        }
+
+        [Fact]
+        public void Bind_InvalidAccentColor_NormalizedToDefault()
+        {
+            File.WriteAllText(_path, "[Style]\nFontSize = 99\nAccentColor = not-a-colour\n");
+
+            var s = ConfigBinder.Bind(new ConfigFile(_path, true));
+
+            Assert.Equal("#FFD740", s.AccentColor);
+            Assert.Equal("not-a-colour", ConfigBinder.RawAccentColor);
+            Assert.Equal(32, s.FontSize);
+        }
+
+        [Fact]
+        public void Bind_ResizeEntries_AreExposedAndWritable()
+        {
+            var file = new ConfigFile(_path, true);
+            var s = ConfigBinder.Bind(file);
+
+            Assert.Equal(s.WindowWidth, ConfigBinder.WindowWidthEntry.Value);
+            Assert.Equal(s.MaxWindowHeight, ConfigBinder.MaxWindowHeightEntry.Value);
+
+            ConfigBinder.WindowWidthEntry.Value = 640f;
+            ConfigBinder.MaxWindowHeightEntry.Value = 480f;
+            file.Save();
+
+            var reread = ConfigBinder.Bind(new ConfigFile(_path, true));
+            Assert.Equal(640f, reread.WindowWidth);
+            Assert.Equal(480f, reread.MaxWindowHeight);
+        }
+
+        [Fact]
         public void Bind_BelowMinimumWidth_IsNormalizedTo200()
         {
             File.WriteAllText(_path, "[Overlay]\nWindowWidth = 50\nMaxWindowHeight = 10\n");
@@ -94,7 +145,7 @@ namespace MQDFramework.Tests.Config
             var lines = File.ReadAllLines(_path);
             var keys = typeof(FrameworkSettings).GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f => f.Name).ToList();
 
-            foreach (var header in new[] { "[Overlay]", "[Logging]", "[Debug]" })
+            foreach (var header in new[] { "[Overlay]", "[Logging]", "[Debug]", "[Style]" })
             {
                 Assert.Contains(header, lines);
             }
