@@ -11,6 +11,10 @@ All notable changes to this project are documented here. The format is based on 
 - `HarmonyModule.ApplyPatchClasses(Harmony, params Type[])`: applies patch classes through `SafePatch` with the module's log and returns the `PatchReport`.
 - `LogRingBuffer.Revision`: a counter that grows on every added entry and every `Clear`, to tell whether the buffer changed.
 - `ModuleManager.IsDetached`: `true` once `ModManager.UnregisterMod` or `ModManager.RegisterOrReplace` removed the manager from the registry.
+- Overlay: a "Modules" entry (`ModulesPanel`) with one check box per module of every registered mod; clicks go through `ModuleToggleQueue` and are applied in the plugin's next `Update`.
+- Overlay: a resize handle in the bottom-right corner; the new size is written to `WindowWidth` and `MaxWindowHeight` and saved like the position.
+- Overlay: the `[Style]` config section with `FontSize` and `AccentColor`, and `StyleManager.Accent` (headings and highlights in the overlay use it instead of `Gold`, which is unchanged). An invalid `AccentColor` logs one warning and falls back to `#FFD740`.
+- Manual checks M14 (module toggle), M15 (resize and persistence) and M16 (style settings), all `NOT RUN`.
 
 ### Fixed
 

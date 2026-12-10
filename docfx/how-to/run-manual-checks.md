@@ -4,7 +4,7 @@ title: Run the manual in-game checks
 
 # Run the manual in-game checks
 
-Run the checklist M1 to M13 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the unit tests cannot (see [Run the unit tests and the lint check](run-unit-tests.md)): the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch>, asset bundle loading and the config binding. CI cannot run them either, because they need a game.
+Run the checklist M1 to M16 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the unit tests cannot (see [Run the unit tests and the lint check](run-unit-tests.md)): the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch>, asset bundle loading and the config binding. CI cannot run them either, because they need a game.
 
 | Check | What it verifies |
 | --- | --- |
@@ -22,6 +22,9 @@ Run the checklist M1 to M13 (and M3b) against a real game with BepInEx 5 install
 | M11 | Startup logs the game and Unity version; `GameVersion.Check` warns once on mismatch |
 | M12 | The Installed Plugins entry lists plugins and Refresh rebuilds the list without error |
 | M13 | A bundle loads, and it and its content entry are released on hot reload |
+| M14 | The Modules entry toggles a module on and off |
+| M15 | The overlay window resizes by its corner handle and keeps its size after a restart |
+| M16 | `FontSize` and `AccentColor` change the overlay look; an invalid colour falls back with one warning |
 
 ## Prerequisites
 
@@ -148,6 +151,38 @@ The sample mod demonstrates the content registry and the bundle loader (<xref:MQ
 5. Remove `SampleMod.bundle` from `BepInEx/scripts` and reload. The log contains `No SampleMod.bundle next to the plugin; skipping the bundle demo`, and Unity's log shows no leaked-bundle error (for example, a message that an asset bundle was not unloaded).
 
 Record `PASS`, `FAIL` with notes, or `NOT RUN`, and the reload order seen in step 2.
+
+### M14: module toggle
+
+Needs a mod that registers at least one module, for example `samples/SampleMod` (see [Run from source](#from-source)). This check is `NOT RUN` until you record it.
+
+1. Open the overlay and expand the "Modules" entry. Each registered mod is listed with one check box per module; a check box is ticked when the module is loaded.
+2. Untick a loaded module. Within a frame the box stays unticked, and the log contains no error. If the module's `OnUnload` logs something, that line appears.
+3. Tick it again. The box stays ticked and the module's `OnLoad` runs (a log line from it, if it writes one).
+4. Click the same box several times quickly. The final box state matches the module's real state (the module log lines alternate load and unload), and there is no `[Error` line from `MQDFramework`.
+5. Close and reopen the overlay. The box states are unchanged. The states are not saved: after restarting the game every module has its initial state again.
+
+Record `PASS`, `FAIL` with notes, or `NOT RUN`.
+
+### M15: resize and persistence
+
+1. Open the overlay. A small `//` box is in the bottom-right corner of the window.
+2. Drag the box to the right and down. The window grows with the mouse; release the button and the window keeps its size.
+3. Drag it left and up well below the screen size. The window stops at 200 pixels wide; with enough open sections the content scrolls inside it (open the Log section and several others to see this). Drag it past the screen edge: the window does not grow beyond the screen size.
+4. Drag the window by its title bar. It still moves, and the resize box still works afterwards.
+5. Hide the overlay with the toggle key, then quit the game from its own menu and start it again. `WindowWidth` and `MaxWindowHeight` in `BepInEx/config/com.mqdframework.core.cfg` hold the sizes you left, and the window opens at that width. Observation: whether shrinking only the height of a window whose content is shorter than the new height changes anything you can see; it is not a pass criterion.
+
+Record `PASS`, `FAIL` with notes, or `NOT RUN`.
+
+### M16: style settings
+
+1. Quit the game. In `BepInEx/config/com.mqdframework.core.cfg` set `FontSize = 20` and `AccentColor = #40C0FF` in the `[Style]` section, then start the game.
+2. Open the overlay. Section headers and labels use the larger font, and the headings (for example in the Tools entry) and the active log level button are blue instead of gold.
+3. Quit, set `FontSize = 0` and `AccentColor = #FFD740`. The overlay looks as it did before the change (default font, gold accent). Observation: record which controls ignore `FontSize` (buttons, check boxes and sliders are expected to keep the default size).
+4. Quit, set `AccentColor = blue` and start the game. `LogOutput.log` has exactly one `Invalid AccentColor 'blue'; falling back to #FFD740.` warning, and the accent is gold.
+5. Quit, set `FontSize = 99`. The overlay uses a font size of 32 (and `FontSize = 3` gives 8). Restore the defaults afterwards.
+
+Record `PASS`, `FAIL` with notes, or `NOT RUN`.
 
 ## Record the results
 

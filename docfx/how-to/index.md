@@ -30,7 +30,7 @@ How-to guides give the steps for one specific goal. Use them when you already kn
 ## For framework contributors
 
 - [Run the unit tests and the lint check](run-unit-tests.md): run the Core tests and the formatting check, and see what the tests cover.
-- [Run the manual in-game checks](run-manual-checks.md): run the checklist M1 to M13 against a real game and record the results.
+- [Run the manual in-game checks](run-manual-checks.md): run the checklist M1 to M16 against a real game and record the results.
 - [Deploy the framework automatically](deploy-automatically.md): set `DeployDir` so every build copies the framework into the game.
 - [Release a new version](release.md): bump the version, update the changelog and push the tag that creates the release.
 - [Release the template](release-the-template.md): bump the framework pin, tag the template repository and publish the template package.

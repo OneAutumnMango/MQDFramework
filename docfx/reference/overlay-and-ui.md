@@ -11,7 +11,8 @@ The overlay is one draggable IMGUI window, created by <xref:MQDFramework.Framewo
 - The toggle key is the `ToggleKey` setting (see [Settings](settings.md)).
 - The window is dragged by the title bar (the top 20 pixels). At least 60 pixels of the window always stay on screen.
 - The width is `WindowWidth`. The height follows the content up to `MaxWindowHeight`; beyond that the content scrolls inside the window.
-- Its position is rounded and written to the `WindowX` and `WindowY` config entries; when this happens is in [Settings](settings.md).
+- A small `//` box in the bottom-right corner resizes the window: drag it and the window follows the mouse, limited to 200 pixels at least and the screen size at most (<xref:MQDFramework.UI.WindowResize>). The width becomes `WindowWidth` and the height becomes `MaxWindowHeight`; a window whose content is shorter than that height still sizes itself to the content.
+- Its position and size are rounded and written to the `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` config entries, only when they changed; when this happens is in [Settings](settings.md).
 
 Each section has a header button: `[+] Name` when collapsed, `[-] Name` when expanded. A section starts collapsed. A section whose `IsEnabled` is `false` shows `(disabled)` after its name and draws nothing.
 
@@ -26,7 +27,7 @@ public void RegisterMod(string modName, string description, Action draw, int pri
 | Rule | Behaviour |
 | --- | --- |
 | Order | Sections are sorted by `priority` ascending, then by name using ordinal comparison. The default priority is 100. |
-| Built-in entries | The Installed Plugins entry has priority 890, the Tools panel 900 and the self-test entries 1000 to 1002. The Log section is always drawn last. |
+| Built-in entries | The Modules entry has priority 880, the Installed Plugins entry 890, the Tools panel 900 and the self-test entries 1000 to 1002. The Log section is always drawn last. |
 | Duplicate name | `modName` must be unique. Registering an existing name updates its description, draw callback and priority in place and keeps `IsExpanded` and `IsEnabled`. |
 | Invalid arguments | A `null` or empty name throws `ArgumentException`; a `null` draw callback throws `ArgumentNullException`. |
 | Other members | `UnregisterMod(name)`, `TryGetMod(name, out entry)`, `GetAllMods()` (a sorted snapshot) and `Clear()`. |
@@ -45,7 +46,7 @@ All widgets are static methods of <xref:MQDFramework.UI.UIComponents> and are va
 | `bool Toggle(string label, bool value)` | A check box. Returns the new state. |
 | `float Slider(string label, float value, float min, float max)` | A labelled horizontal slider with the current value shown next to it (formatted `0.##`, invariant culture). Returns the new value. |
 | `void Label(string text, Color? color = null)` | A word-wrapping text label with an optional text colour. |
-| `void Section(string title, Action body)` | A titled box (title in gold) that runs `body` inside it. The box is closed even if `body` throws; `body` may be `null`. |
+| `void Section(string title, Action body)` | A titled box (title in the accent colour) that runs `body` inside it. The box is closed even if `body` throws; `body` may be `null`. |
 | `void Space(float height = 8)` | Vertical space in pixels. |
 
 ## Colours
@@ -54,10 +55,17 @@ All widgets are static methods of <xref:MQDFramework.UI.UIComponents> and are va
 
 | Field | Use |
 | --- | --- |
-| `StyleManager.Gold` | Accent colour for headings and highlighted buttons |
+| `StyleManager.Gold` | The default accent colour (`#FFD740`); a fixed value that does not follow the `AccentColor` setting |
+| `StyleManager.Accent` | Accent colour for headings and highlighted buttons; follows the `AccentColor` setting (default `#FFD740`) |
 | `StyleManager.Green` | Positive or enabled state |
 | `StyleManager.Red` | Errors |
 | `StyleManager.Grey` | Secondary or de-emphasised text |
+
+The overlay itself uses `Accent`. The `FontSize` setting (0 keeps the default) sets the font size of the labels and section headers drawn through `UIComponents.Label` and the section header buttons; other controls keep the GUI skin's size. Both settings are read once at startup; see [Settings](settings.md).
+
+## Modules entry
+
+The "Modules" entry (<xref:MQDFramework.UI.ModulesPanel>, priority 880) is always registered. For every mod registered with the framework's <xref:MQDFramework.Modding.ModManager> it shows the mod name and one check box per module, ticked while the module is loaded. Clicking a check box does not load or unload anything inside the IMGUI event: it queues a request in a <xref:MQDFramework.Modding.ModuleToggleQueue>, and the plugin applies the queue in its next `Update`, so a click takes effect on the next frame. A request for a mod that was unregistered meanwhile, for an unknown module or one that already is in the requested state is logged as a warning and skipped; a module that throws is logged as an error. The module list is read once per frame (on the layout event) so the number of controls stays the same for the whole frame. Toggle states are not saved across restarts.
 
 ## The log panel
 
@@ -65,13 +73,13 @@ The "Log" section is collapsed until opened. It shows the log lines captured fro
 
 | Control | Behaviour |
 | --- | --- |
-| `Debug`, `Info`, `Warning`, `Error` | Show only lines at that level or above. The active level is tinted gold. The initial level is the `MinLogLevel` setting; clicking a button changes it for the current session only. |
+| `Debug`, `Info`, `Warning`, `Error` | Show only lines at that level or above. The active level is tinted in the accent colour. The initial level is the `MinLogLevel` setting; clicking a button changes it for the current session only. |
 | `Clear` | Empties the buffer. Lines logged afterwards appear normally. |
 | `Auto-scroll` | On by default. Jumps to the newest line when new lines arrive. |
 
 The built lines are cached and rebuilt only when the buffer changes (its `Revision`) or the level filter changes, so an idle panel does no per-frame formatting.
 
-Lines are formatted `[HH:mm:ss] [Source] message` in local time and coloured by level (red errors, gold warnings, grey debug, white otherwise). A line longer than 1000 characters is cut and ends with `...`. The panel shows at most the latest 200 lines that pass the filter, in a scroll area of fixed height; an empty view says `(no log lines)`.
+Lines are formatted `[HH:mm:ss] [Source] message` in local time and coloured by level (red errors, accent-coloured warnings, grey debug, white otherwise). A line longer than 1000 characters is cut and ends with `...`. The panel shows at most the latest 200 lines that pass the filter, in a scroll area of fixed height; an empty view says `(no log lines)`.
 
 The captured lines are kept in a <xref:MQDFramework.Logging.LogRingBuffer> sized by `LogBufferSize`. When it is full, each new line replaces the oldest. The buffer starts listening during the framework's `Awake`, so it holds the lines logged from then on, including the framework's own `loaded` line. It is attached after the config is bound, so the warning about an invalid `ToggleKey` is written only to `LogOutput.log`.
 

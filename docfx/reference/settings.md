@@ -23,17 +23,17 @@ The file is created the first time the game runs with the framework installed. E
 | `ToggleKey` | `F6` | Overlay | Name of the `UnityEngine.KeyCode` that shows or hides the overlay. The name is matched case-insensitively. |
 | `WindowX` | `20` | Overlay | Overlay window X position in pixels. Saved to the config file when the overlay is hidden, when the game quits and when the overlay is destroyed. |
 | `WindowY` | `20` | Overlay | Overlay window Y position in pixels. Saved to the config file when the overlay is hidden, when the game quits and when the overlay is destroyed. |
-| `WindowWidth` | `500` | Overlay | Overlay window width in pixels. Values below 200 are raised to 200. |
-| `MaxWindowHeight` | `800` | Overlay | Maximum overlay window height in pixels. Content beyond this scrolls. Values below 200 are raised to 200. |
+| `WindowWidth` | `500` | Overlay | Overlay window width in pixels. Updated when you resize the window with its corner handle and saved like the position. Values below 200 are raised to 200. |
+| `MaxWindowHeight` | `800` | Overlay | Maximum overlay window height in pixels. Content beyond this scrolls. Updated when you resize the window and saved like the position. Values below 200 are raised to 200. |
 | `LogBufferSize` | `1000` | Logging | Number of log lines kept for the log panel. Clamped to 1 through 100000. |
 | `MinLogLevel` | `Info` | Logging | Level the log panel filters on when it first opens: `Debug`, `Info`, `Warning` or `Error`. |
 | `EnableSelfTest` | `false` | Debug | Registers the self-test entries in the overlay (see [Overlay and UI](overlay-and-ui.md)). |
 | `FontSize` | `0` | Style | Overlay font size in pixels, available from 0.4.0. `0` keeps the default GUI font size. Values 1 through 7 are raised to 8, values above 32 are lowered to 32, negative values become `0`. |
-| `AccentColor` | `#FFD740` | Style | Overlay accent colour as `#RRGGBB` (case-insensitive), available from 0.4.0. A value that is not in that form is replaced by `#FFD740`. |
+| `AccentColor` | `#FFD740` | Style | Overlay accent colour as `#RRGGBB` (case-insensitive), available from 0.4.0. A value that is not in that form is replaced by `#FFD740` and one warning is written to `LogOutput.log`. |
 
 The `Default` column is checked against `new FrameworkSettings()` by a unit test (`ConfigurationDocsTests`). Floating point values are written without a decimal part (`20`, not `20.0`).
 
-The bound, normalized settings are exposed to code through the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>; see [Work with settings](../how-to/work-with-settings.md). When the overlay saves its position (when it is hidden, when the game quits and when the overlay is destroyed), it also assigns the rounded values to the `WindowX` and `WindowY` fields of that object; no other field changes while the game runs.
+The bound, normalized settings are exposed to code through the static `Settings` property of <xref:MQDFramework.FrameworkPlugin>; see [Work with settings](../how-to/work-with-settings.md). When the overlay saves its position and size (when it is hidden, when the game quits and when the overlay is destroyed), it also assigns the rounded values to the `WindowX` and `WindowY` fields of that object and writes `WindowWidth` and `MaxWindowHeight` to the config file when they changed (dragging the resize handle changes the two fields while you drag); no other field changes while the game runs.
 
 ## Normalization
 
