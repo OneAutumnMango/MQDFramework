@@ -4,7 +4,7 @@ title: Run the unit tests and the lint check
 
 # Run the unit tests and the lint check
 
-Run the automated tests of the Unity-free Core library and the formatting check before you commit a change. The tests need no game, Unity, BepInEx or Harmony.
+Run the automated tests of the Unity-free Core library and the formatting check before you commit a change. The tests need no game or Unity.
 
 ## Prerequisites
 
@@ -27,10 +27,11 @@ Run the automated tests of the Unity-free Core library and the formatting check 
 | Modules and mods | `BaseModuleTests`, `ModuleManagerTests`, `ModManagerTests`: lifecycle, duplicate handling, throwing load and unload, patch context reuse |
 | Overlay registry | `ModUIRegistryTests`: ordering, upsert, argument validation |
 | Settings | `FrameworkSettingsTests`: defaults and clamping in `Normalize` |
+| Config binding | `ConfigBinderTests`: <xref:MQDFramework.ConfigBinder> against a real BepInEx config file on a temp path: defaults, values read, normalization and the documented keys written |
 | Diagnostics | `ReflectionDumperTests`, `SceneNodeFormatterTests`, `PatchReportTests`, `ErrorRateLimiterTests`: limits, cycles, formats, rate limiting |
 | Documentation | `ConfigurationDocsTests`: every <xref:MQDFramework.Config.FrameworkSettings> member has a row in the table in [Settings](../reference/settings.md) and the documented default equals the code's default |
 
-The unit tests do not cover the overlay, the UI components, the log panel, <xref:MQDFramework.Reload.ReloadableMod>, <xref:MQDFramework.Patching.SafePatch>, <xref:MQDFramework.Helpers.ObjectFinder>, <xref:MQDFramework.Helpers.SceneDumper> or the config binding, because those need Unity or Harmony in a running game. Check them with [Run the manual in-game checks](run-manual-checks.md).
+The unit tests do not cover the overlay, the UI components, the log panel, <xref:MQDFramework.Reload.ReloadableMod>, <xref:MQDFramework.Helpers.ObjectFinder> or <xref:MQDFramework.Helpers.SceneDumper>, because those need Unity in a running game. Check them with [Run the manual in-game checks](run-manual-checks.md).
 
 ## Notes for adding a test
 

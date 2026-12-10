@@ -94,6 +94,11 @@ namespace MQDFramework.Tests.Config
             var lines = File.ReadAllLines(_path);
             var keys = typeof(FrameworkSettings).GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f => f.Name).ToList();
 
+            foreach (var header in new[] { "[Overlay]", "[Logging]", "[Debug]" })
+            {
+                Assert.Contains(header, lines);
+            }
+
             Assert.NotEmpty(keys);
             foreach (var key in keys)
             {

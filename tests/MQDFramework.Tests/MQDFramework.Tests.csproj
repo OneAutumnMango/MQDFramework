@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\MQDFramework.Core\MQDFramework.Core.csproj" />
   </ItemGroup>
   <!-- BepInEx.Core.targets strips its dependencies (BepInEx, HarmonyX, Cecil, MonoMod) from the copy-local set because a real plugin must not ship them; the tests run standalone, so copy them back. -->
+  <!-- The package-id list below must mirror the removal list in BepInEx.Core.targets (target SkipBepinRefs). -->
   <Target Name="RestoreBepInExCopyLocal" AfterTargets="SkipBepinRefs">
     <ItemGroup>
       <ReferenceCopyLocalPaths Include="@(ReferencePath)" Condition="'%(ReferencePath.NuGetPackageId)' == 'BepInEx.BaseLib' Or '%(ReferencePath.NuGetPackageId)' == 'HarmonyX' Or '%(ReferencePath.NuGetPackageId)' == 'Mono.Cecil' Or '%(ReferencePath.NuGetPackageId)' == 'MonoMod.RuntimeDetour' Or '%(ReferencePath.NuGetPackageId)' == 'MonoMod.Utils'" />
