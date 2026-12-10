@@ -69,12 +69,14 @@ namespace MQDFramework.UI
             {
                 var list = new List<ModUIEntry>(_entries.Values);
                 list.Sort(Compare);
-                _sorted = list;
-                _keys = new SortKey[list.Count];
+                var keys = new SortKey[list.Count];
                 for (int i = 0; i < list.Count; i++)
                 {
-                    _keys[i] = new SortKey(list[i]);
+                    keys[i] = new SortKey(list[i]);
                 }
+
+                _keys = keys;
+                _sorted = list;
             }
 
             return _sorted;

@@ -92,7 +92,7 @@ Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepIn
 - Won't fix: <xref:MQDFramework.Diagnostics.ReflectionDumper> prints the items of `IEnumerable` objects instead of their members (a `Transform` shows its
   children, not its position). This is by design (low).
 - <xref:MQDFramework.UI.ModUIRegistry> and <xref:MQDFramework.Modding.ModuleManager> are main-thread only and their entries are mutable; the registry notices a
-  changed `Priority` or `ModName` when the list is next read, but a list already returned stays a snapshot (low).
+  changed `Priority` or `ModName` for ordering when the list is next read, but a list already returned stays a snapshot and a changed `ModName` does not change the lookup key (low).
 
 ## Plugin
 

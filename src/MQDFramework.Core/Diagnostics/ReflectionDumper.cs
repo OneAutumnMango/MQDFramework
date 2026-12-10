@@ -53,25 +53,15 @@ namespace MQDFramework.Diagnostics
         /// </returns>
         public static string Dump(object target, ReflectionDumpOptions options = null)
         {
+            var session = new Session(options ?? new ReflectionDumpOptions());
             try
             {
-                return new Session(options ?? new ReflectionDumpOptions()).Run(target);
+                return session.Run(target);
             }
             catch (Exception ex)
             {
-                return FailureLine(ex);
+                return session.FailureLine(ex);
             }
-        }
-
-        private static string FailureLine(Exception ex)
-        {
-            while (ex is TargetInvocationException && ex.InnerException != null)
-            {
-                ex = ex.InnerException;
-            }
-
-            string message = ex.Message ?? string.Empty;
-            return "(dump failed: " + ex.GetType().Name + ": " + message.Replace("\r", "\\r").Replace("\n", "\\n") + ")";
         }
 
         private sealed class ReferenceComparer : IEqualityComparer<object>
@@ -103,6 +93,30 @@ namespace MQDFramework.Diagnostics
                 _maxValueLength = Math.Max(o.MaxValueLength, 0);
                 _maxItems = Math.Max(o.MaxCollectionItems, 0);
                 _nonPublic = o.IncludeNonPublic;
+            }
+
+            /// <summary>One line naming the exception; reading its message is guarded and the text is escaped and length-limited.</summary>
+            public string FailureLine(Exception ex)
+            {
+                try
+                {
+                    ex = Unwrap(ex);
+                    string message;
+                    try
+                    {
+                        message = ex.Message ?? string.Empty;
+                    }
+                    catch (Exception)
+                    {
+                        message = "<message unavailable>";
+                    }
+
+                    return "(dump failed: " + ex.GetType().Name + ": " + Limit(message) + ")";
+                }
+                catch (Exception)
+                {
+                    return "(dump failed)";
+                }
             }
 
             public string Run(object target)

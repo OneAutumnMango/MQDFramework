@@ -62,11 +62,13 @@ When anything is left out, the text dump ends with a footer and the JSON dump re
 (truncated: 1 nodes omitted)
 ```
 
+The shown count is clamped to 2147483647 (`int.MaxValue`), so a huge `OmittedNodes` cannot overflow it. A `\n` or `\r` in a node name is written as the two characters backslash and `n` or `r` in the text dump, so every node stays on one line (the JSON dump escapes them as usual).
+
 The count includes objects deeper than the depth limit and objects cut by the node limit. Objects that were left out are only counted; their components are not read. The formatter traverses iteratively, so a very deep hierarchy cannot overflow the stack, and a node reachable more than once is shown once.
 
 ## ReflectionDumper
 
-<xref:MQDFramework.Diagnostics.ReflectionDumper> (in Core) prints an object's fields and properties as indented text. `Dump` takes the object to dump and an optional <xref:MQDFramework.Diagnostics.ReflectionDumpOptions>, and returns the text without a trailing newline. For a `null` target it returns the string `"null"`, not a null reference.
+<xref:MQDFramework.Diagnostics.ReflectionDumper> (in Core) prints an object's fields and properties as indented text. `Dump` takes the object to dump and an optional <xref:MQDFramework.Diagnostics.ReflectionDumpOptions>, and returns the text without a trailing newline. For a `null` target it returns the string `"null"`, not a null reference. `Dump` does not throw: if inspecting the target fails in a way the dump cannot absorb per member (for example a `TypeLoadException` while reading its members), it returns the single line `(dump failed: ExceptionType: message)`, with the message escaped and cut at the maximum value length.
 
 ### Output format
 
