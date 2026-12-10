@@ -47,6 +47,15 @@ Open a terminal in the `SampleMod` folder. Create `NuGet.config` there with this
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
     <add key="bepinex" value="https://nuget.bepinex.dev/v3/index.json" />
   </packageSources>
+  <packageSourceMapping>
+    <packageSource key="nuget.org">
+      <package pattern="*" />
+    </packageSource>
+    <packageSource key="bepinex">
+      <package pattern="BepInEx.*" />
+      <package pattern="UnityEngine.*" />
+    </packageSource>
+  </packageSourceMapping>
 </configuration>
 ```
 
