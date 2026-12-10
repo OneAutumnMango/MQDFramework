@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [0.4.0] - 2026-12-10
 
-Not run in a game: the plugin and overlay changes in this release (modules panel, resize handle, style settings, `FrameworkPlugin` and overlay fixes) are covered by unit tests of the Core logic only, and manual checks M14 to M16 are `NOT RUN`.
+Run in a game (MageQuit, 2026-12-10): manual checks M12, M14, M15 and M16 passed (the modules panel, the resize handle and the style settings work). Not run in a game: the other plugin fixes (`FrameworkPlugin`, `SafePatch`, `LayoutGuard` and similar) are covered by unit tests of the Core logic only, and the bundle steps of M13 are `NOT RUN`.
 
 ### Added
 
@@ -18,7 +18,7 @@ Not run in a game: the plugin and overlay changes in this release (modules panel
 - Overlay: a "MQDFramework Modules" entry (`ModulesPanel`, with the public `ModulesPanel.Register` and `ModulesPanel.ModName`) with one check box per module of every registered mod; clicks go through `ModuleToggleQueue` and are applied in the plugin's next `Update`.
 - Overlay: a resize handle in the bottom-right corner; the new size is written to `WindowWidth` and `MaxWindowHeight` and saved like the position.
 - Overlay: the `[Style]` config section with `FontSize` and `AccentColor`, and `StyleManager.Accent` (headings and highlights in the overlay use it instead of `Gold`, which is unchanged). An invalid `AccentColor` logs one warning and falls back to `#FFD740`.
-- Manual checks M14 (module toggle), M15 (resize and persistence) and M16 (style settings), all `NOT RUN`.
+- Manual checks M14 (module toggle), M15 (resize and persistence) and M16 (style settings), all `PASS` on MageQuit.
 - Unit tests for `ConfigBinder` against a real BepInEx `ConfigFile` (the test project links `ConfigBinder.cs` and references `BepInEx.Core`), and for the new Core types.
 
 ### Fixed
