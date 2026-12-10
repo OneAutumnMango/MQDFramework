@@ -12,6 +12,8 @@
   href: diagnostics-formats.md
 - name: Repository layout
   href: repository-layout.md
+- name: Mod template reference
+  href: mod-template.md
 - name: Status and known issues
   href: status-and-known-issues.md
 - name: Post-release gaps

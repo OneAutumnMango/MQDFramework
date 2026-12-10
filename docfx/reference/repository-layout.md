@@ -96,5 +96,7 @@ The `MQDTemplate` project template lives in its own repository (https://github.c
 | `scripts/check-template-package.sh <nupkg> [<expected-version>]` | Checks the packed package: its metadata, that no repository-only file is packed, and that it installs into a throw-away template hive and scaffolds a mod that matches the default snapshot. Prints `OK` and exits 0, or prints `FAIL` lines and exits 1. |
 | `.github/workflows/publish.yml` | Runs on a tag matching `?*.?*.?*` (`X.Y.Z`, no `v` prefix) and on manual runs. Jobs: `test` (calls `template-test.yml`), `pack` and `push`. A manual run tests, packs and checks only and never pushes. `push` runs only for a tag, in the `nuget` environment, and logs in with `NuGet/login@v1` (trusted publishing). |
 | `LICENSE` | MIT; packed into the package. |
+| `README.md` | A short overview with links to this documentation; packed into the package as its readme, not copied into a scaffold. |
+| `CONTRIBUTING.md` | The maintainer documentation: the template structure, how to run the snapshot tests and scaffold checks, and the steps to release the template. Not copied into a scaffold and not packed. |
 
 The template version is independent of the framework version.
