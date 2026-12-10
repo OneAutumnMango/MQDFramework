@@ -7,8 +7,13 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="coverlet.collector" Version="6.0.2" PrivateAssets="all" />
+    <PackageReference Include="HarmonyX" Version="$(HarmonyXVersion)" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- SafePatch needs only Harmony and Core, so it is compiled into the tests to run against a real Harmony instance without Unity. -->
+    <Compile Include="..\..\src\MQDFramework\Patching\SafePatch.cs" Link="Linked\SafePatch.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MQDFramework.Core\MQDFramework.Core.csproj" />
