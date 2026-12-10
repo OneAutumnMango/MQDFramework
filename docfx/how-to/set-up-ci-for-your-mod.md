@@ -73,7 +73,7 @@ The workflows use `ubuntu-latest`; the project builds there because it reference
 
 ### Framework package restore fails
 
-The mod gets `MQDFramework` from NuGet through a `PackageReference` that is restored on the first build, so the first build needs internet access (or a local feed). When the package cannot be found, the build stops with `NU1101: Unable to find package MQDFramework`; a failed download reports the source it tried.
+The mod gets `MQDFramework` from NuGet through a `PackageReference` that is restored on the first build, so the first build needs internet access (or a local feed). When the package cannot be found, the build stops with `NU1101: Unable to find package MQDFramework`; NuGet lists the sources it searched.
 
 - Check that `MQDFrameworkVersion` in the csproj names a version that has been published as a package. The package is not on nuget.org yet (see [Status and known issues](../reference/status-and-known-issues.md)), so until it is, use one of the two routes below.
 - To build from a package you packed yourself, or to work offline, add the folder with the `.nupkg` as a restore source: see [Use a local feed](reference-the-framework-from-nuget.md#use-a-local-feed-offline).

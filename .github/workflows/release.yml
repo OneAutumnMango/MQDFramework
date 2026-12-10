@@ -5,8 +5,9 @@ on:
     tags: ['?*.?*.?*']
   workflow_dispatch:
 
-# Read-only by default; only the package job, which creates the release, can write. The called ci workflow
-# inherits read-only (a caller can only limit a called workflow's permissions, not raise them).
+# Read-only by default. Besides the package job (contents: write, creates the release), only nuget-push holds a
+# non-read permission (id-token: write, to log in to nuget.org). The called ci workflow inherits read-only
+# (a caller can only limit a called workflow's permissions, not raise them).
 permissions:
   contents: read
 
@@ -122,12 +123,13 @@ jobs:
             echo "push=true" >> "$GITHUB_OUTPUT"
           fi
 
-  # The only job that can mint a NuGet key. It checks out no code and runs no repository scripts: it downloads the
-  # package the nuget job checked, logs in to nuget.org with the run's OIDC token (a one-hour temporary key, requested
-  # right before the push) and pushes. The nuget.org trusted-publishing policy matches this workflow file name
-  # (release.yml) and the `nuget` environment, so the job must stay in this file.
+  # The only job that can mint a NuGet key. It checks out no code, sets up no SDK (the runner image has one) and runs
+  # no repository scripts; it waits for the package job so a NuGet version never exists without its GitHub release.
+  # It downloads the package the nuget job checked, logs in to nuget.org with the run's OIDC token (a one-hour
+  # temporary key, requested right before the push) and pushes. The nuget.org trusted-publishing policy matches
+  # this workflow file name (release.yml) and the `nuget` environment, so the job must stay in this file.
   nuget-push:
-    needs: nuget
+    needs: [nuget, package]
     if: startsWith(github.ref, 'refs/tags/') && needs.nuget.outputs.push == 'true'
     runs-on: ubuntu-latest
     environment: nuget
@@ -135,9 +137,6 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 9.0.x
       - uses: actions/download-artifact@v4
         with:
           name: nuget-package

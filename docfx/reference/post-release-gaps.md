@@ -6,7 +6,7 @@ title: Post-release gaps
 
 This page lists everything that cannot be done until the target game ships (or a real build or a feed exists), and the action to take when it does. None of these items is a known defect; each one is blocked on something outside the repository.
 
-Keep the page current: when a row is done, delete it and record the outcome on [Status and known issues](status-and-known-issues.md).
+Keep the page current: when a row is done, move it to the short Done table below (one line) and record the outcome on [Status and known issues](status-and-known-issues.md).
 
 | Gap | Blocked on | When the game ships | Lands in |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Keep the page current: when a row is done, delete it and record the outcome on [
 
 | Gap | Outcome |
 | --- | --- |
-| NuGet package for Core | Done in 0.2.0. The `MQDFramework` package (compile-time reference only) is packed, checked and pushed by `release.yml`; see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md). |
+| NuGet package for Core | Done in 0.2.0: `release.yml` packs, checks and (on a tag, with `NUGET_USER` set) pushes the `MQDFramework` package (compile-time reference only); see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md). |
 
 ## Parked ideas from MQDAPI (not planned)
 

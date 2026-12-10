@@ -17,11 +17,8 @@ if command -v cygpath >/dev/null 2>&1; then
   feed="$(cygpath -m "$feed")"
 fi
 # The feed path goes into XML: escape & < > ".
-feed_xml="$feed"
-feed_xml="${feed_xml//&/&amp;}"
-feed_xml="${feed_xml//</&lt;}"
-feed_xml="${feed_xml//>/&gt;}"
-feed_xml="${feed_xml//\"/&quot;}"
+# (sed, not ${var//pat/repl}: on bash 5.2 an unquoted & in the replacement means the matched text.)
+feed_xml="$(printf '%s' "$feed" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g')"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

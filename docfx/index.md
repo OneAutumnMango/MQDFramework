@@ -9,7 +9,7 @@ MQDFramework is a game-agnostic modding framework for Unity Mono games, built on
 
 ## Make a mod
 
-Start from the [MQDTemplate](https://github.com/OneAutumnMango/MQDTemplate) project template. It needs the .NET SDK 9.0 or later and internet access. Install it from NuGet (once the package is published; to install from a clone instead, see [Install the template from NuGet](how-to/install-the-template-from-nuget.md#install-from-a-clone)):
+Start from the [MQDTemplate](https://github.com/OneAutumnMango/MQDTemplate) project template. It needs the .NET SDK 9.0 or later and internet access. Install it from NuGet (the package is not published yet; until it is, [install from a clone](how-to/install-the-template-from-nuget.md#install-from-a-clone)):
 
 ```powershell
 dotnet new install MQDModding.MQDTemplate

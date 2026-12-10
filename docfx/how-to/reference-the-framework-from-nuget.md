@@ -30,7 +30,7 @@ At run time the framework is not loaded from your output. BepInEx loads `MQDFram
 
 ## Use a folder of DLLs instead
 
-A mod made from the template references the package through `MQDFrameworkVersion` (default `0.2.0`) and restores it on the first build, which needs internet access or a local feed. It can skip the package and use loose DLLs by pointing `MQDLibsDir` at a folder that holds `MQDFramework.dll` and `MQDFramework.Core.dll` (the XML documentation files are optional, for IntelliSense), for example:
+A mod made from the template references the package through `MQDFrameworkVersion` (default `0.2.0`) and restores it on the first build, which needs internet access or a local feed. It can skip the download and use loose DLLs by pointing `MQDLibsDir` at a folder that holds `MQDFramework.dll` and `MQDFramework.Core.dll` (the XML documentation files are optional, for IntelliSense), for example:
 
 ```powershell
 dotnet build -p:MQDLibsDir=C:\src\MQDFramework\src\MQDFramework\bin\Release\net472\
