@@ -72,8 +72,9 @@ namespace MQDFramework.UI
             _visible = !_visible;
             if (!_visible)
             {
-                EndResize();
+                // Save first: EndResize writes GUIUtility.hotControl, and a throw there must not skip the save.
                 SavePosition();
+                EndResize();
             }
         }
 
@@ -93,6 +94,7 @@ namespace MQDFramework.UI
         private void OnDestroy()
         {
             SavePosition();
+            EndResize();
         }
 
         private void Update()

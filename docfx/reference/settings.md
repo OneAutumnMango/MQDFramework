@@ -46,7 +46,7 @@ After binding, the plugin calls <xref:MQDFramework.Config.FrameworkSettings.Norm
 - An `AccentColor` that is not `#RRGGBB` is replaced by the default `#FFD740` (parsed by <xref:MQDFramework.UI.ColorParser.TryParseHex*>).
 - Other `WindowX` and `WindowY` values, `MinLogLevel` and `EnableSelfTest` are not changed. The on-screen limit the overlay applies at runtime is in [Overlay and UI](overlay-and-ui.md).
 
-Normalization changes the values the framework uses and does not rewrite the config file by itself. The exception is the four window values: when the overlay is first hidden, or the game quits, it writes `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` back if they differ from the file, so an out-of-range or non-finite value that was normalized (for example `WindowWidth = 50`, now 200) is replaced in the file at that point.
+Normalization changes the values the framework uses and does not rewrite the config file by itself. The exception is the four window values: once the overlay has been shown, it writes `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` back when it is hidden or the game quits, if they differ from the file, so an out-of-range or non-finite value that was normalized (for example `WindowWidth = 50`, now 200) is replaced in the file at that point.
 
 ## Invalid ToggleKey
 

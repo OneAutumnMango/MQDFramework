@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [0.4.0] - UNRELEASED
+
+Not run in a game: the plugin and overlay changes in this release (modules panel, resize handle, style settings, `FrameworkPlugin` and overlay fixes) are covered by unit tests of the Core logic only, and manual checks M14 to M16 are `NOT RUN`.
+
 ### Added
 
 - `FrameworkSettings.FontSize` (default `0`, meaning the GUI default) and `FrameworkSettings.AccentColor` (default `#FFD740`) with `Normalize` rules, for the `[Style]` config section.
@@ -15,13 +19,14 @@ All notable changes to this project are documented here. The format is based on 
 - Overlay: a resize handle in the bottom-right corner; the new size is written to `WindowWidth` and `MaxWindowHeight` and saved like the position.
 - Overlay: the `[Style]` config section with `FontSize` and `AccentColor`, and `StyleManager.Accent` (headings and highlights in the overlay use it instead of `Gold`, which is unchanged). An invalid `AccentColor` logs one warning and falls back to `#FFD740`.
 - Manual checks M14 (module toggle), M15 (resize and persistence) and M16 (style settings), all `NOT RUN`.
+- Unit tests for `ConfigBinder` against a real BepInEx `ConfigFile` (the test project links `ConfigBinder.cs` and references `BepInEx.Core`), and for the new Core types.
 
 ### Fixed
 
-- `SafePatch`: a rollback continues past a method that cannot be unpatched and lists the failures; the "not annotated" error reads `the class has no class-level [HarmonyPatch] attribute, so Harmony found nothing to apply`.
+- `SafePatch`: a rollback continues past a method that cannot be unpatched and lists the failures; the "not annotated" error message now reads `the class has no class-level [HarmonyPatch] attribute, so Harmony found nothing to apply` (the text changed; the failure itself is the same).
 - `FrameworkPlugin`: the registries and settings are published only after `Awake` succeeded (a failed start leaves them all `null`), and `OnDestroy` clears `Mods`, `UIRegistry`, `Content`, `LogBuffer`, `Settings`, `Instance` and `Log`.
 - Overlay: an `ExitGUIException` thrown by a draw callback is rethrown (after the layout is restored) instead of shown as an error row; the framework's error-limiter keys no longer collide with a mod named `Log` or `MQDFramework.Overlay`; the layout-recovery warning says whether recovery is unsupported or gave up at the group cap; the overlay object is `HideFlags.HideAndDontSave` and draws at `GUI.depth = -1000`; `LogPanel` rebuilds its lines only when the log or the level filter changes.
-- `ObjectFinder.FindByPath` compares the path against each object's names, leaf first, instead of building a path string per scanned object; the result is the same as before.
+- `ObjectFinder.FindByPath` compares the path against each object's names, leaf first, instead of building a path string per scanned object; the result is the same as before (path matching is unchanged).
 - The warning for using `Modules` before `RegisterMod` now says to call `RegisterMod` first.
 - `ReflectionDumper.Dump` no longer throws when inspecting the target fails (for example a `TypeLoadException`); it returns `(dump failed: ExceptionType: message)`.
 - `SceneNodeFormatter` escapes `\n` and `\r` in node names in the text dump, and `OmittedNodes = int.MaxValue` no longer overflows the omitted count (the shown count is clamped to `int.MaxValue`).
@@ -36,6 +41,7 @@ All notable changes to this project are documented here. The format is based on 
 - `scripts/package.sh` picks `python3` or `python` by running it, so the Windows Store stub is skipped.
 - The `DeployToGame` build target also copies `MQDFramework.dll` and `MQDFramework.Core.dll` into `BepInEx/core` when that folder exists next to `DeployDir` or `BepInExCoreDir` is set.
 - Not yet run on GitHub: the changes to `release.yml`, `docs.yml` and `NuGet.config`.
+- Overlay: the window position and size are saved before an unfinished resize drag is released, and the drag is also ended when the overlay is destroyed.
 
 ## [0.3.0] - 2026-12-10
 

@@ -70,7 +70,7 @@ Create `SampleMod.csproj` with this content:
     <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" ExcludeAssets="runtime" />
     <PackageReference Include="HarmonyX" Version="2.7.0" PrivateAssets="all" ExcludeAssets="runtime" />
     <PackageReference Include="UnityEngine.Modules" Version="2018.4.0" PrivateAssets="all" ExcludeAssets="runtime" />
-    <PackageReference Include="MQDModding.MQDFramework" Version="0.3.0" PrivateAssets="all" />
+    <PackageReference Include="MQDModding.MQDFramework" Version="0.4.0" PrivateAssets="all" />
   </ItemGroup>
 </Project>
 ```
