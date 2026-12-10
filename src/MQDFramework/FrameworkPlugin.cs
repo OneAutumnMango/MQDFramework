@@ -2,6 +2,7 @@ using System;
 using BepInEx;
 using BepInEx.Logging;
 using MQDFramework.Config;
+using MQDFramework.Content;
 using MQDFramework.Helpers;
 using MQDFramework.Logging;
 using MQDFramework.Modding;
@@ -31,6 +32,9 @@ namespace MQDFramework
 
         /// <summary>Gets the overlay mod registry, or null if initialization failed.</summary>
         public static ModUIRegistry UIRegistry { get; private set; }
+
+        /// <summary>Gets the content id registry, or null if initialization failed.</summary>
+        public static ContentRegistry Content { get; private set; }
 
         /// <summary>Gets the bound, normalized settings, or null if initialization failed.</summary>
         public static FrameworkSettings Settings { get; private set; }
@@ -68,6 +72,7 @@ namespace MQDFramework
 
                 Mods = new ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger));
                 UIRegistry = new ModUIRegistry();
+                Content = new ContentRegistry();
 
                 CreateOverlay();
                 ToolsPanel.Register(UIRegistry);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using BepInEx;
 using HarmonyLib;
+using MQDFramework.Content;
 using MQDFramework.Modding;
 using MQDFramework.UI;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace MQDFramework.Reload
     /// <summary>
     /// Base class for mods that BepInEx ScriptEngine can reload at runtime. When ScriptEngine destroys the plugin,
     /// everything created through this class is cleaned up: modules are unloaded, Harmony patches removed, owned
-    /// game objects destroyed and the overlay and mod registrations removed. The new build then registers again
+    /// game objects destroyed and the content ids, overlay and mod registrations removed. The new build then registers again
     /// from its own <c>Awake</c>.
     /// </summary>
     /// <remarks>
@@ -174,6 +175,59 @@ namespace MQDFramework.Reload
             }
         }
 
+        /// <summary>
+        /// Claims a content id for this mod in the framework's content registry (<c>FrameworkPlugin.Content</c>), so two
+        /// mods cannot use the same id. The id is released when this plugin is destroyed. Problems are logged and never thrown.
+        /// </summary>
+        /// <remarks>
+        /// Call it from <c>Awake</c> of the build. If an older build of this plugin (same GUID) still holds the id, this
+        /// build takes it over and the old build's cleanup leaves it alone. The registry cannot tell which build is newer:
+        /// registering from an older build after a newer build has taken over would take the entry back, so register only
+        /// from the build's own <c>Awake</c>.
+        /// </remarks>
+        /// <param name="contentId">The content id, for example <c>weapon:sword</c>. Must not be null or empty.</param>
+        /// <returns>
+        /// True when this build now owns the id (new, or already its own). False when another mod owns it, the id is
+        /// invalid or the framework registry is unavailable; the reason is logged.
+        /// </returns>
+        protected bool RegisterContent(string contentId)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(contentId))
+                {
+                    Logger.LogError("RegisterContent needs a non-empty content id; nothing was registered.");
+                    return false;
+                }
+
+                var content = FrameworkPlugin.Content;
+                if (content == null)
+                {
+                    Logger.LogError($"MQDFramework did not initialize (no content registry); content '{contentId}' is not registered.");
+                    return false;
+                }
+
+                EnsureCleanupSentinel();
+
+                switch (content.Register(contentId, PluginGuid, Generation))
+                {
+                    case ContentRegistration.OwnedByOther:
+                        Logger.LogError($"content id already registered by another mod: {contentId}");
+                        return false;
+                    case ContentRegistration.Replaced:
+                        Logger.LogInfo($"took over content '{contentId}' of an earlier build of this plugin.");
+                        return true;
+                    default:
+                        return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"RegisterContent failed for '{contentId}': {ex}");
+                return false;
+            }
+        }
+
         /// <summary>Creates a game object that is destroyed when this plugin is destroyed.</summary>
         /// <param name="name">Name of the new game object.</param>
         /// <returns>The new game object.</returns>
@@ -330,6 +384,7 @@ namespace MQDFramework.Reload
             RunCleanupStep("unloading modules", () => _modules?.UnloadAll());
             RunCleanupStep("removing Harmony patches", () => _harmony?.UnpatchSelf());
             RunCleanupStep("destroying owned objects", DestroyOwnedObjects);
+            RunCleanupStep("removing content", () => FrameworkPlugin.Content?.RemoveGeneration(PluginGuid, Generation));
             RunCleanupStep("unregistering from the mod manager", () =>
             {
                 ModuleManager current;
