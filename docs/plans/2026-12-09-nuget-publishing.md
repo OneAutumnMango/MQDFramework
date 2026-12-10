@@ -508,20 +508,35 @@ Nothing to commit (report is under the gitignored `.superpowers/`).
 
 ## Release runbook (needs the user; not executed by any subagent)
 
-Each step needs the user's explicit approval at the time. None is run by this plan's tasks.
+Each step needs the user's explicit approval at the time. None is run by this plan's tasks. Nothing has been pushed, tagged or published, and neither repo's workflows have run on GitHub yet. Do the steps in this order.
 
-1. **User, on nuget.org and GitHub (no key is created):**
-   - Sign in to nuget.org; reserve the IDs `MQDFramework` and `MQDModding.MQDTemplate` (or the prefix) so nobody else takes them.
-   - nuget.org, username menu, **Trusted Publishing**, add two policies (fields are case-insensitive; Workflow File is the file name only):
+1. **nuget.org (no API key is created).**
+   - Sign in to nuget.org, username menu, **Trusted Publishing**, and add two policies (fields are case-insensitive; Workflow File is the file name only):
      - Repository Owner `OneAutumnMango`, Repository `MQDFramework`, Workflow File `release.yml`, Environment `nuget`;
      - Repository Owner `OneAutumnMango`, Repository `MQDTemplate`, Workflow File `publish.yml`, Environment `nuget`.
-     Each policy is owned by the individual account (or an organisation you belong to) and applies to the packages that owner owns; set the policy scope to allow new packages and new versions if the page offers the choice. A policy for a private repo is active for 7 days until a successful publish; public repos are unaffected.
-   - In **each** GitHub repo: Settings, Environments, create `nuget` (optionally add yourself as a required reviewer, which turns every publish into a one-click approval); Settings, Secrets and variables, Actions, new repository secret `NUGET_USER` = your nuget.org profile name (not your email address).
-2. **Framework release.** After the user approves: `git push` (main), then `git tag 0.2.0` and `git push origin 0.2.0` in `MQDFramework` (confirm the CHANGELOG date first). Watch `Release`: `ci`, `package`, `nuget`. Expected: GitHub release `0.2.0` with the loose files; `MQDFramework 0.2.0` on nuget.org. If a required reviewer is set, approve the `nuget` environment when asked. Wait until the nuget.org page shows the package (indexing takes minutes) and a restore finds it.
-   **First-release checks the Microsoft page does not settle:** (a) the OIDC login works from a tag-triggered run; (b) the `nuget` environment name matches the policy; (c) a brand-new package ID can be created through a trusted publishing policy. If (c) fails, the one-time fallback is the user pushing the first version by hand with a temporary, narrowly scoped key they create and delete themselves; then trusted publishing carries every later version. Nothing in this plan stores a key.
-3. **Template release.** Only after step 2 is visible (and the template's policy from step 1 exists): merge `nuget-publishing` into the template `main`, then (with approval) `git push`, `git tag 0.1.0`, `git push origin 0.1.0` in `MQDTemplate`. The template CI on `main` now restores `MQDFramework 0.2.0` from nuget.org for real. Expected: `publish.yml` runs the snapshot, scaffold and package jobs, then pushes `MQDModding.MQDTemplate 0.1.0`.
-4. **Smoke test from nuget.org** on a clean machine or folder: `dotnet new install MQDModding.MQDTemplate`, scaffold, `dotnet build`. Update the status page and the docs: replace "not yet run on GitHub" with the dated result.
-5. **Rollbacks:** a bad package is unlisted (not deleted) on nuget.org; a bad tag is deleted with `git push origin --delete <tag>` before re-tagging; because pushes use `--skip-duplicate`, a re-run never overwrites a published version.
+     Each policy belongs to the individual account (or an organisation you belong to) and applies to the packages that owner owns; set the policy scope to allow new packages and new versions if the page offers the choice. A policy for a private repo is active for 7 days until a successful publish; public repos are unaffected.
+   - Package IDs cannot be reserved one by one: an ID is claimed by the first push that creates it. Reserving a prefix (for example `MQDModding.`) is a request to nuget.org support, not a setting. Until the first push, someone else could take `MQDFramework` or `MQDModding.MQDTemplate`; the window is the time between this step and step 3 or 5.
+   - Fallback if a policy cannot create a brand-new package ID (see the first-release checks in step 4): push the first version of that package by hand once, with a short-lived key that you create (scoped to that package ID, a few hours of validity) and delete right afterwards. Trusted publishing then carries every later version. Nothing in this plan stores a key.
+2. **GitHub, in both repos (`MQDFramework` and `MQDTemplate`).**
+   - Settings, Secrets and variables, Actions: new **repository** secret `NUGET_USER` = your nuget.org profile name (not your email address). It must not be an environment secret.
+   - Settings, Environments: create `nuget`. Add a deployment rule that limits it to tags matching `*.*.*` and (recommended) a required reviewer, which turns every publish into a one-click approval.
+3. **Framework release (`MQDFramework`).**
+   - `git checkout main && git merge --ff-only nuget-publishing` (a fast-forward is possible).
+   - Set the CHANGELOG `[0.2.0]` date to the release date and commit.
+   - `git push origin main`, then immediately `git tag 0.2.0` on that commit and `git push origin 0.2.0`. The docs deploy that runs on a push of `main` links to `releases/tag/0.2.0` and `download/0.2.0`, which exist only after the tag's release; pushing the tag straight after keeps the window with dead links short.
+   - Pushing `main` also pushes the Phase 1 commit `5c89699`, which is not on origin yet.
+   - Watch `Release`: `ci`, `package`, `nuget`, `nuget-push`; approve the `nuget` environment if a reviewer is set. Expected: GitHub release `0.2.0` with the loose files, and `MQDFramework 0.2.0` on nuget.org.
+4. **Verify on nuget.org.** Indexing takes minutes: wait until the package page shows `0.2.0` and a restore from nuget.org finds it. Check the three things the Microsoft page does not settle: (a) the OIDC login works from a tag-triggered run; (b) the `nuget` environment name matches the policy; (c) the first publish of a brand-new package ID works through a trusted publishing policy. If (c) fails, use the fallback in step 1 and re-run only the `nuget-push` job (`--skip-duplicate` makes it safe).
+5. **Template release (`MQDTemplate`), only after `MQDFramework 0.2.0` restores from nuget.org.**
+   - The template is not built against a local feed in CI before the first publish (spec testing note): the first CI build of the template uses the real nuget.org package. That is why the framework goes first.
+   - Push `nuget-publishing` (or open a PR) first, so `ci.yml` and `template-test.yml` run on GitHub and get green. This is also the first GitHub run of the Phase 1 jobs: template `main` is 17 commits ahead of origin.
+   - Then fast-forward `main` to the branch, push `main`, and tag `0.1.0` on the merged commit: `git tag 0.1.0` and `git push origin 0.1.0`. The workflow file named in each nuget.org policy (`publish.yml` for the template) must exist at the tagged commit.
+   - Expected: `publish.yml` runs the snapshot, scaffold and package jobs, then pushes `MQDModding.MQDTemplate 0.1.0`.
+   - The scaffold's own `Release` workflow (`release.yml`) also starts on the template tag, fails at its tag check (the tag is not the scaffold's `PluginVersion`) and is harmless: it pushes nothing. Ignore that red run. Never tag the template with the scaffold's current `PluginVersion`, because the check would pass and that workflow would create a GitHub release with `MyMod-<version>-BepInEx.zip`.
+6. **Smoke test from nuget.org** on a clean machine, or with `--debug:custom-hive <tempdir>` on every `dotnet new` call: a globally installed `mqd-mod` clashes with the package (exit code 103). Run `dotnet new install MQDModding.MQDTemplate`, scaffold a mod, `dotnet build`.
+7. **After the first releases, update the docs** that still say "not published yet" or "has not run on GitHub", and record the dated result: template `README.md`, framework `docfx/index.md`, `docfx/how-to/install-the-template-from-nuget.md`, `docfx/how-to/reference-the-framework-from-nuget.md`, `docfx/how-to/set-up-ci-for-your-mod.md`, `docfx/tutorials/mod-from-template.md`, `docfx/reference/status-and-known-issues.md` and `docfx/reference/post-release-gaps.md`. A published package's README is fixed per version: a change to the template README text reaches nuget.org only with the next tag.
+8. **Other local branches** (framework `docs/*`; template `chore/*`, `ci/*`, `docs/*`, `template-polish`) are unaffected by tagging. Pushing them starts CI that restores from nuget.org, so push them only after step 3.
+9. **Rollbacks:** a bad package is unlisted (not deleted) on nuget.org; a bad tag is deleted with `git push origin --delete <tag>` before re-tagging; because pushes use `--skip-duplicate`, a re-run never overwrites a published version.
 
 ---
 

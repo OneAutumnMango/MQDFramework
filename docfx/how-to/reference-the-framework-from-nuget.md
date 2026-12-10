@@ -17,10 +17,10 @@ The package exists once the release workflow has pushed it for a version; the wo
 Add this line to the `ItemGroup` of your mod's project file:
 
 ```xml
-<PackageReference Include="MQDFramework" Version="0.2.0" />
+<PackageReference Include="MQDFramework" Version="0.2.0" PrivateAssets="all" />
 ```
 
-The mod must target `net472`. Use the version of the framework you want to compile against; the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) lists what each version changed.
+`PrivateAssets="all"` keeps the framework out of the dependencies of your mod when you pack it as a library, so the people who reference your mod are not made to reference the framework package as well. The mod must target `net472`. Use the version of the framework you want to compile against; the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) lists what each version changed.
 
 ## Why the package adds nothing to your output
 
