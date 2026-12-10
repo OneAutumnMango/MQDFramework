@@ -82,7 +82,7 @@ Template repo (`C:\msys64\home\david\mqd_modding\MQDTemplate`):
 
 **Does NOT cover:** the `Version` value (always passed by the caller via `-p:PackageVersion`; the project has no default beyond `0.0.0`); pushing; symbol packages; the netstandard2.0 build of Core (it is not shipped, mods are net472).
 
-- [ ] **Step 1: Write the failing checks**
+- [x] **Step 1: Write the failing checks**
 
 Write `scripts/check-nuget-package.sh` first (python3/python `zipfile` like `scripts/package.sh`; `set -uo pipefail`; collect failures, exit 1 at the end). Assertions, in order, each a `FAIL:` line when violated:
 1. `<nupkg>` exists and is a zip.
@@ -94,16 +94,16 @@ Write `scripts/check-nuget-consumer.sh`: create a temp dir (`mktemp -d`, removed
 Run both scripts against nothing yet (no project): Run `bash scripts/check-nuget-package.sh /nonexistent.nupkg 0.2.0`
 Expected: prints `FAIL:` and exits 1.
 
-- [ ] **Step 2: Run to verify the failure is real**
+- [x] **Step 2: Run to verify the failure is real**
 
 Run: `dotnet build MQDFramework.sln -c Release` then `dotnet pack src/MQDFramework.Package -c Release -p:PackageVersion=0.2.0 -o $TMP/feed` (project does not exist yet)
 Expected: FAIL ("MSB1009: Project file does not exist").
 
-- [ ] **Step 3: Implement `src/MQDFramework.Package/MQDFramework.Package.csproj`**
+- [x] **Step 3: Implement `src/MQDFramework.Package/MQDFramework.Package.csproj`**
 
 A project with no compile items: `TargetFramework` `netstandard2.0` (only so restore/pack have a TFM on any OS; nothing is compiled), `EnableDefaultCompileItems=false`, `IncludeBuildOutput=false`, `GenerateAssemblyInfo=false`, `SuppressDependenciesWhenPacking=true`, `DevelopmentDependency` unset, `NoWarn` `NU5128;NU5131` (ref assets with no matching dependency group), `PackageId` `MQDFramework`, `PackageVersion` defaults to `0.0.0` (`Condition="'$(PackageVersion)' == ''"`), `Authors` `OneAutumnMango`, `Description` one sentence ("Compile-time reference to the MQDFramework BepInEx 5 plugin and its Core library; the plugin itself ships through the GitHub and Nexus release."), `PackageTags` `bepinex;unity;modding`, `PackageLicenseFile` `LICENSE`, `PackageReadmeFile` `README.md`, `RepositoryUrl` `https://github.com/OneAutumnMango/MQDFramework`, `RepositoryType` `git`. Pack items (`Pack="true"`): the four files from `..\MQDFramework\bin\$(Configuration)\net472\` with `PackagePath="ref/net472"`, and `..\..\LICENSE` and `..\..\README.md` with `PackagePath="/"`. A `BeforeTargets="_GetPackageFiles;GenerateNuspec"` target with one `<Error>` per missing DLL/XML naming the file and saying to run `dotnet build MQDFramework.sln -c Release` first. The project is **not** added to `MQDFramework.sln` (so CI build/lint are unchanged).
 
-- [ ] **Step 4: Run the checks to verify they pass**
+- [x] **Step 4: Run the checks to verify they pass**
 
 Run:
 ```bash
@@ -114,7 +114,7 @@ bash scripts/check-nuget-consumer.sh "$TMP/feed" 0.2.0
 ```
 Expected: pack exits 0 with no warnings; both checks print `OK`. Then sabotage once and confirm the check catches it: delete `src/MQDFramework/bin/Release/net472/MQDFramework.xml` and re-pack: Expected: pack fails naming the missing file; rebuild. Also run `dotnet format MQDFramework.sln --verify-no-changes --severity warn` (exit 0).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/MQDFramework.Package scripts/check-nuget-package.sh scripts/check-nuget-consumer.sh
@@ -136,26 +136,26 @@ git commit -m "Add the MQDFramework compile-time NuGet package project and its c
 
 **Does NOT cover:** any run on GitHub (nothing is pushed); an API-key fallback (none exists by design); publishing on `workflow_dispatch` (a manual run never pushes); a prerelease/stable distinction.
 
-- [ ] **Step 1: Write the failing check**
+- [x] **Step 1: Write the failing check**
 
 No new script (PyYAML is unavailable here), so assert with `grep` after the edit: `grep -c "dotnet nuget push" .github/workflows/release.yml` is 1; `grep -c "NuGet/login@v1" .github/workflows/release.yml` is 1; the `nuget-push` job has `if:` containing `startsWith(github.ref, 'refs/tags/')` and `needs.nuget.outputs.push == 'true'`, `environment: nuget`, `permissions:` with `id-token: write` and `contents: read`; `id-token` appears nowhere else in the file; `--skip-duplicate` is present; no `secrets.` reference inside an `if:` line or a `run:` block; `NUGET_USER` is read only through `${{ secrets.NUGET_USER }}` on an `env:` mapping or the `user:` input; the string `NUGET_API_KEY` appears only as the login step output `steps.login.outputs.NUGET_API_KEY`.
 Run now: `grep -c "dotnet nuget push" .github/workflows/release.yml`
 Expected: `0` (fails the assertion).
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 Same command. Expected: `0`.
 
-- [ ] **Step 3: Implement the `nuget` job in `.github/workflows/release.yml`**
+- [x] **Step 3: Implement the `nuget` job in `.github/workflows/release.yml`**
 
 Add job `nuget` with `needs: ci`, `runs-on: ubuntu-latest` (the Windows build artifact holds the DLLs; packing is OS-independent), `permissions: contents: read`, and `outputs: push: ${{ steps.gate.outputs.push }}`. Steps: checkout; `actions/setup-dotnet@v4` 9.0.x; download the `build-output` artifact into `.`; read the plugin version exactly as the `package` job does (copy that step's logic into this job; no shared workflow); on tag runs `bash scripts/check-tag-version.sh "$REF_NAME"`; `dotnet pack src/MQDFramework.Package -c Release -p:PackageVersion="$VERSION" -o nupkg`; `bash scripts/check-nuget-package.sh nupkg/MQDFramework.$VERSION.nupkg "$VERSION"`; `bash scripts/check-nuget-consumer.sh nupkg "$VERSION"`; `actions/upload-artifact@v4` name `nuget-package` path `nupkg/*.nupkg`; then a step `id: gate` with `env: NUGET_USER: ${{ secrets.NUGET_USER }}` that writes `push=true` to `$GITHUB_OUTPUT` when the ref is a tag and `NUGET_USER` is non-empty, else `push=false`, and on a tag run with an empty `NUGET_USER` prints `::warning::NUGET_USER is not set; the package was built and checked but not pushed.`
 Add job `nuget-push`: `needs: nuget`, `if: startsWith(github.ref, 'refs/tags/') && needs.nuget.outputs.push == 'true'`, `runs-on: ubuntu-latest`, `environment: nuget`, `permissions:` `id-token: write` and `contents: read`. Steps: `actions/setup-dotnet@v4` 9.0.x; `actions/download-artifact@v4` name `nuget-package` path `nupkg`; `NuGet/login@v1` with `id: login` and `user: ${{ secrets.NUGET_USER }}` (request the key in this job, right before pushing: it lives one hour); `dotnet nuget push nupkg/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate` with step `env: NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}`. The job checks out no code and runs no repository scripts. In the `package` job, no change; the nupkg is not attached to the GitHub release (nuget.org is its home).
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 Run: `grep -c "dotnet nuget push" .github/workflows/release.yml` (expect `1`) and re-run the other `grep` assertions from Step 1 (each expected true). Then rehearse the job's commands locally (the job body, minus upload and push) with version `0.2.0` after Task 3's version bump, or with a throwaway `-p:PackageVersion=0.0.1` now: pack, `check-nuget-package.sh`, `check-nuget-consumer.sh` exit 0. Confirm no `${{ secrets` appears inside any `run:` block.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .github/workflows/release.yml
@@ -181,16 +181,16 @@ git commit -m "release.yml: pack, check and (tag + secret only) push the NuGet p
 
 **Does NOT cover:** bumping the template (Task 4); the template NuGet how-to (Task 8); Phase 3 changelog entries.
 
-- [ ] **Step 1: Write the failing check**
+- [x] **Step 1: Write the failing check**
 
 Run: `bash scripts/check-tag-version.sh 0.2.0`
 Expected: FAIL (`Tag (0.2.0) does not match FrameworkPlugin version (0.1.2)`).
 
-- [ ] **Step 2: Confirm the failure**
+- [x] **Step 2: Confirm the failure**
 
 Same command; exit code 1.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 - `FrameworkPlugin.cs`: version `0.2.0`. `CHANGELOG.md` under `## [Unreleased]` becomes `## [0.2.0] - <date of the release, filled by the user at tag time: write 2026-12-09 now and say in the report that the date must be checked at release>`, with `### Added`: "NuGet package `MQDFramework` (compile-time reference only: `ref/net472` DLLs and XML docs, no dependencies); `release.yml` packs it, checks it and pushes it through NuGet trusted publishing when `NUGET_USER` is set." and "Scripts `check-nuget-package.sh` and `check-nuget-consumer.sh`." Keep an empty `## [Unreleased]` above it.
 - New how-to `reference-the-framework-from-nuget.md` (frontmatter `title:` like its neighbours; sections: When to use it; the `PackageReference` line `<PackageReference Include="MQDFramework" Version="0.2.0" />`; why the package adds nothing to your output (`ref/` assets, no dependencies; BepInEx loads the runtime DLLs from `BepInEx/plugins/MQDFramework/`); the local override: a folder of DLLs through `MQDLibsDir` in the template; offline/local feed: `dotnet pack` output + `RestoreAdditionalProjectSources`). Add it to `docfx/how-to/toc.yml` and the how-to index.
@@ -198,7 +198,7 @@ Same command; exit code 1.
 - Other docs: replace "The framework is not on NuGet; use the loose DLLs..." with the package reference line and a pointer to the new how-to (keep the loose-DLL option for offline use); `post-release-gaps.md` NuGet row done with "Done in 0.2.0".
 - Run `bash scripts/check-tag-version.sh 0.2.0` (must now pass).
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 Run:
 ```bash
@@ -213,7 +213,7 @@ grep -rn "0\.1\.2" docfx --include=*.md | grep -v _site
 ```
 Expected: all exit 0 (metadata has the one known Core project-reference warning); the last grep lists only deliberate historical mentions (name each in the report).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/MQDFramework/FrameworkPlugin.cs CHANGELOG.md docfx
@@ -241,17 +241,17 @@ Work in `C:\msys64\home\david\mqd_modding\MQDTemplate` on a new branch: `git che
 
 **Does NOT cover:** publishing; the template package (Task 6); `--library` packing behaviour (a `--library` mod's own nupkg must still carry no dependency on MQDFramework: verified in Step 4).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Edit `scripts/check-game-refs.sh`? No: add to the snapshot test side. In `tests/Template.Tests/TemplateSnapshotTests.cs` add a `[Fact] ScaffoldReferencesFrameworkThroughPackage` using the same verifier pattern as `ScaffoldContainsNoRepoOnlyFiles` (custom directory verifier, `--name PkgRefTest`, default args) asserting on `PkgRefTest/PkgRefTest.csproj` text: contains `<PackageReference Include="MQDFramework"` (whitespace-insensitive after CSharpier reformatting: normalise runs of whitespace to one space before asserting `Include="MQDFramework" Version="$(MQDFrameworkVersion)"`), contains no `FetchMQDFramework`, no `DownloadFile`, and still contains `HintPath>$(MQDLibsDir)MQDFramework.dll`.
 Run: `dotnet test tests/Template.Tests -c Release --filter ScaffoldReferencesFrameworkThroughPackage`
 Expected: FAIL (csproj still has `FetchMQDFramework`).
 
-- [ ] **Step 2: Confirm**
+- [x] **Step 2: Confirm**
 
 Same command. Expected: FAIL on the `FetchMQDFramework` assertion.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 In `MyMod/MyMod.csproj`:
 - `MQDFrameworkVersion` default `0.2.0`; remove the default `MQDLibsDir` value (leave the property unset so `Config.Build.user.props` or `-p:MQDLibsDir=` can set it); update the explanatory comment (inside the existing `!no-tutorial` conditional blocks, keeping `<!--#if/#endif-->` balanced) to say the framework comes from NuGet and `MQDLibsDir` points at a folder of loose DLLs instead.
@@ -262,25 +262,25 @@ In `MyMod/MyMod.csproj`:
 - `.gitignore`: keep `libs/` (users may still use it with `MQDLibsDir`). Root `README.md`: replace the "first build downloads the framework DLLs" text (lines near 9, 15, 134-140, 214) with the PackageReference explanation and the `MQDLibsDir` override.
 - Run CSharpier: `dotnet tool restore && dotnet csharpier format .` (also reformats XML), then re-accept the Default and AllFlags snapshots as in the previous plan (inspect each `*.received` folder; copy the differing files over the matching `*.verified` folder; only csproj, `ci.yml`, `Plugin.cs`, mod README lines change; line endings stay as Verify writes them; `*.received/` is gitignored).
 
-- [ ] **Step 4: Verify (against a local feed, because 0.2.0 is not on nuget.org yet)**
+- [x] **Step 4: Verify (against a local feed, because 0.2.0 is not on nuget.org yet)**
 
 Run, with `$FEED` = the Task 1 feed and `export RestoreAdditionalProjectSources="$FEED"`:
 ```bash
 dotnet test tests/Template.Tests -c Release            # 4/4
-# scaffold default + all flags via --debug:custom-hive <tmp>, then in each scaffold:
+  # scaffold default + all flags via --debug:custom-hive <tmp>, then in each scaffold:
 dotnet build <Name>.sln -c Release                      # 0 warnings, 0 errors
 dotnet tool restore && dotnet csharpier check .
 bash scripts/check-template.sh <scaffold> <Name>
 bash scripts/check-game-refs.sh <scaffold> <Name>
 bash scripts/package.sh 1.0.0 dist && bash scripts/check-package.sh dist/<Name>-1.0.0-BepInEx.zip <Name>
-# real game folder
+  # real game folder
 dotnet build <Name>.sln -c Release -p:GameDir="C:\Program Files (x86)\Steam\steamapps\common\MageQuit"
-# MQDLibsDir override: copy MQDFramework*.dll/.xml from the Task 1 package (ref/net472) into $TMP/libs and build with -p:MQDLibsDir=$TMP/libs/
-# --library: dotnet pack <Name>/<Name>.csproj -o $TMP/modpack ; assert its nuspec has no MQDFramework dependency
+  # MQDLibsDir override: copy MQDFramework*.dll/.xml from the Task 1 package (ref/net472) into $TMP/libs and build with -p:MQDLibsDir=$TMP/libs/
+  # --library: dotnet pack <Name>/<Name>.csproj -o $TMP/modpack ; assert its nuspec has no MQDFramework dependency
 ```
 Expected: all exit 0; bin holds no `MQDFramework*.dll` (neither package nor override copies them: `Private=false`/`ref` assets); the `--library` nuspec has no `MQDFramework` dependency; no game DLLs anywhere. `git status` shows no `*.received`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A -- . ':!.superpowers'
@@ -302,24 +302,24 @@ git commit -m "Reference MQDFramework through PackageReference instead of downlo
 
 **Does NOT cover:** the template-from-NuGet install page (Task 8).
 
-- [ ] **Step 1: Write the failing check**
+- [x] **Step 1: Write the failing check**
 
 Run: `grep -rn "FetchMQDFramework\|downloads the framework DLLs\|libs/<version>\|caches the downloaded framework DLLs" docfx --include=*.md | grep -v _site`
 Expected: lists the stale statements (non-empty = failing).
 
-- [ ] **Step 2: Confirm**
+- [x] **Step 2: Confirm**
 
 Same command; note each hit.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Rewrite each hit: the template resolves `MQDFramework` from NuGet (`PackageReference`, restored on the first build; needs internet or a local feed); CI caches only the NuGet packages (the `libs/` cache is gone; the CI table row in `set-up-ci-for-your-mod.md` and the "keyed on the mod's csproj" text updated); `MQDLibsDir` is the override for loose DLLs. The "Change the framework version" section keeps the three places (csproj `MQDFrameworkVersion`, `[BepInDependency]`, mod README) and drops the "next build downloads that release into libs" sentence.
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 Run: the grep from Step 1 (expect no hits except deliberate ones, named in the report), then `docfx build docfx/docfx.json --warningsAsErrors` (exit 0) and `bash scripts/check-docs-theme.sh docfx/_site` (OK).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docfx
@@ -346,7 +346,7 @@ Work in the template repo on branch `nuget-publishing`.
 
 **Does NOT cover:** the template's own version number policy beyond MinVer (first release tag is chosen in the runbook); the framework pin inside the scaffold (Task 4); publishing.
 
-- [ ] **Step 1: Write the failing check**
+- [x] **Step 1: Write the failing check**
 
 Write `scripts/check-template-package.sh` (bash + python zipfile; `$1` nupkg, optional `$2` version; run from the repo root; uses `--debug:custom-hive`). Assertions:
 1. The nupkg is a zip whose nuspec has `<id>MQDModding.MQDTemplate</id>`, `<packageType name="Template"`, a license (`<license type="file">LICENSE` or `type="expression">MIT`), `<readme>README.md`, authors `OneAutumnMango`, repository url `https://github.com/OneAutumnMango/MQDTemplate`; if `$2` is given, the nuspec version equals it.
@@ -355,17 +355,17 @@ Write `scripts/check-template-package.sh` (bash + python zipfile; `$1` nupkg, op
 Run with a nonexistent file: `bash scripts/check-template-package.sh /nonexistent.nupkg`
 Expected: `FAIL:` and exit 1.
 
-- [ ] **Step 2: Confirm the real failure**
+- [x] **Step 2: Confirm the real failure**
 
 Run: `dotnet pack pack/MQDModding.MQDTemplate.csproj -c Release -o $TMP/tp`
 Expected: FAIL (project does not exist).
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `pack/MQDModding.MQDTemplate.csproj` (decisions): `TargetFramework` `netstandard2.0`; `PackageType` `Template`; `PackageId` `MQDModding.MQDTemplate`; `Title` `MQDFramework Mod template`; `Description` (the template.json description text); `Authors` `OneAutumnMango`; `PackageTags` `dotnet-new;template;bepinex;unity;modding;mqd`; `PackageLicenseFile` `LICENSE`; `PackageReadmeFile` `README.md`; `RepositoryUrl` `https://github.com/OneAutumnMango/MQDTemplate`; `IncludeBuildOutput` false; `IncludeContentInPack` true; `ContentTargetFolders` `content`; `EnableDefaultItems` false; `NoWarn` `NU5128;NU5110;NU5111`; `MinVer` 6.0.0 PackageReference `PrivateAssets="all"` with `MinVerTagPrefix` empty. Content: `<Content Include="..\**\*" Exclude="..\.git\**;..\.superpowers\**;..\tests\**;..\pack\**;..\libs\**;..\dist\**;..\**\bin\**;..\**\obj\**;..\LICENSE;..\README.md;..\.github\workflows\template-test.yml;..\.github\workflows\publish.yml;..\scripts\check-template.sh;..\scripts\check-game-refs.sh;..\scripts\check-template-package.sh;..\*.nupkg" PackagePath="content\%(RecursiveDir)%(Filename)%(Extension)" />` plus `LICENSE` and `README.md` packed at `/`. MSBuild globs include dot-files; verify `.template.config`, `.config`, `.github`, `.gitignore`, `.gitattributes` are in the nupkg. `Config.Build.user.props` (the gitignored per-machine copy) must also be excluded. Add the same repo-only exclusions to `scripts/check-template-package.sh` as the assertions above (it is the guard against drift between this Exclude list and `template.json`).
 `LICENSE`: MIT text with `Copyright (c) 2026 MQDFramework contributors`. `template.json`: add `"pack/**"` and `"LICENSE"` to `sources.exclude`. Extend the existing `ScaffoldContainsNoRepoOnlyFiles` offenders list with `pack/` prefix and `LICENSE`.
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 Run:
 ```bash
@@ -376,7 +376,7 @@ dotnet new install . --debug:custom-hive "$TMP/hive"                 # source in
 ```
 Expected: all exit 0; the packed version is a MinVer preview version (no tag yet, for example `0.0.0-preview.0.N`); the nupkg listing contains no entry from the forbidden list. Sabotage once: add a stray `tests/x.txt` entry path to the pack Include and confirm the check fails, then revert.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add pack LICENSE scripts/check-template-package.sh .template.config/template.json tests/Template.Tests/TemplateSnapshotTests.cs .gitattributes
@@ -399,25 +399,25 @@ git commit -m "Add the MQDModding.MQDTemplate package project (MinVer) and its p
 
 **Does NOT cover:** any run on GitHub; publishing on `workflow_dispatch`; an API-key fallback (none exists by design).
 
-- [ ] **Step 1: Write the failing check**
+- [x] **Step 1: Write the failing check**
 
 Run: `grep -c "dotnet nuget push" .github/workflows/publish.yml`
 Expected: FAIL ("No such file"). After implementation the assertions are: exactly one `dotnet nuget push`, in a `push` job that `needs` both `test` and `pack`, with `if:` containing `startsWith(github.ref, 'refs/tags/')` and `needs.pack.outputs.push == 'true'`, `environment: nuget`, `permissions` `id-token: write` and `contents: read` (and `id-token` nowhere else in the file), exactly one `NuGet/login@v1`, `--skip-duplicate` present, `fetch-depth: 0` in the pack job, no `secrets.` reference inside an `if:` line or a `run:` block.
 
-- [ ] **Step 2: Confirm**
+- [x] **Step 2: Confirm**
 
 Same command. Expected: error, file missing.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 `template-test.yml`: add `workflow_call:` to `on:`; add job `package` (ubuntu, `fetch-depth: 0` checkout, setup-dotnet 9.0.x, `dotnet pack pack/MQDModding.MQDTemplate.csproj -c Release -o nupkg`, `bash scripts/check-template-package.sh nupkg/MQDModding.MQDTemplate.*.nupkg`; upload artifact `template-package`). `permissions: contents: read` stays.
 `publish.yml`: `on: push: tags: ['?*.?*.?*']` and `workflow_dispatch`; `permissions: contents: read`; job `test` = `uses: ./.github/workflows/template-test.yml` (snapshots, scaffold and package jobs run before anything is pushed); job `pack` (`needs: test`, ubuntu, `permissions: contents: read`, `fetch-depth: 0`, `outputs: push`): `dotnet pack` to `nupkg`, `check-template-package.sh nupkg/MQDModding.MQDTemplate.$TAG.nupkg "$TAG"` on tag runs (`TAG` = `github.ref_name`), upload artifact `template-package`, and a gate step exactly like Task 2's (`push=true` only on a tag with `NUGET_USER` non-empty; warning otherwise); job `push` (`needs: [test, pack]`, `if` as in Task 2 using `needs.pack.outputs.push`, `environment: nuget`, `permissions` `id-token: write` and `contents: read`): download artifact `template-package`, `NuGet/login@v1` (`id: login`, `user: ${{ secrets.NUGET_USER }}`), `dotnet nuget push nupkg/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate` with `NUGET_API_KEY` taken from `steps.login.outputs.NUGET_API_KEY` through the step's `env:`. The push job is in `publish.yml` itself (not in a called workflow) because the nuget.org policy matches this file name. A manual run packs and checks but never pushes.
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 Run the Step 1 assertions as `grep` commands; rehearse the `package` job commands locally (pack, check); confirm no `${{ secrets` inside a `run:` block; confirm the file is valid YAML with `python -c "import yaml"` if PyYAML is available, else by running `dotnet new` free check: `git diff --check` only. Report which method was used.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add .github/workflows/publish.yml .github/workflows/template-test.yml
@@ -441,24 +441,24 @@ git commit -m "Add publish.yml (tests first, push only on tag via trusted publis
 
 **Does NOT cover:** any claim that the packages exist on nuget.org (the docs say what the commands do once the packages are published; the status page records that nothing has run on GitHub yet); screenshots.
 
-- [ ] **Step 1: Write the failing check**
+- [x] **Step 1: Write the failing check**
 
 Run: `grep -rn "dotnet new install MQDModding.MQDTemplate" docfx ../MQDTemplate/README.md --include=*.md | grep -v _site`
 Expected: no hits (failing).
 
-- [ ] **Step 2: Confirm**
+- [x] **Step 2: Confirm**
 
 Same command; empty output.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Write the pages with exact commands: `dotnet new install MQDModding.MQDTemplate` (and `dotnet new install MQDModding.MQDTemplate::<version>`), update with `dotnet new install MQDModding.MQDTemplate` again, uninstall `dotnet new uninstall MQDModding.MQDTemplate`, the short-name clash note (`dotnet new list mqd-mod` must show one row; exit 103 explanation kept from the tutorial), and the clone fallback unchanged. State in the status page: "NuGet publishing (framework 0.2.0 package, template package): workflows written and rehearsed locally with a local feed; not yet run on GitHub; the first push needs the nuget.org trusted publishing policy, the `NUGET_USER` secret and the `nuget` environment."
 
-- [ ] **Step 4: Verify**
+- [x] **Step 4: Verify**
 
 Run (framework repo): `docfx build docfx/docfx.json --warningsAsErrors` (exit 0), `bash scripts/check-docs-theme.sh docfx/_site` (OK); Step 1 grep now lists the new pages and README. In the template repo: `dotnet test tests/Template.Tests -c Release` still passes (README is excluded from scaffolds).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 Framework repo: `git add docfx && git commit -m "Docs: install the template from NuGet; release how-to and status updated"`. Template repo: `git add README.md && git commit -m "README: install from NuGet, releasing the template"`.
 
@@ -476,31 +476,31 @@ Framework repo: `git add docfx && git commit -m "Docs: install the template from
 
 **Does NOT cover:** GitHub Actions, nuget.org, in-game runs.
 
-- [ ] **Step 1: Run the whole chain from clean clones**
+- [x] **Step 1: Run the whole chain from clean clones**
 
 From fresh `git clone` of each repo's current state into temp dirs (framework `main` working tree committed; template branch `nuget-publishing`), with a temp local feed `$FEED` and `--debug:custom-hive`:
 ```bash
-# framework
+  # framework
 dotnet build MQDFramework.sln -c Release
 dotnet test tests/MQDFramework.Tests -c Release --no-build
 dotnet pack src/MQDFramework.Package -c Release -p:PackageVersion=0.2.0 -o "$FEED"
 bash scripts/check-nuget-package.sh "$FEED/MQDFramework.0.2.0.nupkg" 0.2.0
 bash scripts/check-nuget-consumer.sh "$FEED" 0.2.0
 bash scripts/check-tag-version.sh 0.2.0
-# template
+  # template
 dotnet test tests/Template.Tests -c Release
 dotnet pack pack/MQDModding.MQDTemplate.csproj -c Release -o "$TP"
 bash scripts/check-template-package.sh "$TP"/*.nupkg
-# install the template package, scaffold default + all flags, build with RestoreAdditionalProjectSources="$FEED"
-# check-template.sh, check-game-refs.sh, package.sh + check-package.sh, csharpier check, real MageQuit GameDir build
+  # install the template package, scaffold default + all flags, build with RestoreAdditionalProjectSources="$FEED"
+  # check-template.sh, check-game-refs.sh, package.sh + check-package.sh, csharpier check, real MageQuit GameDir build
 ```
 Expected: every command exits 0; scaffolds build 0 warnings/0 errors; no game DLLs in any scaffold, zip or nupkg; the framework nupkg has no dependencies; neither repo has untracked build artefacts (`git status` clean apart from ignored files); nothing was pushed (`git log origin/main..` shows only local commits; no tags created: `git tag` unchanged).
 
-- [ ] **Step 2: Record results**
+- [x] **Step 2: Record results**
 
 Write the report: commands, exit codes, nupkg file lists (both), the list of things not verifiable here (GitHub Actions runs, nuget.org indexing, push, the trusted publishing policies, `NUGET_USER`, the `nuget` environment, tag-triggered OIDC login).
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 Nothing to commit (report is under the gitignored `.superpowers/`).
 
