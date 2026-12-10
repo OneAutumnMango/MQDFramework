@@ -23,7 +23,7 @@ Install the template from NuGet, where it is published as the package `MQDModdin
 dotnet new install MQDModding.MQDTemplate
 ```
 
-Check: the output of `dotnet new install` lists `MQDFramework Mod` with the short name `mqd-mod`. `dotnet new list mqd-mod` shows one row. Installing a specific version, updating and uninstalling are in [Install the template from NuGet](../how-to/install-the-template-from-nuget.md). The package is published when the template repository's `publish.yml` workflow runs on a version tag; if the command reports that the package was not found, it has not been published yet, so use the clone instead.
+Check: the output of `dotnet new install` lists `MQDFramework Mod` with the short name `mqd-mod`. `dotnet new list mqd-mod` shows one row. Installing a specific version, updating and uninstalling are in [Install the template from NuGet](../how-to/install-the-template-from-nuget.md). The package is published when the template repository's `publish.yml` workflow runs on a version tag (version 0.1.0 was published on 2026-12-10). Without nuget.org access, use the clone instead.
 
 **Fallback: install from a clone.** `dotnet new` cannot install straight from a Git URL, so clone the template repository (https://github.com/OneAutumnMango/MQDTemplate) and install the folder. Keep the clone where it is: `dotnet new` reads the template from that folder.
 

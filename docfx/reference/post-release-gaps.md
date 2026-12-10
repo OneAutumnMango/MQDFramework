@@ -25,7 +25,7 @@ Keep the page current: when a row is done, move it to the short Done table below
 
 | Gap | Outcome |
 | --- | --- |
-| NuGet package for Core | Done in 0.2.0: `release.yml` packs, checks and (on a tag, with `NUGET_USER` set) pushes the `MQDModding.MQDFramework` package (compile-time reference only); see [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md). |
+| NuGet package for Core | Done in 0.2.0: `release.yml` packs, checks and (on a tag, with `NUGET_USER` set) pushes the `MQDModding.MQDFramework` package (compile-time reference only). It ran on GitHub for the tag `0.2.0` on 2026-12-10 and the package is on nuget.org, together with the template package `MQDModding.MQDTemplate` 0.1.0; see [Status and known issues](status-and-known-issues.md) and [Reference the framework from NuGet](../how-to/reference-the-framework-from-nuget.md). |
 
 ## Parked ideas from MQDAPI (not planned)
 

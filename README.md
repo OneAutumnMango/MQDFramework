@@ -13,7 +13,7 @@ dotnet new install MQDModding.MQDTemplate
 dotnet new mqd-mod --name CoolMod --guid com.yourname.coolmod --modDescription "Adds cool things to the game."
 ```
 
-If the install reports that the package was not found, it has not been published yet: install from a clone instead (this needs git):
+Without access to nuget.org, install from a clone instead (this needs git):
 
 ```powershell
 git clone https://github.com/OneAutumnMango/MQDTemplate.git

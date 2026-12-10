@@ -10,7 +10,7 @@ Compile a mod against the framework with a `PackageReference` instead of loose D
 
 Use the package when you write a mod project by hand and want NuGet to supply the framework assemblies to the compiler. A mod made from the template already contains this reference (see [Make a mod from the template](../tutorials/mod-from-template.md)); for a hand-written project the package is the alternative to the loose-DLL references in [Write your first mod from scratch](../tutorials/first-mod.md).
 
-The package exists once the release workflow has pushed it for a version; the workflow is written but has not yet run on GitHub (see [Status and known issues](../reference/status-and-known-issues.md)). Until then, use the loose DLLs or the local feed described below; a restore that cannot find the package fails with `NU1101: Unable to find package MQDModding.MQDFramework`.
+The release workflow pushes the package to nuget.org for each version tag; version 0.2.0 was published on 2026-12-10 (see [Status and known issues](../reference/status-and-known-issues.md)). A restore for a version that does not exist, or one that cannot reach nuget.org, fails with `NU1101: Unable to find package MQDModding.MQDFramework`; in that case use the loose DLLs or the local feed described below.
 
 ## Add the reference
 

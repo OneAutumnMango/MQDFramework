@@ -6,7 +6,7 @@ title: Install the template from NuGet
 
 Install the `MQDTemplate` project template as the NuGet package `MQDModding.MQDTemplate`, update it, remove it, or fall back to installing it from a clone of the template repository.
 
-The package is published by the template repository's `publish.yml` workflow when a version tag is pushed. As of this page the package has not been published and the workflow has not run on GitHub (see [Status and known issues](../reference/status-and-known-issues.md)), so the commands below work once the first version is on nuget.org. Until then, use [the clone fallback](#install-from-a-clone).
+The package is published by the template repository's `publish.yml` workflow when a version tag is pushed. Version 0.1.0 was published on 2026-12-10 (see [Status and known issues](../reference/status-and-known-issues.md)). If you cannot reach nuget.org, use [the clone fallback](#install-from-a-clone).
 
 ## Prerequisites
 

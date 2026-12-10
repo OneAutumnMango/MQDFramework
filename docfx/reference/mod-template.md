@@ -131,7 +131,7 @@ Keep the plugin GUID and the mod name the same between builds, and release resou
 ## Continuous integration
 
 The scaffold includes two GitHub Actions workflows in `.github/workflows/`. They use only the default
-`GITHUB_TOKEN`; no secrets are needed. On GitHub, `ci.yml` and `template-test.yml` passed in this repository before the 2026-12-09 changes; the new `snapshots` job, the CSharpier steps and the flag scaffold have not run on GitHub yet, and `release.yml` has not yet run on a real tag.
+`GITHUB_TOKEN`; no secrets are needed. On GitHub, the template's CI ran for the first time on 2026-12-10 in pull request 1 (`build`, `snapshots` and `scaffold` on Ubuntu and Windows, and `package`) and found two Linux-only defects, both fixed before the release (see [Status and known issues](status-and-known-issues.md)). The template was then published as `MQDModding.MQDTemplate` 0.1.0 by `publish.yml`. The scaffold's `release.yml` has not yet published a GitHub release for a real mod tag.
 
 - **`ci.yml`** runs on every push to `main` or `master`, every pull request and on demand. It checks the code format
   with CSharpier (`dotnet tool restore` then `dotnet csharpier check .`), builds the solution in Release,
