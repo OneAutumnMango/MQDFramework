@@ -24,6 +24,8 @@ Change a mod so that a hot reload leaves nothing of the old build behind.
 9. Put one-time initialization in `Awake`, because `Awake` runs again for every reload.
 10. Prefer `OnBeforeCleanup` over declaring your own `OnDestroy`.
 
+Cleanup also unloads the asset bundles you loaded through `Bundles` and removes the content ids you registered with `RegisterContent`; see [Load asset bundles](load-asset-bundles.md) and [Use the content registry](use-the-content-registry.md). Because bundles are unloaded with `Unload(true)`, do not keep references to assets loaded from them across a reload.
+
 ## Unsubscribe from ModManager events
 
 If you subscribe to `ModManager.ModRegistered` or `ModManager.ModUnregistered` (see [Registration events](../reference/modules-and-mods.md#registration-events)), unsubscribe in `OnBeforeCleanup`, like any other event in step 4. The manager lives as long as the framework and does not remove handlers. A handler left by an old build stays subscribed, keeps firing after the reload and keeps the old build's objects alive.

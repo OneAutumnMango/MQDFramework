@@ -4,7 +4,7 @@ title: Run the manual in-game checks
 
 # Run the manual in-game checks
 
-Run the checklist M1 to M12 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the unit tests cannot (see [Run the unit tests and the lint check](run-unit-tests.md)): the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch> and the config binding. CI cannot run them either, because they need a game.
+Run the checklist M1 to M13 (and M3b) against a real game with BepInEx 5 installed, then record each result. These checks cover what the unit tests cannot (see [Run the unit tests and the lint check](run-unit-tests.md)): the overlay, UI components, log panel, hot reload, scene dumps, <xref:MQDFramework.Patching.SafePatch>, asset bundle loading and the config binding. CI cannot run them either, because they need a game.
 
 | Check | What it verifies |
 | --- | --- |
@@ -21,12 +21,14 @@ Run the checklist M1 to M12 (and M3b) against a real game with BepInEx 5 install
 | M10 | `SafePatch` isolates a bad patch |
 | M11 | Startup logs the game and Unity version; `GameVersion.Check` warns once on mismatch |
 | M12 | The Installed Plugins entry lists plugins and Refresh rebuilds the list without error |
+| M13 | A bundle loads, and it and its content entry are released on hot reload |
 
 ## Prerequisites
 
 - A game you may modify, with BepInEx 5 installed (see [Install BepInEx and the framework](install-framework.md)).
 - The framework: either a release zip (see [Install BepInEx and the framework](install-framework.md)) or the framework source (see [Compatibility](../reference/compatibility.md) for the tool versions).
-- For M6 and M7 only: ScriptEngine and the sample mod set up as described in [Set up hot reload](set-up-hot-reload.md), including the framework DLLs in `BepInEx/core` and the `.pdb` next to the sample.
+- For M6, M7 and M13 only: ScriptEngine and the sample mod set up as described in [Set up hot reload](set-up-hot-reload.md), including the framework DLLs in `BepInEx/core` and the `.pdb` next to the sample.
+- For M13 only: a small asset bundle built in the game's Unity version (see [Load asset bundles](load-asset-bundles.md#build-a-bundle-in-the-unity-editor)) that contains at least one asset, saved as `SampleMod.bundle` next to `SampleMod.dll` in `BepInEx/scripts`.
 
 ## Prepare the game
 
@@ -42,10 +44,10 @@ Use this for M1, M2, M11 and M12, and for any check that does not need the sampl
 
 ### From source
 
-Use this for all checks, including the ones that use `samples/SampleMod` (M6, M7 and M10).
+Use this for all checks, including the ones that use `samples/SampleMod` (M6, M7, M10 and M13).
 
 1. Copy `Directory.Build.props.user.example` to `Directory.Build.props.user` and set `DeployDir` to the game's `BepInEx/plugins` folder (the folder must already exist). Each build then copies `MQDFramework.dll` and `MQDFramework.Core.dll` there. See [Deploy the framework automatically](deploy-automatically.md).
-2. For M6 and M7, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (`ToggleKey`, see [Settings](../reference/settings.md)), change one of them first. How long ScriptEngine waits before applying a rebuilt DLL is in [Set up hot reload](set-up-hot-reload.md).
+2. For M6, M7 and M13, follow [Set up hot reload](set-up-hot-reload.md) and deploy `samples/SampleMod` to `BepInEx/scripts` with `ScriptsDeployDir`. If ScriptEngine's `ReloadKey` clashes with the overlay key (`ToggleKey`, see [Settings](../reference/settings.md)), change one of them first. How long ScriptEngine waits before applying a rebuilt DLL is in [Set up hot reload](set-up-hot-reload.md).
 3. Build with `dotnet build MQDFramework.sln -c Release` and launch the game.
 
 ## Run the checks
@@ -134,6 +136,18 @@ For each check, follow the steps, compare with the expected result, and then [re
 1. Open the overlay. The "Installed Plugins" section lists `MQDFramework` with its version and GUID (`MQDFramework vX.Y.Z (guid)`), plus every other installed plugin, sorted by name.
 2. Press Refresh. No error row appears in the section, the log has no `Could not build the plugin list` line, and the list is still shown.
 3. Optional observation: load a plugin after startup, for example by reloading a mod with ScriptEngine (see [Set up hot reload](set-up-hot-reload.md)), then press Refresh again and note whether that plugin appears. Record the answer (appeared or did not appear) with the result. It is not a pass criterion: the list shows what is in `Chainloader.PluginInfos`, so a plugin loaded later appears only if BepInEx registered it there (see [Overlay and UI](../reference/overlay-and-ui.md#installed-plugins-entry)).
+
+### M13: asset bundle and content registry
+
+The sample mod demonstrates the content registry and the bundle loader (<xref:MQDFramework.Assets.BundleLoader>) from `OnEnable` so that the Awake snippet in the documentation stays unchanged; real mods register from `Awake`. Neither has an in-game result yet, so this check is `NOT RUN` until you record it. Use the prerequisites above: `SampleMod.bundle` next to `SampleMod.dll`, containing at least one asset.
+
+1. Start the game. `LogOutput.log` contains `Sample bundle loaded: <n> assets` and `Content 'sample:thing' owner: <the plugin GUID>` (`com.mqdframework.samplemod`), once each.
+2. Reload by rebuilding SampleMod (see [Set up hot reload](set-up-hot-reload.md)). The log contains exactly one new `Sample bundle loaded` line, and Unity logs no error about a bundle that is already loaded. Note which reload order happened. The line `Asset bundle '<path>' of an earlier build (generation <n>) of this plugin was unloaded; generation <m> took it over.` appears only if the new build loaded the bundle before the old build was destroyed (ScriptEngine adds the new plugin, so its `Awake` and `OnEnable` run, while the old plugin's `Destroy` is deferred). Its absence is not a failure; it means the old build was destroyed first. Record which order you saw.
+3. Repeat the reload five times. The log shows no error, each reload adds exactly one `Sample bundle loaded` line, and the `Content 'sample:thing' owner:` line is the same every time.
+4. Observation: while the game runs, rebuild SampleMod with a changed `SampleMod.bundle` (replace the file as part of the build or by hand) and note whether Unity keeps the bundle file locked, so that the copy fails or the old bundle stays in use. This is not a pass criterion; record what you saw.
+5. Remove `SampleMod.bundle` from `BepInEx/scripts` and reload. The log contains `No SampleMod.bundle next to the plugin; skipping the bundle demo`, and Unity's log shows no leaked-bundle error (for example, a message that an asset bundle was not unloaded).
+
+Record `PASS`, `FAIL` with notes, or `NOT RUN`, and the reload order seen in step 2.
 
 ## Record the results
 

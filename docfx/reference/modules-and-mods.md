@@ -86,26 +86,33 @@ The default `RemovePatches` calls `UnpatchSelf()`, which removes every patch mad
 | `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Reading `Modules` before `RegisterMod` leaves a standalone registry that the framework does not list. In that case `RegisterMod` logs a warning (`Modules was used before RegisterMod; '<name>' keeps its own module registry, which the framework does not list.`), provided the framework's `ModManager` is available and the name is not taken by another mod. Never `null`. |
 | `Harmony` | The plugin's Harmony instance, created on first use. Patches made with it are removed on destroy. |
 | `CreateOwnedObject(name)` | Creates a game object that is destroyed on destroy. |
+| `Bundles` | The plugin's <xref:MQDFramework.Assets.BundleLoader>, created on first use. Every bundle loaded through it is unloaded with `Unload(true)` on destroy (see [Load asset bundles](../how-to/load-asset-bundles.md)). Not run in a game yet. |
+| `RegisterContent(contentId)` | Claims a content id in `FrameworkPlugin.Content` for this build; returns `true` when this build owns it afterwards. The id is removed on destroy (see [Use the content registry](../how-to/use-the-content-registry.md)). Not run in a game yet. |
 | `OnBeforeCleanup()` | Virtual; called first during cleanup. Exceptions are logged. |
 
 ### Cleanup
 
-Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden component that `RegisterMod`, `Modules`, `Harmony` and `CreateOwnedObject` add to the plugin's game object the first time any of them is used. Each step runs on its own; a failure is logged and does not skip the later steps.
+Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden component that `RegisterMod`, `RegisterContent`, `Modules`, `Harmony`, `Bundles` and `CreateOwnedObject` add to the plugin's game object the first time any of them is used. Each step runs on its own; a failure is logged and does not skip the later steps.
 
 | Order | Step name in the log | Action |
 | --- | --- | --- |
 | 1 | `OnBeforeCleanup` | Calls `OnBeforeCleanup()`. |
 | 2 | `unloading modules` | Calls `UnloadAll` on the mod's `ModuleManager`. |
 | 3 | `removing Harmony patches` | Calls `UnpatchSelf` on the instance from the `Harmony` property. |
-| 4 | `destroying owned objects` | Destroys the objects created with `CreateOwnedObject`. |
-| 5 | `unregistering from the mod manager` | Calls `UnregisterMod`, only if the registered `ModuleManager` is still the one this instance registered. |
-| 6 | `unregistering from the overlay` | Removes the overlay entry, only if the overlay owner recorded for the name is still this instance and the entry's draw callback is still this instance's. |
+| 4 | `destroying owned objects` | Passes the objects created with `CreateOwnedObject` to `Destroy`; Unity removes them at the end of the frame. |
+| 5 | `unloading asset bundles` | Calls `UnloadAll(true)` on the `Bundles` loader, so the assets loaded from the bundles are destroyed with them. Bundles that a newer build took over are left alone. |
+| 6 | `removing content` | Removes the content ids this build registered (`RemoveGeneration` with the plugin GUID and this build's generation); entries a newer build took over stay. |
+| 7 | `unregistering from the mod manager` | Calls `UnregisterMod`, only if the registered `ModuleManager` is still the one this instance registered. |
+| 8 | `unregistering from the overlay` | Removes the overlay entry, only if the overlay owner recorded for the name is still this instance and the entry's draw callback is still this instance's. |
 
 ### Log messages
 
 | Situation | Level | Text |
 | --- | --- | --- |
 | A cleanup step threw | Error | `Cleanup step '<step>' failed: <exception>` |
+| `RegisterContent` took over a content id of an earlier build of the same plugin (`Replaced`) | Info | `took over content '<id>' of an earlier build of this plugin.` |
+| The content id is held by another mod | Error | `content id already registered by another mod: <id> (owner: <guid>)` |
+| A bundle of an earlier build of the same plugin was unloaded and taken over | Info | `Asset bundle '<source>' of an earlier build (generation <n>) of this plugin was unloaded; generation <m> took it over.` |
 | `RegisterMod` took over the registration of an earlier build of the same plugin (`Replaced`) | Info | `'<name>' took over the registration of an earlier build of this plugin; its modules were unloaded.` |
 | The mod name is held by a mod with a different GUID (`NameTaken`) | Error | `mod name already registered by another mod: <name>` |
 | The overlay entry of that name belongs to another mod | Error | `mod name already registered by another mod (overlay): <name>` |

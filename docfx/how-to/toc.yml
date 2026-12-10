@@ -16,6 +16,10 @@
   href: set-up-hot-reload.md
 - name: Make a mod reload-safe
   href: make-a-mod-reload-safe.md
+- name: Load asset bundles
+  href: load-asset-bundles.md
+- name: Use the content registry
+  href: use-the-content-registry.md
 - name: Find objects in the running game
   href: find-objects.md
 - name: Dump the scene hierarchy

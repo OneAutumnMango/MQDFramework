@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+### Added
+
+- `ContentRegistry` and `ContentRegistration` (Core): record which mod owns which content id, with per-generation takeover and cleanup.
+- `BundleLoader` (plugin): load asset bundles from a file, a stream or an embedded resource, load assets from them, and unload them again; an older build's bundle is taken over by a newer build of the same mod. Not yet run in a game.
+- `ReloadableMod.RegisterContent` and `ReloadableMod.Bundles`: the content ids and bundles of a build are removed on cleanup.
+- How-tos "Load asset bundles" and "Use the content registry".
+- Manual check M13 (asset bundle and content registry), `NOT RUN` until it is run in a game.
+- `SampleMod` demonstrates content registration and an optional `SampleMod.bundle`.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

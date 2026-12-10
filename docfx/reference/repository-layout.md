@@ -10,6 +10,8 @@ title: Repository layout
 | --- | --- |
 | `src/MQDFramework.Core` | The Unity-free library (`netstandard2.0` and `net472`). |
 | `src/MQDFramework` | The BepInEx plugin (`net472`, GUID `com.mqdframework.core`). |
+| `src/MQDFramework.Core/Content` | The `ContentRegistry` and its `ContentRegistration` result (Unity-free; ids and owners only). |
+| `src/MQDFramework/Assets` | The `BundleLoader` that loads and unloads Unity asset bundles (plugin only). |
 | `src/MQDFramework.Game` | The placeholder for game-specific code (`net472`); only <xref:MQDFramework.Game.IGameBridge> and <xref:MQDFramework.Game.GameBridge>, with no members. |
 | `src/MQDFramework.Package` | The NuGet package project (package ID `MQDModding.MQDFramework`). It compiles nothing: it packs the Release output of `src/MQDFramework` as `ref/net472` assets with no dependencies. Build the solution first. |
 | `samples/SampleMod` | An example mod, compiled with the solution and included into the documentation. |
