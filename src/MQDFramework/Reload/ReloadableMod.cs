@@ -318,7 +318,7 @@ namespace MQDFramework.Reload
                 }
                 else if (_modules != registered)
                 {
-                    Logger.LogWarning($"Modules was used before RegisterMod; '{name}' keeps its own module registry, which the framework does not list.");
+                    Logger.LogWarning($"Modules was used before RegisterMod; '{name}' keeps its own module registry, which the framework does not list. Call RegisterMod before you read Modules (for example first thing in Awake) to have the framework list it.");
                 }
             }
             catch (Exception ex)

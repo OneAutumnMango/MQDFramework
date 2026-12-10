@@ -8,10 +8,26 @@ namespace MQDFramework.UI
     /// Reads and restores the depth of Unity's IMGUI layout group stack, so that a draw callback that throws
     /// while it has layout groups open cannot unbalance the rest of the window. Uses reflection on Unity internals
     /// (resolved once, never throws); when they are not available the guard reports so and does nothing.
+    /// It only closes the vertical and scroll groups it can see on the layout stack: groups opened with
+    /// <c>GUILayout.BeginArea</c> or <c>GUI.BeginGroup</c> are not repaired, and a callback that closes more groups than
+    /// it opened is not detected.
     /// </summary>
     internal static class LayoutGuard
     {
-        private const int MaxClosedGroups = 64;
+        /// <summary>The outcome of <see cref="Restore"/>.</summary>
+        internal enum RestoreResult
+        {
+            /// <summary>The layout stack is back at the requested depth.</summary>
+            Restored,
+
+            /// <summary>The depth could not be read or restored (Unity internals not found or not usable).</summary>
+            Unsupported,
+
+            /// <summary>More groups were open than the guard is willing to close; it gave up.</summary>
+            DepthCapReached,
+        }
+
+        internal const int MaxClosedGroups = 64;
         private const string ScrollGroupTypeName = "GUIScrollGroup";
 
         private static bool _resolved;
@@ -37,14 +53,14 @@ namespace MQDFramework.UI
         /// Closes layout groups that are still open above <paramref name="depth"/>.
         /// </summary>
         /// <param name="depth">A value previously returned by <see cref="Depth"/>.</param>
-        /// <returns><c>false</c> if the depth could not be read or restored; otherwise <c>true</c>.</returns>
-        internal static bool Restore(int depth)
+        /// <returns>Whether the stack was restored, could not be read or restored, or the group cap was hit.</returns>
+        internal static RestoreResult Restore(int depth)
         {
             try
             {
                 if (depth < 0)
                 {
-                    return false;
+                    return RestoreResult.Unsupported;
                 }
 
                 for (var i = 0; i < MaxClosedGroups; i++)
@@ -53,12 +69,12 @@ namespace MQDFramework.UI
                     var stack = GetStack(cache);
                     if (stack == null)
                     {
-                        return false;
+                        return RestoreResult.Unsupported;
                     }
 
                     if (stack.Count <= depth)
                     {
-                        return true;
+                        return RestoreResult.Restored;
                     }
 
                     var top = _topLevelField != null ? _topLevelField.GetValue(cache) : null;
@@ -72,11 +88,11 @@ namespace MQDFramework.UI
                     }
                 }
 
-                return false;
+                return RestoreResult.DepthCapReached;
             }
             catch
             {
-                return false;
+                return RestoreResult.Unsupported;
             }
         }
 

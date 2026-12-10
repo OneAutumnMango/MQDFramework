@@ -14,7 +14,14 @@ namespace MQDFramework.UI
     {
         private const int WindowId = 0x4D5144;
         private const string LogSectionName = "Log";
-        private const string OverlayErrorKey = "MQDFramework.Overlay";
+
+        // Error-limiter keys of the framework itself start with a control character, which a mod name cannot
+        // reasonably contain, so a mod called "Log" or "MQDFramework.Overlay" cannot share a limiter slot with them.
+        private const string OverlayErrorKey = "\u0001MQDFramework.Overlay";
+        private const string LogErrorKey = "\u0001Log";
+
+        /// <summary>IMGUI draws lower depths on top, so this keeps the overlay in front of the game's own OnGUI code.</summary>
+        private const int OverlayGuiDepth = -1000;
 
         /// <summary>Height reserved for the window title bar and padding when sizing the scroll view.</summary>
         private const float ChromeHeight = 30f;
@@ -35,6 +42,7 @@ namespace MQDFramework.UI
         private float _maxHeight;
         private bool _logExpanded;
         private bool _warnedNoLayoutRecovery;
+        private bool _warnedLayoutCap;
         private IReadOnlyList<ModUIEntry> _mods;
 
         /// <summary>Gets a value indicating whether the overlay window is currently shown.</summary>
@@ -92,6 +100,7 @@ namespace MQDFramework.UI
         {
             try
             {
+                GUI.depth = OverlayGuiDepth;
                 var settings = FrameworkPlugin.Settings;
                 var registry = FrameworkPlugin.UIRegistry;
                 if (!_visible || settings == null || registry == null || FrameworkPlugin.LogBuffer == null)
@@ -113,6 +122,12 @@ namespace MQDFramework.UI
 
                 _rect = GUILayout.Window(WindowId, _rect, DrawWindow, "MQDFramework", GUILayout.Width(settings.WindowWidth));
                 KeepOnScreen();
+            }
+            catch (ExitGUIException)
+            {
+                // Unity uses this to abandon the current OnGUI call (for example after a callback opened a modal
+                // dialog); it is not an error and the engine expects it to propagate.
+                throw;
             }
             catch (Exception ex)
             {
@@ -238,7 +253,7 @@ namespace MQDFramework.UI
                         UIComponents.Label(entry.Description, StyleManager.Grey);
                     }
 
-                    DrawGuarded(name, entry.Draw);
+                    DrawGuarded(name, name, entry.Draw);
                 }
 
                 if (clicked)
@@ -261,7 +276,7 @@ namespace MQDFramework.UI
                 var clicked = GUILayout.Button(HeaderText(LogSectionName, expanded, true), StyleManager.SectionHeader);
                 if (expanded)
                 {
-                    DrawGuarded(LogSectionName, LogPanel.Draw);
+                    DrawGuarded(LogSectionName, LogErrorKey, LogPanel.Draw);
                 }
 
                 if (clicked)
@@ -278,9 +293,10 @@ namespace MQDFramework.UI
         /// <summary>
         /// Runs a draw callback in its own layout group. A throwing callback is replaced by a red error row and logged
         /// at most once per second per name; layout groups the callback left open are closed (see <see cref="LayoutGuard"/>)
-        /// and the group opened here is always closed, so the rest of the window keeps working.
+        /// and the group opened here is always closed, so the rest of the window keeps working. An
+        /// <see cref="ExitGUIException"/> is not an error: the layout is restored and the exception is rethrown, as Unity expects.
         /// </summary>
-        private void DrawGuarded(string name, Action draw)
+        private void DrawGuarded(string name, string errorKey, Action draw)
         {
             GUILayout.BeginVertical();
             var depth = LayoutGuard.Depth();
@@ -292,9 +308,16 @@ namespace MQDFramework.UI
             {
                 // Close groups the callback left open before drawing the error row and before the finally below
                 // closes the group opened above; otherwise every outer End* call would be off by one.
-                if (!LayoutGuard.Restore(depth))
+                var restored = LayoutGuard.Restore(depth);
+                if (restored != LayoutGuard.RestoreResult.Restored)
                 {
-                    WarnNoLayoutRecovery();
+                    WarnNoLayoutRecovery(restored);
+                }
+
+                if (ex is ExitGUIException)
+                {
+                    // The finally block below still closes the group opened above.
+                    throw;
                 }
 
                 var message = ex.Message ?? ex.GetType().Name;
@@ -304,7 +327,7 @@ namespace MQDFramework.UI
                 }
 
                 UIComponents.Label(name + " UI error: " + message, StyleManager.Red);
-                LogFailure(name, name + " UI draw failed", ex);
+                LogFailure(errorKey, name + " UI draw failed", ex);
             }
             finally
             {
@@ -312,20 +335,31 @@ namespace MQDFramework.UI
             }
         }
 
-        private void WarnNoLayoutRecovery()
+        private void WarnNoLayoutRecovery(LayoutGuard.RestoreResult result)
         {
-            if (_warnedNoLayoutRecovery)
+            var capReached = result == LayoutGuard.RestoreResult.DepthCapReached;
+            if (capReached ? _warnedLayoutCap : _warnedNoLayoutRecovery)
             {
                 return;
             }
 
-            _warnedNoLayoutRecovery = true;
+            if (capReached)
+            {
+                _warnedLayoutCap = true;
+            }
+            else
+            {
+                _warnedNoLayoutRecovery = true;
+            }
+
             try
             {
                 var log = FrameworkPlugin.Log;
                 if (log != null)
                 {
-                    log.LogWarning("Mod layout recovery is unavailable on this Unity version; a mod UI that throws while it has layout groups open can break the overlay.");
+                    log.LogWarning(capReached
+                        ? $"A mod UI left more than {LayoutGuard.MaxClosedGroups} layout groups open; layout recovery gave up and the overlay may draw wrongly until that mod is fixed."
+                        : "Mod layout recovery is unavailable on this Unity version; a mod UI that throws while it has layout groups open can break the overlay.");
                 }
             }
             catch

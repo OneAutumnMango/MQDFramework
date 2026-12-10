@@ -18,12 +18,16 @@ namespace MQDFramework.UI
         private static bool _autoScroll = true;
         private static Vector2 _scroll;
         private static long _lastTotal = -1;
+        private static LogRingBuffer _cachedBuffer;
+        private static long _cachedRevision = -1;
+        private static LogLevel _cachedLevel;
         private static LogLevel[] _lineLevels;
         private static string[] _lineTexts;
 
         /// <summary>
-        /// Draws the log panel. The visible lines are captured once per IMGUI layout pass so that the layout
-        /// and repaint passes see the same number of controls even while other threads keep logging.
+        /// Draws the log panel. The visible lines are captured on an IMGUI layout pass so that the layout and
+        /// repaint passes see the same number of controls even while other threads keep logging. The built lines are
+        /// cached and rebuilt only when the buffer's <see cref="LogRingBuffer.Revision"/> or the level filter changes.
         /// </summary>
         public static void Draw()
         {
@@ -91,9 +95,15 @@ namespace MQDFramework.UI
 
         private static void Capture(LogRingBuffer buffer, LogLevel min)
         {
-            // Read the total first: a line added between the two reads then triggers one more auto-scroll on the
-            // next layout pass instead of being counted without ever having been shown.
+            // Read the counters first: a line added before the snapshot then triggers one more rebuild and auto-scroll
+            // on the next layout pass instead of being counted without ever having been shown.
+            var revision = buffer.Revision;
             var total = buffer.TotalAdded;
+            if (_lineTexts != null && ReferenceEquals(buffer, _cachedBuffer) && revision == _cachedRevision && min == _cachedLevel)
+            {
+                return;
+            }
+
             var snapshot = buffer.Snapshot(min);
             var first = Math.Max(0, snapshot.Count - MaxLines);
             var count = snapshot.Count - first;
@@ -108,6 +118,9 @@ namespace MQDFramework.UI
 
             _lineLevels = levels;
             _lineTexts = texts;
+            _cachedBuffer = buffer;
+            _cachedRevision = revision;
+            _cachedLevel = min;
 
             if (total != _lastTotal)
             {
