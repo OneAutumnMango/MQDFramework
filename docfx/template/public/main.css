@@ -2,22 +2,13 @@
  * MQDFramework docs theme, matching the PEAK modding wiki (Astro Starlight).
  * Layered over the DocFX "modern" template: docfx.json lists the "template" folder after "modern", so this file
  * replaces modern's empty public/main.css. Palette values are taken from the wiki's src/styles/global.css.
- * The only font file is self-hosted from ./fonts (OFL, see fonts/LICENSE.txt); nothing is loaded from another host.
+ * No font files or external hosts: the site uses the template's regular font everywhere.
  */
-
-@font-face {
-  font-family: "DarumaDrop One";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("fonts/darumadrop-one-latin-400-normal.woff2") format("woff2");
-}
 
 /* ---- Palette ---------------------------------------------------------------------------------------------- */
 
 :root {
   --mqd-content-width: 50rem;
-  --mqd-display-font: "DarumaDrop One", system-ui, sans-serif;
 
   /* Light (the wiki's light theme). Grays 1-7 are #272531 #383643 #585663 #8c8998 #c2c1c9 #eeedf3 #f6f6f9. */
   --mqd-accent: #9545a1;
@@ -110,9 +101,8 @@ header.bg-body {
   --bs-navbar-brand-hover-color: var(--mqd-text-accent);
 }
 
-/* The site title is the only place the display font is used. */
+/* The site title in the regular font. */
 .navbar .navbar-brand {
-  font-family: var(--mqd-display-font);
   font-size: 1.5rem;
   letter-spacing: 0.01em;
   gap: 0.15rem;

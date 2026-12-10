@@ -26,22 +26,9 @@ else
     grep -qi -- "$value" "$css" || fail "main.css does not contain reference value $value"
   done
 
-  # The display font is self-hosted: an @font-face with a relative url() whose file exists.
-  grep -Eq '@font-face' "$css" && grep -Eq "font-family:[[:space:]]*[\"']?DarumaDrop One" "$css" \
-    || fail "main.css has no @font-face for DarumaDrop One"
-  font_urls="$(grep -Eo 'url\([^)]*\)' "$css" | sed -E "s/url\([\"']?([^\"')]*)[\"']?\)/\1/")"
-  if [ -z "$font_urls" ]; then
-    fail "main.css has no url() reference for the font"
-  else
-    while IFS= read -r u; do
-      case "$u" in
-        http*|//*|/*) fail "main.css url() is not relative: $u" ;;
-        data:*) ;;
-        *) [ -f "$site/public/${u%%[?#]*}" ] || fail "font file referenced by main.css not found: public/$u" ;;
-      esac
-    done <<< "$font_urls"
-  fi
-  ls "$site"/public/fonts/*.woff2 >/dev/null 2>&1 || fail "no woff2 file under public/fonts/"
+  # No custom font: no @font-face and no url() references (nothing for the browser to fetch).
+  grep -Eq '@font-face' "$css" && fail "main.css has an @font-face (the site uses the regular font)"
+  grep -Eq 'url\(' "$css" && fail "main.css has a url() reference (no font or asset files are shipped)"
 
   # No external requests.
   if grep -Eq 'https?://' "$css"; then
