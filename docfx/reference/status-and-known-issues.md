@@ -72,6 +72,7 @@ Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepIn
 - **Installed Plugins entry (medium).** M12 (the Installed Plugins overlay entry and its Refresh button) is `NOT RUN`; the unit-tested Core parts are verified, but the Unity and BepInEx parts have not run in a game with the entry expanded. M11 (the game version check) passed on MageQuit.
 - **Asset bundles and content registry (medium).** <xref:MQDFramework.Assets.BundleLoader>, the content wiring in the cleanup of <xref:MQDFramework.Reload.ReloadableMod> and the bundle takeover are compile-verified and reviewed but have no in-game result until M13 runs. The Core part, <xref:MQDFramework.Content.ContentRegistry>, is covered by unit tests. Known limitation: the registry refuses a lower generation (`HeldByNewerGeneration`), so an older build cannot take a content id back from a newer build, but this refusal has not been exercised in a game; register from `Awake`. A bundle loaded with `LoadFromStream` has no identity and is never taken over, so a hot-reloading mod should use `LoadFromFile` or `LoadEmbedded`.
 - **Helpers with no in-game check (medium).** No recorded result covers <xref:MQDFramework.Helpers.ObjectFinder> (it is not part of M1-M12) or <xref:MQDFramework.Diagnostics.ReflectionDumper> ("Dump overlay settings", which runs `ReflectionDumper` on the framework's own settings, was run once; `ReflectionDumper` on game objects and its limits have no in-game result). The scene dump and the `SafePatch` report were run (M8 to M10).
+- **Plugin fixes P1-P12 (medium).** Changed in 0.4.0, not run in a game; compile-verified only, apart from `SafePatch`, which has unit tests against a real HarmonyX instance (P1 and P2 are not covered by a test: P2 was already guarded, and P1 needs a method whose `Unpatch` throws). The changed surface: `SafePatch` rollback and wording, `HarmonyModule.ApplyPatchClasses`, `FrameworkPlugin.Awake`/`OnDestroy` (statics published only after a successful start and cleared on destroy), `ExitGUIException` rethrow from the overlay, the framework error-limiter keys, the two `LayoutGuard` warnings, the cached `LogPanel` lines, `HideFlags.HideAndDontSave` and `GUI.depth = -1000` on the overlay, and the segment-wise `ObjectFinder.FindByPath`. `HideAndDontSave` relies on `DontDestroyOnLoad` still keeping the object and `OnDestroy` still destroying it, which is read from the code, not observed.
 - **`GameVersion` first call off the main thread (low).** `GameVersion` caches its checker the first time `Check` is used. If that first call happens off the Unity main thread, `Application.version` throws, null is cached and every check reports `Unknown` for the session. Call it from the main thread.
 - **Runtime profile (low).** Built for Unity 2018.4 Mono and BepInEx 5.4 and run on one such game (a .NET 4.x profile `mscorlib`).
   Other Unity and Mono versions are untested.
@@ -96,24 +97,15 @@ Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepIn
 
 ## Plugin
 
-- <xref:MQDFramework.UI.LogPanel> rebuilds its lines on every layout pass while the Log section is open (low; allocations).
-- Overlay objects have no `HideFlags`, and `GUI.depth` is not set (low).
-- An `ExitGUIException` thrown by a draw callback is shown as an error row instead of being rethrown (low).
-- The error limiter keys `Log` and `MQDFramework.Overlay` collide with a mod of that name (low).
 - `LayoutGuard` does not repair `GUILayout.BeginArea`/`GUI.BeginGroup` or a callback that closes more groups than it
-  opened, and its "unavailable on this Unity version" warning is misleading when the depth cap is hit (low).
+  opened (low; documented in [Overlay and UI](overlay-and-ui.md)).
 - A draw callback that throws only in the layout pass or only in the repaint pass can make the two passes draw a
   different number of controls (low to medium; IMGUI may log errors for that frame).
-- Using `Modules` before `RegisterMod` only logs a warning; the mod keeps a standalone registry the framework does not
+- Using `Modules` before `RegisterMod` only logs a warning (which now names the fix); the mod keeps a standalone registry the framework does not
   list (low).
 - Objects from `CreateOwnedObject` are not `DontDestroyOnLoad`, so a scene load destroys them (low; documented).
-- <xref:MQDFramework.Helpers.ObjectFinder.FindByPath*> allocates per scanned object (low).
-- `SafePatch` (low): the "not annotated" message wording; the pre-patch snapshot is not guarded separately; rollback
-  stops at the first failing `Unpatch`; a class with only reverse patches gets a spurious warning.
-- <xref:MQDFramework.FrameworkPlugin>: a partial `Awake` failure leaves some statics null, and `OnDestroy` leaves `Mods` and `UIRegistry`
-  alive (low).
 - <xref:MQDFramework.ConfigBinder> has no unit tests (Unity/BepInEx types; covered only by M1) (low).
 - The overlay window is not resizable (low).
 - <xref:MQDFramework.UI.StyleManager> values are fixed (low).
 - There is no module-toggle UI in the overlay (low).
-- <xref:MQDFramework.HarmonyModule> applies its patches directly with its Harmony instance and does not use SafePatch, so its patches get no per-class `PatchResult` report (low).
+- <xref:MQDFramework.HarmonyModule> applies the patches in `ApplyPatches` as the module wrote them; only a module that calls `ApplyPatchClasses` gets a per-class `PatchResult` report (low; by design).

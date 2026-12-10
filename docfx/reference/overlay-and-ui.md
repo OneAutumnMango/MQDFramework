@@ -4,7 +4,7 @@ title: Overlay and UI
 
 # Overlay and UI
 
-The overlay is one draggable IMGUI window, created by <xref:MQDFramework.FrameworkPlugin> as an <xref:MQDFramework.UI.OverlayWindow> component on a `DontDestroyOnLoad` object. It lists one section per registered mod and ends with a built-in "Log" section. The window, the log panel and error isolation were run in one game (checks M2 to M5); see [Status and known issues](status-and-known-issues.md).
+The overlay is one draggable IMGUI window, created by <xref:MQDFramework.FrameworkPlugin> as an <xref:MQDFramework.UI.OverlayWindow> component on a `DontDestroyOnLoad` object that is hidden from the hierarchy (`HideFlags.HideAndDontSave`). The overlay draws at `GUI.depth = -1000`, in front of the game's own IMGUI code. It lists one section per registered mod and ends with a built-in "Log" section. The window, the log panel and error isolation were run in one game (checks M2 to M5); see [Status and known issues](status-and-known-issues.md).
 
 ## The window
 
@@ -69,6 +69,8 @@ The "Log" section is collapsed until opened. It shows the log lines captured fro
 | `Clear` | Empties the buffer. Lines logged afterwards appear normally. |
 | `Auto-scroll` | On by default. Jumps to the newest line when new lines arrive. |
 
+The built lines are cached and rebuilt only when the buffer changes (its `Revision`) or the level filter changes, so an idle panel does no per-frame formatting.
+
 Lines are formatted `[HH:mm:ss] [Source] message` in local time and coloured by level (red errors, gold warnings, grey debug, white otherwise). A line longer than 1000 characters is cut and ends with `...`. The panel shows at most the latest 200 lines that pass the filter, in a scroll area of fixed height; an empty view says `(no log lines)`.
 
 The captured lines are kept in a <xref:MQDFramework.Logging.LogRingBuffer> sized by `LogBufferSize`. When it is full, each new line replaces the oldest. The buffer starts listening during the framework's `Awake`, so it holds the lines logged from then on, including the framework's own `loaded` line. It is attached after the config is bound, so the warning about an invalid `ToggleKey` is written only to `LogOutput.log`.
@@ -78,8 +80,14 @@ The captured lines are kept in a <xref:MQDFramework.Logging.LogRingBuffer> sized
 A draw callback that throws does not take the overlay down:
 
 - The section shows a red row `<name> UI error: <message>` (the message is cut at 200 characters).
-- The exception is logged at Error level as `<name> UI draw failed: <exception>`, at most once per second per mod name (an <xref:MQDFramework.Diagnostics.ErrorRateLimiter> keyed by the name).
-- Layout groups that the callback opened and did not close (for example `GUILayout.BeginVertical` followed by a throw) are closed again so the rest of the window stays aligned. This reads Unity's internal layout state through reflection. If that is not available on the game's Unity version, one warning is logged ("Mod layout recovery is unavailable on this Unity version...") and a throw inside an open group can disturb the rest of the window.
+- The exception is logged at Error level as `<name> UI draw failed: <exception>`, at most once per second per mod name (an <xref:MQDFramework.Diagnostics.ErrorRateLimiter> keyed by the name; the framework's own keys, for the Log section and the overlay itself, start with a control character so a mod with a similar name never shares a slot with them).
+- Layout groups that the callback opened and did not close (for example `GUILayout.BeginVertical` followed by a throw) are closed again so the rest of the window stays aligned. This reads Unity's internal layout state through reflection. If that is not available on the game's Unity version, one warning is logged ("Mod layout recovery is unavailable on this Unity version...") and a throw inside an open group can disturb the rest of the window. If a callback leaves more than 64 groups open, recovery gives up and a different warning says so ("A mod UI left more than 64 layout groups open...").
+- An `ExitGUIException` (Unity's way of abandoning the current `OnGUI` call, for example after opening a modal dialog from inside a callback) is not shown as an error. The layout is restored and the exception is rethrown, as Unity expects.
+
+### Limitations of the error isolation
+
+- Only the vertical and scroll groups that `GUILayout` keeps on its layout stack are closed again. Groups opened with `GUILayout.BeginArea` or `GUI.BeginGroup` are not repaired, and neither is a callback that closes more groups than it opened. Close them in a `try`/`finally` in your callback.
+- A draw callback must not throw only in some IMGUI passes. If it throws during the layout pass but not the repaint pass (or the other way round), the two passes draw a different number of controls and IMGUI may log errors for that frame. Make the callback's control flow independent of the event type: do not branch on `Event.current.type` in a way that can throw.
 
 ## Self-test entries
 

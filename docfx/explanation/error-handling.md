@@ -26,7 +26,7 @@ Framework code catches the exceptions the overlay registry throws. Code that cal
 
 `SafePatch` failures never abort other patches in the same group. <xref:MQDFramework.Patching.SafePatch> applies patch classes one at a time, so a failure in one does not prevent the rest, and returns a <xref:MQDFramework.Diagnostics.PatchReport> with a result for each class. If a class fails after some of its patches were applied, the methods it newly patched are unpatched again, on a best-effort basis: the reference page lists the cases where the rollback cannot be exact or fails, and the report text says so in those cases. The outcomes and log lines are in [Diagnostics formats](../reference/diagnostics-formats.md).
 
-`SafePatch` is a helper that a module calls itself. The framework's own <xref:MQDFramework.HarmonyModule> applies its patches directly with its Harmony instance, and if applying them throws, it removes what was applied and rethrows. [Mods and modules](mods-and-modules.md) describes that.
+`SafePatch` is a helper that a module calls itself; a <xref:MQDFramework.HarmonyModule> reaches it through its protected `ApplyPatchClasses` method. `HarmonyModule` does not call it for you: `ApplyPatches` is yours, and if it throws, the module removes what was applied and rethrows. [Mods and modules](mods-and-modules.md) describes that.
 
 ## Bounded diagnostics
 

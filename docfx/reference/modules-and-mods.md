@@ -12,7 +12,7 @@ A module is a unit of mod functionality with an explicit load and unload lifecyc
 | --- | --- |
 | <xref:MQDFramework.Modding.IModule> | The contract: `ModuleName` (unique within a mod), `IsLoaded`, and `Load` and `Unload`, which each take an <xref:MQDFramework.Modding.IPatchContext>. |
 | <xref:MQDFramework.Modding.BaseModule> | Abstract base. `OnLoad` and `OnUnload` are abstract; `Load` and `Unload` call them and manage `IsLoaded` (see the lifecycle table below). |
-| <xref:MQDFramework.HarmonyModule> | A `BaseModule` for Harmony. `ApplyPatches(Harmony)` is abstract; `RemovePatches(Harmony)` is virtual. |
+| <xref:MQDFramework.HarmonyModule> | A `BaseModule` for Harmony. `ApplyPatches(Harmony)` is abstract; `RemovePatches(Harmony)` is virtual; `ApplyPatchClasses(Harmony, params Type[])` is a protected helper that applies patch classes through `SafePatch` with the module's log and returns the `PatchReport`. |
 | <xref:MQDFramework.Modding.ModuleManager> | The registry of one mod's modules. |
 | <xref:MQDFramework.Modding.ModManager> | The global registry of mods, each with its own `ModuleManager`. |
 | <xref:MQDFramework.Modding.ModEntry> | A registered mod: its name, its GUID and its `ModuleManager`. |
@@ -83,7 +83,7 @@ The default `RemovePatches` calls `UnpatchSelf()`, which removes every patch mad
 | Member | Behaviour |
 | --- | --- |
 | `RegisterMod(name, description, drawUI, priority = 100)` | Registers the mod with the framework's `ModManager` (through `RegisterOrReplace`, with the plugin GUID) and the overlay registry. Problems are logged, never thrown. A call after an earlier call that recorded the mod name logs a warning (`RegisterMod was already called for '<registered name>'; ignoring the call for '<new name>'.`) and is ignored. |
-| `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Reading `Modules` before `RegisterMod` leaves a standalone registry that the framework does not list. In that case `RegisterMod` logs a warning (`Modules was used before RegisterMod; '<name>' keeps its own module registry, which the framework does not list.`), provided the framework's `ModManager` is available and the name is not taken by another mod. Never `null`. |
+| `Modules` | The mod's `ModuleManager`. After `RegisterMod` it is the one held by the `ModManager`; before it, or if the framework is unavailable, it is a standalone registry that is still unloaded on destroy. Reading `Modules` before `RegisterMod` leaves a standalone registry that the framework does not list. In that case `RegisterMod` logs a warning (`Modules was used before RegisterMod; '<name>' keeps its own module registry, which the framework does not list. Call RegisterMod before you read Modules (for example first thing in Awake) to have the framework list it.`), provided the framework's `ModManager` is available and the name is not taken by another mod. Never `null`. |
 | `Harmony` | The plugin's Harmony instance, created on first use. Patches made with it are removed on destroy. |
 | `CreateOwnedObject(name)` | Creates a game object that is destroyed on destroy. |
 | `Bundles` | The plugin's <xref:MQDFramework.Assets.BundleLoader>, created on first use. Every bundle loaded through it is unloaded with `Unload(true)` on destroy (see [Load asset bundles](../how-to/load-asset-bundles.md)). Not run in a game yet. |

@@ -6,11 +6,17 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
+- `HarmonyModule.ApplyPatchClasses(Harmony, params Type[])`: applies patch classes through `SafePatch` with the module's log and returns the `PatchReport`.
 - `LogRingBuffer.Revision`: a counter that grows on every added entry and every `Clear`, to tell whether the buffer changed.
 - `ModuleManager.IsDetached`: `true` once `ModManager.UnregisterMod` or `ModManager.RegisterOrReplace` removed the manager from the registry.
 
 ### Fixed
 
+- `SafePatch`: a rollback continues past a method that cannot be unpatched and lists the failures; the "not annotated" error reads `the class has no class-level [HarmonyPatch] attribute, so Harmony found nothing to apply`.
+- `FrameworkPlugin`: the registries and settings are published only after `Awake` succeeded (a failed start leaves them all `null`), and `OnDestroy` clears `Mods`, `UIRegistry`, `Content`, `LogBuffer`, `Settings`, `Instance` and `Log`.
+- Overlay: an `ExitGUIException` thrown by a draw callback is rethrown (after the layout is restored) instead of shown as an error row; the framework's error-limiter keys no longer collide with a mod named `Log` or `MQDFramework.Overlay`; the layout-recovery warning says whether recovery is unsupported or gave up at the group cap; the overlay object is `HideFlags.HideAndDontSave` and draws at `GUI.depth = -1000`; `LogPanel` rebuilds its lines only when the log or the level filter changes.
+- `ObjectFinder.FindByPath` compares path segments instead of building a path string per scanned object. An object whose own name contains `/` is no longer matched by a path through that name.
+- The warning for using `Modules` before `RegisterMod` now says to call `RegisterMod` first.
 - `ReflectionDumper.Dump` no longer throws when inspecting the target fails (for example a `TypeLoadException`); it returns `(dump failed: ExceptionType: message)`.
 - `SceneNodeFormatter` escapes `\n` and `\r` in node names in the text dump, and `OmittedNodes = int.MaxValue` no longer overflows the omitted count (the shown count is clamped to `int.MaxValue`).
 - `ModUIRegistry.GetAllMods` reflects a changed `ModUIEntry.Priority` or `ModName` instead of returning the stale cached order.

@@ -131,7 +131,7 @@ A value that implements `IEnumerable` is enumerated and its first items are list
 | --- | --- | --- |
 | Patch applied | `Applied` is `true`. | none |
 | An exception while patching | `Applied` is `false`, `Error` holds the message. The remaining types are still applied. | Error: `Patch '<type>' failed: <exception>` |
-| A class with no `[HarmonyPatch]` annotation | Failure, `Error` is `not annotated with [HarmonyPatch]`. | Error: `Patch '<type>' failed: not annotated with [HarmonyPatch]` |
+| A class that does not itself carry `[HarmonyPatch]` (also one that has it only on its methods) | Failure, `Error` is `the class has no class-level [HarmonyPatch] attribute, so Harmony found nothing to apply`. | Error: `Patch '<type>' failed: the class has no class-level [HarmonyPatch] attribute, so Harmony found nothing to apply` |
 | A class that applies but patches no method (for example `[HarmonyPrepare]` returned `false`) | `Applied` is `true`, but `Error` carries the note `no methods were patched`. | Warning: `Patch '<type>' applied, but no methods were patched.` |
 | A `null` entry in the type list | Failure for `(null type)`. | Error |
 
@@ -139,7 +139,7 @@ At the end one Info summary line is logged, for example `Applied 1/2 patches, 1 
 
 ### Rollback
 
-If a class fails after some of its patches were already applied, the methods that this Harmony instance newly patched are unpatched again, and the log line and `PatchResult.Error` end with ` (rolled back N partially applied method(s))`. If the failing class also patched a method that the same Harmony instance had already patched earlier, that addition cannot be told apart and may stay. If the rollback itself fails, the text ends with ` (rollback failed; class may be partially applied)`.
+If a class fails after some of its patches were already applied, the methods that this Harmony instance newly patched are unpatched again, and the log line and `PatchResult.Error` end with ` (rolled back N partially applied method(s))`. If the failing class also patched a method that the same Harmony instance had already patched earlier, that addition cannot be told apart and may stay. A method that cannot be unpatched does not stop the rollback: the remaining methods are still unpatched, each failure is logged at Error level, and the text ends with ` (rollback failed for N method(s): <Type.Method>, ...; class may be partially applied)` (preceded by `rolled back M, ` when some methods were unpatched). If the rollback cannot even list the patched methods, the text ends with ` (rollback failed; class may be partially applied)`.
 
 ### Report fields
 
