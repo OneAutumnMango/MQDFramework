@@ -64,9 +64,9 @@ Run this in the `CoolMod` folder:
 dotnet build -c Release
 ```
 
-The first build restores the `MQDFramework` package (version `0.2.0`, set by `MQDFrameworkVersion` in `CoolMod.csproj`) from NuGet into your NuGet package cache. It is used only to compile: nothing from it is copied into your output. Later builds do not download it again.
+The first build restores the `MQDModding.MQDFramework` package (version `0.2.0`, set by `MQDFrameworkVersion` in `CoolMod.csproj`) from NuGet into your NuGet package cache. It is used only to compile: nothing from it is copied into your output. Later builds do not download it again.
 
-Check: the output contains `0 Error(s)` and a line `CoolMod -> ` followed by a path that ends in `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). If the restore fails with `NU1101: Unable to find package MQDFramework`, see [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md#framework-package-restore-fails) for the local feed and the `MQDLibsDir` (loose DLLs) workaround.
+Check: the output contains `0 Error(s)` and a line `CoolMod -> ` followed by a path that ends in `CoolMod\CoolMod\bin\Release\net472\CoolMod.dll` (the project folder inside the solution folder). If the restore fails with `NU1101: Unable to find package MQDModding.MQDFramework`, see [Set up CI and releases for your mod](../how-to/set-up-ci-for-your-mod.md#framework-package-restore-fails) for the local feed and the `MQDLibsDir` (loose DLLs) workaround.
 
 ## 4. Deploy to the game
 

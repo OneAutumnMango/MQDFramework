@@ -10,17 +10,19 @@ Compile a mod against the framework with a `PackageReference` instead of loose D
 
 Use the package when you write a mod project by hand and want NuGet to supply the framework assemblies to the compiler. A mod made from the template already contains this reference (see [Make a mod from the template](../tutorials/mod-from-template.md)); for a hand-written project the package is the alternative to the loose-DLL references in [Write your first mod from scratch](../tutorials/first-mod.md).
 
-The package exists once the release workflow has pushed it for a version; the workflow is written but has not yet run on GitHub (see [Status and known issues](../reference/status-and-known-issues.md)). Until then, use the loose DLLs or the local feed described below; a restore that cannot find the package fails with `NU1101: Unable to find package MQDFramework`.
+The package exists once the release workflow has pushed it for a version; the workflow is written but has not yet run on GitHub (see [Status and known issues](../reference/status-and-known-issues.md)). Until then, use the loose DLLs or the local feed described below; a restore that cannot find the package fails with `NU1101: Unable to find package MQDModding.MQDFramework`.
 
 ## Add the reference
 
 Add this line to the `ItemGroup` of your mod's project file:
 
 ```xml
-<PackageReference Include="MQDFramework" Version="0.2.0" PrivateAssets="all" />
+<PackageReference Include="MQDModding.MQDFramework" Version="0.2.0" PrivateAssets="all" />
 ```
 
 `PrivateAssets="all"` keeps the framework out of the dependencies of your mod when you pack it as a library, so the people who reference your mod are not made to reference the framework package as well. The mod must target `net472`. Use the version of the framework you want to compile against; the [changelog](https://github.com/OneAutumnMango/MQDFramework/blob/main/CHANGELOG.md) lists what each version changed.
+
+The package ID is `MQDModding.MQDFramework`; only the package ID carries the `MQDModding.` prefix. The assemblies, the plugin, the namespaces and the repository are all still named `MQDFramework`, so a `<Reference Include="MQDFramework">` to a loose DLL does not change.
 
 ## Why the package adds nothing to your output
 
@@ -59,6 +61,6 @@ To test a package that is not on nuget.org, or to work offline, pack it yourself
    </PropertyGroup>
    ```
 
-3. Run `dotnet restore`. NuGet finds `MQDFramework` 0.2.0 in the folder.
+3. Run `dotnet restore`. NuGet finds `MQDModding.MQDFramework` 0.2.0 in the folder.
 
 To check a package without a mod project of your own, run `bash scripts/check-nuget-package.sh <nupkg> <version>` (the package layout) and `bash scripts/check-nuget-consumer.sh <feed-dir> <version>` (a throwaway project that restores and builds against the package). See [Repository layout](../reference/repository-layout.md).

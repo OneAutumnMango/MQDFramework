@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: check-nuget-package.sh <nupkg> <version>
-# Verifies the MQDFramework package layout and nuspec. Prints "OK: ..." (exit 0) or one "FAIL: ..." line per problem (exit 1).
+# Verifies the MQDModding.MQDFramework package layout and nuspec. Prints "OK: ..." (exit 0) or one "FAIL: ..." line per problem (exit 1).
 set -uo pipefail
 
 nupkg="${1:?usage: check-nuget-package.sh <nupkg> <version>}"
@@ -38,7 +38,7 @@ with zf:
     names = [n for n in zf.namelist() if not n.endswith("/")]
 
     fixed = {
-        "MQDFramework.nuspec",
+        "MQDModding.MQDFramework.nuspec",
         "[Content_Types].xml",
         "_rels/.rels",
         "LICENSE",
@@ -66,14 +66,14 @@ with zf:
             fail("unexpected entry: " + n)
 
     # The nuspec checks are regexes over the raw XML text, not a parsed document.
-    if "MQDFramework.nuspec" in names:
-        nuspec = zf.read("MQDFramework.nuspec").decode("utf-8-sig")
+    if "MQDModding.MQDFramework.nuspec" in names:
+        nuspec = zf.read("MQDModding.MQDFramework.nuspec").decode("utf-8-sig")
 
         def has(pattern):
             return re.search(pattern, nuspec) is not None
 
-        if not has(r"<id>MQDFramework</id>"):
-            fail("nuspec id is not MQDFramework")
+        if not has(r"<id>MQDModding.MQDFramework</id>"):
+            fail("nuspec id is not MQDModding.MQDFramework")
         if not has(r"<version>" + re.escape(version) + r"</version>"):
             fail("nuspec version is not " + version)
         if has(r"<dependenc"):
@@ -90,5 +90,5 @@ with zf:
 if fails:
     print("\n".join(fails))
     sys.exit(1)
-print("OK: %s has the expected MQDFramework %s layout and nuspec" % (nupkg, version))
+print("OK: %s has the expected MQDModding.MQDFramework %s layout and nuspec" % (nupkg, version))
 PY

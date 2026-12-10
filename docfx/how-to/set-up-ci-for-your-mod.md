@@ -18,7 +18,7 @@ The template puts two workflow files in `.github/workflows/` of your mod. They c
 
 | Workflow | Runs when | What it does |
 | --- | --- | --- |
-| CI (`ci.yml`) | A push to `main` or `master`, a pull request, or a manual run from the Actions tab | Restores packages and the pinned tools, checks the code format with CSharpier, builds `<Name>.sln` in Release, packages the Nexus zip with `scripts/package.sh` and uploads it as the workflow artifact `package`. It restores `MQDFramework` and the other packages from NuGet, and caches only the NuGet packages (the cache is keyed on the mod's csproj). |
+| CI (`ci.yml`) | A push to `main` or `master`, a pull request, or a manual run from the Actions tab | Restores packages and the pinned tools, checks the code format with CSharpier, builds `<Name>.sln` in Release, packages the Nexus zip with `scripts/package.sh` and uploads it as the workflow artifact `package`. It restores `MQDModding.MQDFramework` and the other packages from NuGet, and caches only the NuGet packages (the cache is keyed on the mod's csproj). |
 | Release (`release.yml`) | A push of a tag `X.Y.Z`, or a manual run from the Actions tab | Checks that the tag equals `PluginVersion` in `Plugin.cs`, runs `ci.yml`, then creates a GitHub release with the zip attached. The run also uploads the zip as the `package` artifact. A manual run is a dry run: it builds and packages, uploads the `package` artifact and creates no release. |
 
 Both run on `ubuntu-latest` with .NET SDK `9.0.x`. `release.yml` has `contents: write` permission only on the job that creates the release; everything else has `contents: read`.
@@ -73,7 +73,7 @@ The workflows use `ubuntu-latest`; the project builds there because it reference
 
 ### Framework package restore fails
 
-The mod gets `MQDFramework` from NuGet through a `PackageReference` that is restored on the first build, so the first build needs internet access (or a local feed). When the package cannot be found, the build stops with `NU1101: Unable to find package MQDFramework`; NuGet lists the sources it searched.
+The mod gets `MQDModding.MQDFramework` from NuGet through a `PackageReference` that is restored on the first build, so the first build needs internet access (or a local feed). When the package cannot be found, the build stops with `NU1101: Unable to find package MQDModding.MQDFramework`; NuGet lists the sources it searched.
 
 - Check that `MQDFrameworkVersion` in the csproj names a version that has been published as a package. The package is not on nuget.org yet (see [Status and known issues](../reference/status-and-known-issues.md)), so until it is, use one of the two routes below.
 - To build from a package you packed yourself, or to work offline, add the folder with the `.nupkg` as a restore source: see [Use a local feed](reference-the-framework-from-nuget.md#use-a-local-feed-offline).

@@ -12,7 +12,7 @@ Publish a new version of the framework by bumping the version, moving the change
 - A clean working tree on the commit you want to release, with the build, the unit tests and the lint check passing (see [Run the unit tests and the lint check](run-unit-tests.md)).
 - The new version number, for example `0.2.0`.
 - For the NuGet package. If `NUGET_USER` is not set, the `nuget-push` job is skipped with a warning and the release still succeeds. If `NUGET_USER` is set but the nuget.org policy or the `nuget` environment is missing or does not match, the `nuget-push` job runs and fails after the GitHub release already exists: the run turns red, so fix the setup and re-run only that job (`--skip-duplicate` makes a re-run safe).
-  - A nuget.org account that owns or will create the package ID `MQDFramework`.
+  - A nuget.org account that owns or will create the package ID `MQDModding.MQDFramework`.
   - A trusted publishing policy for this repository on nuget.org: owner `OneAutumnMango`, repository `MQDFramework`, workflow file `release.yml`, environment `nuget`.
   - The `NUGET_USER` secret, set to the nuget.org user name (not an email address) that owns the policy. It must be a repository secret, not a secret of the `nuget` environment: the `nuget` job has no environment and reads it to decide whether to push, so an environment-only secret looks unset and nothing is ever pushed (only a warning is printed).
   - A GitHub environment named `nuget` in the repository settings, with a deployment rule that limits it to tags matching `*.*.*`, and preferably a required reviewer. GitHub creates an environment with no protection the first time a workflow names it. The tag rule stops a run on a branch (a manual run, or a workflow edited on a branch) from using the environment and its OIDC login; it does not stop someone with write access from pushing a matching tag. A required reviewer on the environment is what gates tag runs.
@@ -41,7 +41,7 @@ Publish a new version of the framework by bumping the version, moving the change
 
 1. Build in Release with `dotnet build MQDFramework.sln -c Release`.
 2. Run `bash scripts/package.sh <version> <outdir>` from the repository root. It writes the same files that the release contains into `<outdir>`.
-3. To check the NuGet package, run `dotnet pack src/MQDFramework.Package -c Release -p:PackageVersion=<version> -o <nupkgdir>` after the build, then `bash scripts/check-nuget-package.sh <nupkgdir>/MQDFramework.<version>.nupkg <version>`. The check exits 0 when the layout is right. For a build test against the package, run `bash scripts/check-nuget-consumer.sh <nupkgdir> <version>`.
+3. To check the NuGet package, run `dotnet pack src/MQDFramework.Package -c Release -p:PackageVersion=<version> -o <nupkgdir>` after the build, then `bash scripts/check-nuget-package.sh <nupkgdir>/MQDModding.MQDFramework.<version>.nupkg <version>`. The check exits 0 when the layout is right. For a build test against the package, run `bash scripts/check-nuget-consumer.sh <nupkgdir> <version>`.
 4. Alternatively, run the `Release` workflow manually from the Actions tab. A manual run is a dry run: it uploads the packaged files as the `release-assets` workflow artifact and the NuGet package as the `nuget-package` artifact, and creates no release and pushes nothing.
 
 ## If the release workflow fails

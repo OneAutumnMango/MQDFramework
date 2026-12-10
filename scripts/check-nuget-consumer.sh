@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: check-nuget-consumer.sh <feed-dir> <version>
-# Builds a throwaway net472 library that references MQDFramework <version> from <feed-dir> and checks that
+# Builds a throwaway net472 library that references MQDModding.MQDFramework <version> from <feed-dir> and checks that
 # the framework DLLs are compile-time only (not copied to the output). Prints "OK: ..." (exit 0) or "FAIL: ..." (exit 1).
 set -uo pipefail
 
@@ -45,7 +45,7 @@ cat > "$work/Probe.csproj" <<PROJ
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" ExcludeAssets="runtime" />
     <PackageReference Include="UnityEngine.Modules" Version="2018.4.0" PrivateAssets="all" ExcludeAssets="runtime" />
-    <PackageReference Include="MQDFramework" Version="$version" />
+    <PackageReference Include="MQDModding.MQDFramework" Version="$version" />
   </ItemGroup>
 </Project>
 PROJ
@@ -67,7 +67,7 @@ fi
 # Restore into a private packages folder so a version already in the global cache can't mask a broken package.
 if ! (cd "$work" && dotnet build -c Release -nodeReuse:false -p:RestorePackagesPath="$pkgs" > "$log" 2>&1); then
   tail -n 30 "$log"
-  echo "FAIL: consumer build against MQDFramework $version from $feed failed"
+  echo "FAIL: consumer build against MQDModding.MQDFramework $version from $feed failed"
   exit 1
 fi
 
@@ -81,4 +81,4 @@ if [ ! -f "$work/bin/Release/net472/Probe.dll" ]; then
   exit 1
 fi
 
-echo "OK: consumer built against MQDFramework $version and no MQDFramework*.dll was copied to its output"
+echo "OK: consumer built against MQDModding.MQDFramework $version and no MQDFramework*.dll was copied to its output"

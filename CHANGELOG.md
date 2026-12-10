@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
-- NuGet package `MQDFramework` (compile-time reference only: `ref/net472` DLLs and XML docs, no dependencies); `release.yml` packs it, checks it and pushes it through NuGet trusted publishing when `NUGET_USER` is set.
+- NuGet package `MQDModding.MQDFramework` (compile-time reference only: `ref/net472` DLLs and XML docs, no dependencies); `release.yml` packs it, checks it and pushes it through NuGet trusted publishing when `NUGET_USER` is set.
 - Scripts `check-nuget-package.sh` and `check-nuget-consumer.sh`.
 
 ## [0.1.2] - 2026-12-08

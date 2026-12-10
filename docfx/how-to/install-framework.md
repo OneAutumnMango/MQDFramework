@@ -38,7 +38,7 @@ If the game already has BepInEx 5 (a `BepInEx` folder next to the game's executa
 
 ## Compile a mod against the framework
 
-The release zip installs the framework in the game. To compile your own mod against it, add `<PackageReference Include="MQDFramework" Version="0.2.0" />` to the mod project (see [Reference the framework from NuGet](reference-the-framework-from-nuget.md)), or reference the loose DLLs from the release.
+The release zip installs the framework in the game. To compile your own mod against it, add `<PackageReference Include="MQDModding.MQDFramework" Version="0.2.0" />` to the mod project (see [Reference the framework from NuGet](reference-the-framework-from-nuget.md)), or reference the loose DLLs from the release.
 
 ## Build the framework from source
 

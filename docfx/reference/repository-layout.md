@@ -11,7 +11,7 @@ title: Repository layout
 | `src/MQDFramework.Core` | The Unity-free library (`netstandard2.0` and `net472`). |
 | `src/MQDFramework` | The BepInEx plugin (`net472`, GUID `com.mqdframework.core`). |
 | `src/MQDFramework.Game` | The placeholder for game-specific code (`net472`); only <xref:MQDFramework.Game.IGameBridge> and <xref:MQDFramework.Game.GameBridge>, with no members. |
-| `src/MQDFramework.Package` | The NuGet package project (`MQDFramework`). It compiles nothing: it packs the Release output of `src/MQDFramework` as `ref/net472` assets with no dependencies. Build the solution first. |
+| `src/MQDFramework.Package` | The NuGet package project (package ID `MQDModding.MQDFramework`). It compiles nothing: it packs the Release output of `src/MQDFramework` as `ref/net472` assets with no dependencies. Build the solution first. |
 | `samples/SampleMod` | An example mod, compiled with the solution and included into the documentation. |
 | `tests/MQDFramework.Tests` | Unit tests of Core, including the tests that check the documentation. |
 | `scripts/` | `package.sh`, `check-tag-version.sh`, `check-nuget-package.sh`, `check-nuget-consumer.sh` and `check-docs-theme.sh`. |
@@ -39,7 +39,7 @@ Other files at the root: `MQDFramework.sln`, `Directory.Build.props`, `Directory
 | --- | --- |
 | `scripts/package.sh <version> <outdir>` | Builds the release files from a Release build into `<outdir>`: `MQDFramework-<version>-BepInEx.zip`, with `BepInEx/plugins/MQDFramework/` containing `MQDFramework.dll`, `MQDFramework.Core.dll` and `LICENSE`, plus the loose `MQDFramework.dll`, `MQDFramework.Core.dll`, `MQDFramework.xml` and `MQDFramework.Core.xml`. |
 | `scripts/check-tag-version.sh <tag>` | Exits 0 if the tag equals the version in the `[BepInPlugin]` attribute of <xref:MQDFramework.FrameworkPlugin> (`src/MQDFramework/FrameworkPlugin.cs`). |
-| `scripts/check-nuget-package.sh <nupkg> <version>` | Checks the layout of a packed `MQDFramework` package: the `ref/net472` DLLs and XML docs, no dependencies, the version. Prints `OK` and exits 0, or prints `FAIL` and exits 1. |
+| `scripts/check-nuget-package.sh <nupkg> <version>` | Checks the layout of a packed `MQDModding.MQDFramework` package: the `ref/net472` DLLs and XML docs, no dependencies, the version. Prints `OK` and exits 0, or prints `FAIL` and exits 1. |
 | `scripts/check-nuget-consumer.sh <feed-dir> <version>` | Builds a throwaway `net472` library that references the package from `<feed-dir>` and checks that the framework DLLs are not copied to its output. Prints `OK` and exits 0, or prints `FAIL` and exits 1. |
 
 ## Commands

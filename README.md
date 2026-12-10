@@ -24,10 +24,10 @@ Then follow [Make a mod from the template](https://oneautumnmango.github.io/MQDF
 
 ## NuGet package
 
-To compile a hand-written mod against the framework, reference the `MQDFramework` package. It is a compile-time reference only (compile-time assets under `ref/net472`, no dependencies), not a runtime dependency: the framework itself is installed in the game, see [Install BepInEx and the framework](https://oneautumnmango.github.io/MQDFramework/how-to/install-framework.html).
+To compile a hand-written mod against the framework, reference the `MQDModding.MQDFramework` package (the package ID differs from the assembly name: the DLLs are still `MQDFramework.dll` and `MQDFramework.Core.dll`). It is a compile-time reference only (compile-time assets under `ref/net472`, no dependencies), not a runtime dependency: the framework itself is installed in the game, see [Install BepInEx and the framework](https://oneautumnmango.github.io/MQDFramework/how-to/install-framework.html).
 
 ```xml
-<PackageReference Include="MQDFramework" Version="0.2.0" PrivateAssets="all" />
+<PackageReference Include="MQDModding.MQDFramework" Version="0.2.0" PrivateAssets="all" />
 ```
 
 `PrivateAssets="all"` keeps the framework out of the dependencies of a mod you pack as a library. See [Reference the framework from NuGet](https://oneautumnmango.github.io/MQDFramework/how-to/reference-the-framework-from-nuget.html).

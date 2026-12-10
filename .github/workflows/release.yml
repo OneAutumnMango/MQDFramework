@@ -97,7 +97,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
       - name: Check package layout
-        run: bash scripts/check-nuget-package.sh "nupkg/MQDFramework.$VERSION.nupkg" "$VERSION"
+        run: bash scripts/check-nuget-package.sh "nupkg/MQDModding.MQDFramework.$VERSION.nupkg" "$VERSION"
         env:
           VERSION: ${{ steps.version.outputs.version }}
       - name: Check a consumer builds against the package
