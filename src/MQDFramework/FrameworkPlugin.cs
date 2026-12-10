@@ -47,47 +47,58 @@ namespace MQDFramework
 
         private void Awake()
         {
+            // Instance and Log are set first: the panel registrations below report their failures through Log.
+            // Everything else is built into locals and published only once all of it exists, so a failed start
+            // never leaves some of the registries set and others null.
+            Instance = this;
+            Log = Logger;
             try
             {
-                Instance = this;
-                Log = Logger;
+                var settings = ConfigBinder.Bind(Config);
 
-                Settings = ConfigBinder.Bind(Config);
-
+                var toggleKey = KeyCode.F6;
                 KeyCode key;
                 // KeyCode.None is a defined value but can never be pressed, so it is invalid as a toggle key.
-                if (Enum.TryParse(Settings.ToggleKey, true, out key) && Enum.IsDefined(typeof(KeyCode), key) && key != KeyCode.None)
+                if (Enum.TryParse(settings.ToggleKey, true, out key) && Enum.IsDefined(typeof(KeyCode), key) && key != KeyCode.None)
                 {
-                    ToggleKey = key;
+                    toggleKey = key;
                 }
                 else
                 {
-                    ToggleKey = KeyCode.F6;
-                    Log.LogWarning($"Invalid ToggleKey '{Settings.ToggleKey}'; falling back to F6.");
+                    Logger.LogWarning($"Invalid ToggleKey '{settings.ToggleKey}'; falling back to F6.");
                 }
 
-                LogBuffer = new LogRingBuffer(Settings.LogBufferSize);
-                _capture = new LogCapture(LogBuffer);
+                var logBuffer = new LogRingBuffer(settings.LogBufferSize);
+                _capture = new LogCapture(logBuffer);
                 BepInEx.Logging.Logger.Listeners.Add(_capture);
 
-                Mods = new ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger));
-                UIRegistry = new ModUIRegistry();
-                Content = new ContentRegistry();
+                var mods = new ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger));
+                var uiRegistry = new ModUIRegistry();
+                var content = new ContentRegistry();
 
                 CreateOverlay();
-                ToolsPanel.Register(UIRegistry);
-                PluginsPanel.Register(UIRegistry);
-                if (Settings.EnableSelfTest)
+                ToolsPanel.Register(uiRegistry);
+                PluginsPanel.Register(uiRegistry);
+                if (settings.EnableSelfTest)
                 {
-                    RegisterSelfTest();
+                    RegisterSelfTest(uiRegistry);
                 }
 
-                Log.LogInfo($"MQDFramework {Info.Metadata.Version} loaded");
-                Log.LogInfo($"Game version {OrUnknown(GameVersion.Current)}, Unity {OrUnknown(GameVersion.Unity)}");
+                Settings = settings;
+                ToggleKey = toggleKey;
+                LogBuffer = logBuffer;
+                Mods = mods;
+                UIRegistry = uiRegistry;
+                Content = content;
+
+                Logger.LogInfo($"MQDFramework {Info.Metadata.Version} loaded");
+                Logger.LogInfo($"Game version {OrUnknown(GameVersion.Current)}, Unity {OrUnknown(GameVersion.Unity)}");
             }
             catch (Exception ex)
             {
                 Logger.LogError($"MQDFramework failed to initialize: {ex}");
+                ResetState();
+                Release();
             }
         }
 
@@ -101,26 +112,31 @@ namespace MQDFramework
             try
             {
                 _overlayObject = new GameObject("MQDFrameworkOverlay");
+
+                // Same flags BepInEx gives its own manager object: hidden from the hierarchy, kept out of saves and
+                // out of unused-asset unloading. DontDestroyOnLoad still keeps it across scene loads and
+                // OnDestroy still destroys it explicitly.
+                _overlayObject.hideFlags = HideFlags.HideAndDontSave;
                 DontDestroyOnLoad(_overlayObject);
                 _overlayObject.AddComponent<OverlayWindow>();
             }
             catch (Exception ex)
             {
-                Log.LogError($"MQDFramework could not create the overlay: {ex}");
+                Logger.LogError($"MQDFramework could not create the overlay: {ex}");
             }
         }
 
-        private void RegisterSelfTest()
+        private void RegisterSelfTest(ModUIRegistry registry)
         {
             try
             {
-                UIRegistry.RegisterMod("MQDFramework Self-Test", "Checks that the overlay widgets work.", DrawSelfTest, 1000);
-                UIRegistry.RegisterMod("Self-Test (throws)", "Always throws; checks that errors stay isolated.", DrawThrowingSelfTest, 1001);
-                UIRegistry.RegisterMod("Self-Test (throws in group)", "Throws while layout groups are open; checks that the layout is restored.", DrawThrowingInGroupSelfTest, 1002);
+                registry.RegisterMod("MQDFramework Self-Test", "Checks that the overlay widgets work.", DrawSelfTest, 1000);
+                registry.RegisterMod("Self-Test (throws)", "Always throws; checks that errors stay isolated.", DrawThrowingSelfTest, 1001);
+                registry.RegisterMod("Self-Test (throws in group)", "Throws while layout groups are open; checks that the layout is restored.", DrawThrowingInGroupSelfTest, 1002);
             }
             catch (Exception ex)
             {
-                Log.LogError($"MQDFramework could not register the self-test entries: {ex}");
+                Logger.LogError($"MQDFramework could not register the self-test entries: {ex}");
             }
         }
 
@@ -150,6 +166,24 @@ namespace MQDFramework
         }
 
         private void OnDestroy()
+        {
+            Release();
+            ResetState();
+            Instance = null;
+            Log = null;
+        }
+
+        // Clears every static so a destroyed (or failed) plugin does not keep its registries alive or reachable.
+        private static void ResetState()
+        {
+            Mods = null;
+            UIRegistry = null;
+            Content = null;
+            LogBuffer = null;
+            Settings = null;
+        }
+
+        private void Release()
         {
             try
             {
