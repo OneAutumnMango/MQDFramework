@@ -19,7 +19,7 @@ title: Repository layout
 | `scripts/` | `package.sh`, `check-tag-version.sh`, `check-nuget-package.sh`, `check-nuget-consumer.sh` and `check-docs-theme.sh`. |
 | `.github/workflows/` | `ci.yml`, `docs.yml` and `release.yml`. |
 | `docfx/` | The documentation site sources. |
-| `docs/` | Internal documents (`specs/`, `plans/`) that are not published. |
+| `docs/` | Internal design specs and plans (`specs/`, `plans/`) that are not published. |
 | `lib/` | Game assemblies for local builds. Gitignored; the only place game assemblies belong. |
 
 Other files at the root: `MQDFramework.sln`, `Directory.Build.props`, `Directory.Build.props.user.example` (copied to the gitignored `Directory.Build.props.user` to set `DeployDir`), `.editorconfig`, `CHANGELOG.md`, `PROGRESS.md` and `LICENSE`. `.vscode/tasks.json` holds the VS Code tasks (build, test, format and coverage) and `.config/dotnet-tools.json` pins the dotnet tools (ReportGenerator for the coverage report).
@@ -43,6 +43,7 @@ Other files at the root: `MQDFramework.sln`, `Directory.Build.props`, `Directory
 | `scripts/check-tag-version.sh <tag>` | Exits 0 if the tag equals the version in the `[BepInPlugin]` attribute of <xref:MQDFramework.FrameworkPlugin> (`src/MQDFramework/FrameworkPlugin.cs`). |
 | `scripts/check-nuget-package.sh <nupkg> <version>` | Checks the layout of a packed `MQDModding.MQDFramework` package: the `ref/net472` DLLs and XML docs, no dependencies, the version. Prints `OK` and exits 0, or prints `FAIL` and exits 1. |
 | `scripts/check-nuget-consumer.sh <feed-dir> <version>` | Builds a throwaway `net472` library that references the package from `<feed-dir>` and checks that the framework DLLs are not copied to its output. Prints `OK` and exits 0, or prints `FAIL` and exits 1. |
+| `scripts/check-docs-theme.sh <site-dir>` | Checks a built documentation site for the PEAK-wiki theme (the extra template under `docfx/template/`): the `public/main.css` custom properties and reference values, no `@font-face`, `url()` or `http(s)://` in it, and a link to it from `index.html`. Prints `OK` and exits 0, or prints one `FAIL` line per failed check and exits 1. |
 
 ## Commands
 
@@ -60,12 +61,7 @@ Run from the repository root.
 
 The build writes the plugin and Core DLLs to `src/MQDFramework/bin/Release/net472/`. With `DeployDir` set in `Directory.Build.props.user`, a build also copies `MQDFramework.dll` and `MQDFramework.Core.dll` into that folder when it exists; if it does not exist the copy is skipped silently. The optional `ScriptsDeployDir` in the same file deploys the sample mod for hot reload.
 
-### Documentation build
-
-- DocFX 2.78.4 is the pinned version (`dotnet tool install -g docfx --version 2.78.4`); `dotnet restore` runs first because DocFX loads the `.csproj` files through MSBuild.
-- `docfx build` does not extract metadata itself in this version, so the build is two steps. The site goes to `docfx/_site` and the API pages to `docfx/reference/api`; both are gitignored.
-- `docfx metadata` always prints one known Roslyn warning about the Core project reference ("Found project reference without a matching metadata reference"), so `--warningsAsErrors` is used only on `build`. Broken links, broken `cref` and xref targets and invalid front matter are reported by `build`.
-- DocFX's exit code is read from PowerShell or `docfx.exe`; the shell shim in Git Bash returns 127.
+The documentation build steps are in [Build and publish the documentation](../how-to/publish-docs.md).
 
 ## Code style
 

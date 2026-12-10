@@ -113,7 +113,7 @@ Values: strings, numbers, enums, dates and similar value types are printed inlin
 
 ### Hard caps
 
-Whatever the options say, the dump never goes deeper than 64 levels and never produces more than 10000 lines. When the line cap is hit the output ends with `... (output truncated)`. A collection with an unknown size reports at most `10000+ more`.
+Whatever the options say, the dump never goes deeper than 64 levels and never produces more than 10000 lines. When that cap is hit, one more line is added at the end: `... (output truncated)`. A collection with an unknown size reports at most `10000+ more`.
 
 ### Collections
 
@@ -137,7 +137,7 @@ At the end one Info summary line is logged, for example `Applied 1/2 patches, 1 
 
 ### Rollback
 
-If a class fails after some of its patches were already applied, the methods that this Harmony instance newly patched are unpatched again, and the log line ends with ` (rolled back N partially applied method(s))`. If the failing class also patched a method that the same Harmony instance had already patched earlier, that addition cannot be told apart and may stay. If the rollback itself fails, the text ends with ` (rollback failed; class may be partially applied)`.
+If a class fails after some of its patches were already applied, the methods that this Harmony instance newly patched are unpatched again, and the log line and `PatchResult.Error` end with ` (rolled back N partially applied method(s))`. If the failing class also patched a method that the same Harmony instance had already patched earlier, that addition cannot be told apart and may stay. If the rollback itself fails, the text ends with ` (rollback failed; class may be partially applied)`.
 
 ### Report fields
 
@@ -145,6 +145,6 @@ If a class fails after some of its patches were already applied, the methods tha
 | --- | --- |
 | `PatchResult.Name` | The type's full name. |
 | `PatchResult.Applied` | Whether the class applied, as in the outcomes table. |
-| `PatchResult.Error` | For an exception, the exception's message, followed by `: ` and the inner exception's message when there is one. |
+| `PatchResult.Error` | For an exception, the exception's message, followed by `: ` and the inner exception's message when there is one, then the rollback note from [Rollback](#rollback) if a rollback unpatched methods or failed. |
 | `PatchReport.Results` | A snapshot of the results. |
 | `PatchReport.AppliedCount`, `PatchReport.FailedCount` | Counts of applied and failed classes. |

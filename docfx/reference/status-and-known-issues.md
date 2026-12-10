@@ -8,7 +8,7 @@ This page records what has and has not been verified, and lists the known limita
 
 ## Verification status
 
-**Verified locally:** the build, the unit tests, the format check and the docs build (see Documentation build in [Repository layout](repository-layout.md)).
+**Verified locally:** the build, the unit tests, the format check and the docs build (see [Build and publish the documentation](../how-to/publish-docs.md)).
 
 **Run on GitHub:**
 
@@ -124,9 +124,7 @@ Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepIn
 - <xref:MQDFramework.FrameworkPlugin>: a partial `Awake` failure leaves some statics null, and `OnDestroy` leaves `Mods` and `UIRegistry`
   alive (low).
 - <xref:MQDFramework.ConfigBinder> has no unit tests (Unity/BepInEx types; covered only by M1) (low).
-
-## Spec drift
-
-The design spec (`docs/specs/2026-12-07-mqdframework-design.md`) lists these deviations in its "Deviations from this
-design" section: the overlay is not resizable, <xref:MQDFramework.UI.StyleManager> values are fixed, and there is no module-toggle UI
-(<xref:MQDFramework.HarmonyModule> does not use `SafePatch`).
+- The overlay window is not resizable (low).
+- <xref:MQDFramework.UI.StyleManager> values are fixed (low).
+- There is no module-toggle UI in the overlay (low).
+- <xref:MQDFramework.HarmonyModule> applies its patches directly with its Harmony instance and does not use SafePatch, so its patches get no per-class `PatchResult` report (low).

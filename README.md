@@ -2,7 +2,7 @@
 
 Game-agnostic modding framework for a Unity Mono game (BepInEx 5 + Harmony): a shared in-game overlay with a log panel, module and settings management, hot-reloadable mods, and helpers for finding objects, dumping scenes and inspecting types.
 
-Verified in a Unity 2018.4 Mono game on 2026-12-08 (checks M1-M11; M12 and M13 not run); see [Status and known issues](https://oneautumnmango.github.io/MQDFramework/reference/status-and-known-issues.html). Progress: [PROGRESS.md](https://github.com/OneAutumnMango/MQDFramework/blob/main/PROGRESS.md).
+Run in at least one Unity 2018.4 Mono game; other games are untested. See [Status and known issues](https://oneautumnmango.github.io/MQDFramework/reference/status-and-known-issues.html). Progress: [PROGRESS.md](https://github.com/OneAutumnMango/MQDFramework/blob/main/PROGRESS.md).
 
 ## Make a mod
 

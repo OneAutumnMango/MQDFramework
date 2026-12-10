@@ -9,15 +9,18 @@ Build the documentation site on your machine, browse it with working search, and
 ## Prerequisites
 
 - The framework source and the .NET SDK (see [Compatibility](../reference/compatibility.md)).
-- DocFX 2.78.4, the pinned version, installed as a global tool (see Documentation build in [Repository layout](../reference/repository-layout.md)).
+- DocFX 2.78.4, the pinned version (CI pins the same version in `.github/workflows/docs.yml`), installed as a global tool: `dotnet tool install -g docfx --version 2.78.4`.
+- `dotnet restore MQDFramework.sln` run once first, because DocFX loads the `.csproj` files through MSBuild.
 - To publish: the repository pushed to a GitHub remote, and admin access to its settings. The workflows have run on GitHub (build and Pages deploy passed); see [Status and known issues](../reference/status-and-known-issues.md).
 
 ## Build the site locally
 
-1. From the repository root, run these three commands in this order: `dotnet build MQDFramework.sln -c Release` (the metadata step needs Core's `net472` build output; a clean checkout has none), `docfx metadata docfx/docfx.json`, and `docfx build docfx/docfx.json --warningsAsErrors`. They are described under Commands and Documentation build in [Repository layout](../reference/repository-layout.md).
-2. Read the output of `docfx metadata`. It always prints one warning about the Core project reference, which is expected.
-3. Read the output of `docfx build`. It must finish without warnings, because `--warningsAsErrors` turns them into a failure. To see its exit code, run it from PowerShell or call `docfx.exe`; the shell shim in Git Bash returns 127.
+1. From the repository root, run these three commands in this order: `dotnet build MQDFramework.sln -c Release` (the metadata step needs Core's `net472` build output; a clean checkout has none), `docfx metadata docfx/docfx.json`, and `docfx build docfx/docfx.json --warningsAsErrors`. `docfx build` does not extract metadata itself in this version, so the build is two DocFX steps. The other commands are listed under Commands in [Repository layout](../reference/repository-layout.md).
+2. Read the output of `docfx metadata`. It always prints one known warning about the Core project reference ("Found project reference without a matching metadata reference" for `MQDFramework.Core`), which is expected. `--warningsAsErrors` is therefore only on `build`, not on `metadata`.
+3. Read the output of `docfx build`. It must finish without warnings, because `--warningsAsErrors` turns them into a failure; broken links, broken `cref` and xref targets and invalid front matter are reported here. To see its exit code, run it from PowerShell or call `docfx.exe`; the shell shim in Git Bash returns 127.
 4. Check that `docfx/_site` now contains `index.html`. The folder and the generated API pages in `docfx/reference/api` are gitignored.
+
+CI does the same on Ubuntu: it captures the output of `docfx metadata`, fails on a non-zero exit code or on any warning other than the known one, and ignores only that known warning.
 
 ## Browse the site
 

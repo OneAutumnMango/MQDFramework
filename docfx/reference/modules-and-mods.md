@@ -52,7 +52,7 @@ For a plain `BaseModule`, a throwing `OnLoad` leaves whatever it had already don
 
 | Method | Behaviour |
 | --- | --- |
-| `RegisterMod(modName, modGuid)` | Returns the existing `ModuleManager` (and logs a warning) when the name is already registered. The GUID is the prefix of the patch context ids of the mod's modules. A `null` name throws `ArgumentNullException`. |
+| `RegisterMod(modName, modGuid)` | Returns the existing `ModuleManager` (and logs a warning) when the name is already registered. The GUID is the prefix of the patch context ids of the mod's modules. A `null` name throws `ArgumentNullException`; so does a `null` GUID when the name is new. |
 | `RegisterOrReplace(modName, modGuid, patchIdPrefix, out modules)` | Returns a <xref:MQDFramework.Modding.ModRegistration> (below). A `null` name or GUID throws `ArgumentNullException`. `patchIdPrefix` is the prefix of the patch context ids of the new entry's modules; `null` uses `modGuid`. |
 | `TryGetModuleManager(modName, out m)` | Returns `true` and the mod's `ModuleManager` if the mod is registered; otherwise `false` and `null`. |
 | `IsModuleLoaded(moduleName)` | `true` if any registered mod has a loaded module of that name. |
@@ -92,7 +92,7 @@ The default `RemovePatches` calls `UnpatchSelf()`, which removes every patch mad
 
 ### Cleanup
 
-Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden component that `RegisterMod`, `RegisterContent`, `Modules`, `Harmony`, `Bundles` and `CreateOwnedObject` add to the plugin's game object the first time any of them is used. Each step runs on its own; a failure is logged and does not skip the later steps.
+Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden component that `RegisterMod`, `RegisterContent`, `Modules`, `Harmony`, `Bundles` and `CreateOwnedObject` add to the plugin's game object the first time any of them does its work (a `RegisterMod` or `RegisterContent` call rejected for an empty name, id or null callback does not add it). Each step runs on its own; a failure is logged and does not skip the later steps.
 
 | Order | Step name in the log | Action |
 | --- | --- | --- |

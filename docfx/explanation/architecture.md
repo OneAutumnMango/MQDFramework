@@ -21,7 +21,7 @@ MQDFramework.Game  ──►  MQDFramework  ──►  MQDFramework.Core
 
 Mods are separate plugin projects that depend on `MQDFramework` and therefore on Core. The directories behind these projects are listed in [Repository layout](../reference/repository-layout.md).
 
-The game layer is empty on purpose. The design spec leaves its members undesigned until a real build of the target game has been decompiled, in place of inventing an interface first.
+The game layer is empty on purpose. Its members are left undesigned until a real build of the target game has been decompiled, in place of inventing an interface first.
 
 ## Why Core is Unity-free
 

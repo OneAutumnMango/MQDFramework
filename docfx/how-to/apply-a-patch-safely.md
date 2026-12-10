@@ -16,7 +16,7 @@ Apply Harmony patch classes one at a time with <xref:MQDFramework.Patching.SafeP
 ## Steps
 
 1. Put each independent patch in its own class, because `SafePatch` applies, and rolls back, a whole class at a time.
-2. Add `using MQDFramework.Patching;`, `using MQDFramework.Diagnostics;` and `using MQDFramework.Logging;` to the file.
+2. Add `using HarmonyLib;`, `using MQDFramework.Patching;`, `using MQDFramework.Diagnostics;` and `using MQDFramework.Logging;` to the file.
 3. Call `SafePatch.Apply(harmony, patchTypes, log)` with the patch classes as `Type` values, for example from inside a module's `ApplyPatches`:
 
 ```csharp
@@ -32,6 +32,8 @@ protected override void ApplyPatches(Harmony harmony)
     }
 }
 ```
+
+`_log` stands for an `ILog` field of your own module, the same one you pass to the base constructor; `BaseModule`'s own log field is private.
 
 4. Read the returned <xref:MQDFramework.Diagnostics.PatchReport>. It has one <xref:MQDFramework.Diagnostics.PatchResult> per class, in the order you passed them. Check `Applied`, and read `Error` for the reason. All fields, including the note an applied class can carry, are in [Diagnostics formats](../reference/diagnostics-formats.md).
 5. Read the log. Each failed class logs an error with its reason, and one summary line closes the call. The outcome of every situation, the exact log texts and what a rollback does are in [Diagnostics formats](../reference/diagnostics-formats.md).

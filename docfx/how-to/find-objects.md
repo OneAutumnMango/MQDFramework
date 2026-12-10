@@ -32,7 +32,7 @@ foreach (var go in buttons)
 }
 ```
 
-The log shows one count line and one path line per match. No in-game check covers `ObjectFinder` (it is not part of M1-M12), so no in-game result is recorded for it; see [Status and known issues](../reference/status-and-known-issues.md).
+The log shows one count line and one path line per match. No in-game check covers `ObjectFinder`, so no in-game result is recorded for it; see [Status and known issues](../reference/status-and-known-issues.md).
 
 To look at the state of a match, see [Dump the fields and properties of an object](dump-a-type.md).
 

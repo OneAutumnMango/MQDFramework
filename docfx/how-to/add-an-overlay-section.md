@@ -15,7 +15,7 @@ Register a mod with the framework so that it gets its own section in the in-game
 ## Set up the project references
 
 1. Set the `UnityEngine.Modules` package version in your project file to the game's Unity version.
-2. Reference `MQDFramework.dll` and `MQDFramework.Core.dll` as assembly references with `Private` set to `false`. Or reference the `MQDModding.MQDFramework` package (see [Reference the framework from NuGet](reference-the-framework-from-nuget.md)). For offline use, take the loose DLLs from a release or from your own build. Inside this repository, use a `ProjectReference` to `src/MQDFramework/MQDFramework.csproj` instead.
+2. Reference the `MQDModding.MQDFramework` package (see [Reference the framework from NuGet](reference-the-framework-from-nuget.md)). Offline, or without the package: reference `MQDFramework.dll` and `MQDFramework.Core.dll` from a release or from your own build as assembly references with `Private` set to `false`. Inside this repository, use a `ProjectReference` to `src/MQDFramework/MQDFramework.csproj` instead.
 
 ## Declare the plugin
 

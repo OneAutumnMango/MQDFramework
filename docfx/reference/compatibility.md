@@ -19,8 +19,8 @@ MQDFramework is a BepInEx 5 plugin plus libraries for Unity games that use the M
 | Item | Value |
 | --- | --- |
 | .NET SDK | 9.0.x (the version CI uses). |
-| Plugin, game layer, sample and test target | `net472`, set by the `UnityTargetFramework` property in `Directory.Build.props` (the only place it is defined). |
-| `UnityEngine.Modules` package version | `2018.4.0`, set by the `UnityVersion` property in `Directory.Build.props` (the only place it is defined). The framework and the sample are compiled against this version. |
+| Plugin, game layer, sample and test target | `net472`, set by the `UnityTargetFramework` property in `Directory.Build.props` (the only place the framework defines it). |
+| `UnityEngine.Modules` package version | `2018.4.0`, set by the `UnityVersion` property in `Directory.Build.props` (the only place the framework defines it; a mod made from the template sets its own `UnityVersion` in its `.csproj`). The framework and the sample are compiled against this version. |
 | `MQDFramework.Core` targets | `netstandard2.0` and `net472` (`UnityTargetFramework`). The `netstandard2.0` build keeps Core free of Unity, BepInEx and Harmony references at compile time; the `net472` build is the one the plugin and the tests use and the one the release ships. |
 
 ## Runtime requirement

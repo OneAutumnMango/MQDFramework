@@ -1,6 +1,6 @@
 # MQDFramework
 
-Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Spec: docs/specs/. Plan: docs/plans/. Progress: PROGRESS.md.
+Game-agnostic BepInEx 5 / Harmony modding framework for a Unity Mono game. Design: docs/specs/2026-12-07-mqdframework-design.md. Progress: PROGRESS.md.
 
 - Build: `dotnet build MQDFramework.sln -c Release`
 - Test (Core only): `dotnet test tests/MQDFramework.Tests -c Release` (CI runs it with `--no-build` against the `build` job's artifact)

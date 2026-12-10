@@ -46,7 +46,7 @@ The template's `<Name>/README.md` is the page text. Replace its placeholders bef
 
 ## Publish the framework
 
-Use this section to publish a build of MQDFramework itself. Nexus is the only distribution target for the framework.
+Use this section to publish a build of MQDFramework itself. Nexus is where players find the framework; the GitHub release and the NuGet package are the other distribution channels.
 
 ### What you upload
 

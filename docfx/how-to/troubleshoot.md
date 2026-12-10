@@ -51,7 +51,7 @@ The panel's controls and limits are in [Overlay and UI](../reference/overlay-and
 
 ## UnityEngine version mismatch
 
-Mods and the framework are compiled against one `UnityEngine.Modules` version, set by `UnityVersion` in `Directory.Build.props` (see [Compatibility](../reference/compatibility.md)). If the game uses a Unity version where a method or type has been moved or changed, you may see `MissingMethodException`, `TypeLoadException` or `MissingFieldException` in the log.
+Mods and the framework are compiled against one `UnityEngine.Modules` version, set by `UnityVersion` in `Directory.Build.props` for the framework itself, and in the mod's own `.csproj` for a mod made from the template (see [Compatibility](../reference/compatibility.md)). If the game uses a Unity version where a method or type has been moved or changed, you may see `MissingMethodException`, `TypeLoadException` or `MissingFieldException` in the log.
 
 - Set `UnityVersion` to the game's Unity version and rebuild.
 - If the Unity internals that the overlay's layout recovery reads are not available, the log shows one warning ("Mod layout recovery is unavailable on this Unity version") and a draw callback that throws inside open layout groups can disturb the window (see [Overlay and UI](../reference/overlay-and-ui.md)). Everything else keeps working.
@@ -68,7 +68,7 @@ Mods and the framework are compiled against one `UnityEngine.Modules` version, s
 
 When you ask for help, include the relevant part of `LogOutput.log` and the framework version.
 
-The `netstandard.dll`, `SymbolsNotFoundException` and `NullReferenceException` entries above were seen in a game (problems 1 to 3 in [Status and known issues](../reference/status-and-known-issues.md)); the other fixes follow from the code and were not reproduced in a game. Known limitations and deferred items are listed in [Status and known issues](../reference/status-and-known-issues.md).
+Known limitations and deferred items are listed in [Status and known issues](../reference/status-and-known-issues.md).
 
 ## Next steps
 
