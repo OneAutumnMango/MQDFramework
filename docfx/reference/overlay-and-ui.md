@@ -11,7 +11,7 @@ The overlay is one draggable IMGUI window, created by <xref:MQDFramework.Framewo
 - The toggle key is the `ToggleKey` setting (see [Settings](settings.md)).
 - The window is dragged by the title bar (the top 20 pixels). At least 60 pixels of the window always stay on screen.
 - The width is `WindowWidth`. The height follows the content up to `MaxWindowHeight`; beyond that the content scrolls inside the window.
-- A small `//` box in the bottom-right corner resizes the window: drag it and the window follows the mouse, limited to 200 pixels at least and the screen size at most (<xref:MQDFramework.UI.WindowResize>). The width becomes `WindowWidth` and the height becomes `MaxWindowHeight`; a window whose content is shorter than that height still sizes itself to the content.
+- A small `//` box in the bottom-right corner resizes the window: drag it and the window follows the mouse, limited to 200 pixels at least and the screen size at most (<xref:MQDFramework.UI.WindowResize>). The width becomes `WindowWidth` and the height becomes `MaxWindowHeight`; a window whose content is shorter than that height still sizes itself to the content, and dragging such a window sideways, or downwards, leaves `MaxWindowHeight` unchanged: it is lowered only when you pull the window below its current height.
 - Its position and size are rounded and written to the `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` config entries, only when they changed; when this happens is in [Settings](settings.md).
 
 Each section has a header button: `[+] Name` when collapsed, `[-] Name` when expanded. A section starts collapsed. A section whose `IsEnabled` is `false` shows `(disabled)` after its name and draws nothing.
@@ -61,7 +61,7 @@ All widgets are static methods of <xref:MQDFramework.UI.UIComponents> and are va
 | `StyleManager.Red` | Errors |
 | `StyleManager.Grey` | Secondary or de-emphasised text |
 
-The overlay itself uses `Accent`. The `FontSize` setting (0 keeps the default) sets the font size of the labels and section headers drawn through `UIComponents.Label` and the section header buttons; other controls keep the GUI skin's size. Both settings are read once at startup; see [Settings](settings.md).
+The overlay itself uses `Accent`. The `FontSize` setting (0 keeps the default) sets the font size of the labels and section headers drawn through `UIComponents.Label` and the section header buttons; other controls keep the GUI skin's size. Both settings are read once at startup; see [Settings](settings.md). The log panel colours warning lines with `Accent`, so a red or grey accent makes warning lines hard to tell apart from errors or debug lines.
 
 ## Modules entry
 

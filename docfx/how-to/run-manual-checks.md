@@ -166,11 +166,14 @@ Record `PASS`, `FAIL` with notes, or `NOT RUN`.
 
 ### M15: resize and persistence
 
+The window is only as tall as its content until the content exceeds `MaxWindowHeight`; the height changes you can see happen only while the content scrolls. To see them, open several sections and the Log section first (or set `MaxWindowHeight = 300` in the config file).
+
 1. Open the overlay. A small `//` box is in the bottom-right corner of the window.
-2. Drag the box to the right and down. The window grows with the mouse; release the button and the window keeps its size.
-3. Drag it left and up well below the screen size. The window stops at 200 pixels wide; with enough open sections the content scrolls inside it (open the Log section and several others to see this). Drag it past the screen edge: the window does not grow beyond the screen size.
-4. Drag the window by its title bar. It still moves, and the resize box still works afterwards.
-5. Hide the overlay with the toggle key, then quit the game from its own menu and start it again. `WindowWidth` and `MaxWindowHeight` in `BepInEx/config/com.mqdframework.core.cfg` hold the sizes you left, and the window opens at that width. Observation: whether shrinking only the height of a window whose content is shorter than the new height changes anything you can see; it is not a pass criterion.
+2. With enough sections open that the content scrolls, drag the box to the right and down. The window grows with the mouse (height up to the screen size); release the button and it keeps its size.
+3. Drag it left and up. The window stops at 200 pixels wide and 200 high, and the content scrolls inside it. Drag it past the screen edge: the window does not grow beyond the screen size.
+4. Collapse sections until the window is shorter than `MaxWindowHeight` (no scroll bar). Drag the box sideways only. The width changes, the height stays that of the content, and after step 6 `MaxWindowHeight` in the config file is unchanged from what it was before this step. Then drag the box upwards a little: the window stays as it is until you pull it below the content height, when the content begins to scroll.
+5. Drag the window by its title bar. It still moves, and the resize box still works afterwards. Press the mouse button on the box and hide the overlay with the toggle key before releasing: after reopening, the window does not follow the mouse and other buttons still respond. Release the button outside the window during a drag: the drag ends.
+6. Hide the overlay with the toggle key, then quit the game from its own menu and start it again. `WindowWidth` and `MaxWindowHeight` in `BepInEx/config/com.mqdframework.core.cfg` hold the sizes you left, and the window opens at that width.
 
 Record `PASS`, `FAIL` with notes, or `NOT RUN`.
 

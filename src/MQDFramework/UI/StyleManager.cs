@@ -18,6 +18,8 @@ namespace MQDFramework.UI
         /// <summary>Colour for secondary or de-emphasised text.</summary>
         public static readonly Color Grey = new Color(0.65f, 0.65f, 0.65f);
 
+        private const string DefaultAccentText = "#FFD740";
+
         private static GUIStyle _wrapLabel;
         private static GUIStyle _sectionHeader;
         private static int _fontSize;
@@ -42,7 +44,12 @@ namespace MQDFramework.UI
             }
 
             float r, g, b;
-            if (ColorParser.TryParseHex(settings.AccentColor, out r, out g, out b))
+            if (string.Equals(settings.AccentColor, DefaultAccentText, System.StringComparison.OrdinalIgnoreCase))
+            {
+                // The default is exactly Gold, not a rounded parse of its hex text, so defaults stay bit-identical.
+                Accent = Gold;
+            }
+            else if (ColorParser.TryParseHex(settings.AccentColor, out r, out g, out b))
             {
                 Accent = new Color(r, g, b);
             }

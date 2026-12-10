@@ -34,6 +34,10 @@ namespace MQDFramework.UI
 
         private const int MaxErrorMessageLength = 200;
 
+        // Hint for the resize handle's control id; a dedicated hint keeps the id stable whatever the content draws.
+        private static readonly int HandleHint = "MQDFramework.ResizeHandle".GetHashCode();
+        private static readonly GUIContent HandleContent = new GUIContent("//");
+
         private readonly ErrorRateLimiter _errorLimiter = new ErrorRateLimiter(TimeSpan.FromSeconds(1));
 
         private bool _visible;
@@ -46,6 +50,9 @@ namespace MQDFramework.UI
         private bool _logExpanded;
         private Vector2 _resizeStartMouse;
         private Vector2 _resizeStartSize;
+        private float _resizeStartMax;
+        private bool _resizing;
+        private int _handleId;
         private bool _warnedNoLayoutRecovery;
         private bool _warnedLayoutCap;
         private IReadOnlyList<ModUIEntry> _mods;
@@ -65,6 +72,7 @@ namespace MQDFramework.UI
             _visible = !_visible;
             if (!_visible)
             {
+                EndResize();
                 SavePosition();
             }
         }
@@ -116,6 +124,7 @@ namespace MQDFramework.UI
                 var registry = FrameworkPlugin.UIRegistry;
                 if (!_visible || settings == null || registry == null || FrameworkPlugin.LogBuffer == null)
                 {
+                    EndResize();
                     return;
                 }
 
@@ -208,6 +217,32 @@ namespace MQDFramework.UI
 
         private void DrawWindow(int id)
         {
+            // Allocated first, in every event, before the scroll view and the content, so the handle's id never
+            // depends on how many controls a mod draws.
+            var handleId = GUIUtility.GetControlID(HandleHint, FocusType.Passive);
+            _handleId = handleId;
+
+            // A mouse release anywhere (whatever GetTypeForControl says for this control) ends a drag, and a drag whose
+            // hot control was taken by someone else is over; the capture can therefore never stay stuck. Hiding the
+            // overlay mid-drag ends it too (Toggle and OnGUI call EndResize).
+            if (_resizing)
+            {
+                var current = Event.current;
+                if (current.rawType == EventType.MouseUp)
+                {
+                    if (GUIUtility.hotControl == handleId)
+                    {
+                        current.Use();
+                    }
+
+                    EndResize();
+                }
+                else if (GUIUtility.hotControl != handleId)
+                {
+                    EndResize();
+                }
+            }
+
             var scroll = _useScroll;
             if (scroll)
             {
@@ -239,15 +274,16 @@ namespace MQDFramework.UI
                 }
             }
 
-            DrawResizeHandle();
+            DrawResizeHandle(handleId);
             GUI.DragWindow(new Rect(0f, 0f, 10000f, 20f));
         }
 
         // A small box in the bottom-right corner. Dragging it resizes the window: the width becomes WindowWidth, the
         // height becomes MaxWindowHeight (a window shorter than that still sizes itself to its content). The row, the
         // layout rect and the control id are created in every event, so the control count never changes between
-        // Layout and Repaint; the size is only written to the settings here and saved by SavePosition.
-        private void DrawResizeHandle()
+        // Layout and Repaint; the size is only written to the settings here and saved by SavePosition. The handle is
+        // painted with the box style on the control id allocated in DrawWindow, so it allocates no id of its own.
+        private void DrawResizeHandle(int controlId)
         {
             Rect handle;
             GUILayout.BeginHorizontal();
@@ -261,7 +297,6 @@ namespace MQDFramework.UI
                 GUILayout.EndHorizontal();
             }
 
-            var controlId = GUIUtility.GetControlID(FocusType.Passive);
             var e = Event.current;
             var settings = FrameworkPlugin.Settings;
             switch (e.GetTypeForControl(controlId))
@@ -270,38 +305,43 @@ namespace MQDFramework.UI
                     if (e.button == 0 && settings != null && handle.Contains(e.mousePosition))
                     {
                         GUIUtility.hotControl = controlId;
+                        _resizing = true;
                         _resizeStartMouse = GUIUtility.GUIToScreenPoint(e.mousePosition);
 
                         // Height: with a scroll view the window is as tall as the maximum; without, as tall as its content.
                         _resizeStartSize = new Vector2(settings.WindowWidth, _useScroll ? settings.MaxWindowHeight : _rect.height);
+                        _resizeStartMax = settings.MaxWindowHeight;
                         e.Use();
                     }
 
                     break;
                 case EventType.MouseDrag:
-                    if (GUIUtility.hotControl == controlId && settings != null)
+                    if (_resizing && GUIUtility.hotControl == controlId && settings != null)
                     {
                         var delta = GUIUtility.GUIToScreenPoint(e.mousePosition) - _resizeStartMouse;
                         float width, height;
                         WindowResize.Apply(_resizeStartSize.x, _resizeStartSize.y, delta.x, delta.y, Screen.width, Screen.height, out width, out height);
                         settings.WindowWidth = width;
-                        settings.MaxWindowHeight = height;
-                        e.Use();
-                    }
-
-                    break;
-                case EventType.MouseUp:
-                    if (GUIUtility.hotControl == controlId)
-                    {
-                        GUIUtility.hotControl = 0;
+                        settings.MaxWindowHeight = WindowResize.ResolveMaxHeight(_resizeStartMax, _resizeStartSize.y, height);
                         e.Use();
                     }
 
                     break;
                 case EventType.Repaint:
-                    GUI.Box(handle, "//");
+                    GUI.skin.box.Draw(handle, HandleContent, controlId);
                     break;
             }
+        }
+
+        // Ends a drag: clears the flag and releases the mouse capture if the handle still holds it.
+        private void EndResize()
+        {
+            if (_resizing && _handleId != 0 && GUIUtility.hotControl == _handleId)
+            {
+                GUIUtility.hotControl = 0;
+            }
+
+            _resizing = false;
         }
 
         private void DrawContent()

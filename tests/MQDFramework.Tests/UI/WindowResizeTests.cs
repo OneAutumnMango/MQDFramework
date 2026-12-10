@@ -58,5 +58,45 @@ namespace MQDFramework.Tests.UI
             Assert.Equal(WindowResize.MinExtent, w);
             Assert.Equal(WindowResize.MinExtent, h);
         }
+
+        [Fact]
+        public void ResolveMaxHeight_WidthOnlyDragOnShortWindow_KeepsMax()
+        {
+            // Window is 300 tall (content), maximum 800; the drag leaves the height at 300.
+            Assert.Equal(800f, WindowResize.ResolveMaxHeight(800f, 300f, 300f));
+        }
+
+        [Fact]
+        public void ResolveMaxHeight_GrowingBelowMax_KeepsMax()
+        {
+            Assert.Equal(800f, WindowResize.ResolveMaxHeight(800f, 300f, 500f));
+        }
+
+        [Fact]
+        public void ResolveMaxHeight_GrowingAboveMax_RaisesMax()
+        {
+            Assert.Equal(900f, WindowResize.ResolveMaxHeight(800f, 300f, 900f));
+        }
+
+        [Fact]
+        public void ResolveMaxHeight_ShrinkingBelowContent_LowersMax()
+        {
+            Assert.Equal(250f, WindowResize.ResolveMaxHeight(800f, 300f, 250f));
+        }
+
+        [Fact]
+        public void ResolveMaxHeight_ScrollingWindow_FollowsNewHeight()
+        {
+            Assert.Equal(500f, WindowResize.ResolveMaxHeight(600f, 600f, 500f));
+            Assert.Equal(700f, WindowResize.ResolveMaxHeight(600f, 600f, 700f));
+            Assert.Equal(600f, WindowResize.ResolveMaxHeight(600f, 600f, 600f));
+        }
+
+        [Fact]
+        public void ResolveMaxHeight_NaN_KeepsStartMax()
+        {
+            Assert.Equal(800f, WindowResize.ResolveMaxHeight(800f, 300f, float.NaN));
+            Assert.Equal(800f, WindowResize.ResolveMaxHeight(800f, float.NaN, 500f));
+        }
     }
 }

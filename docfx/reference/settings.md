@@ -29,7 +29,7 @@ The file is created the first time the game runs with the framework installed. E
 | `MinLogLevel` | `Info` | Logging | Level the log panel filters on when it first opens: `Debug`, `Info`, `Warning` or `Error`. |
 | `EnableSelfTest` | `false` | Debug | Registers the self-test entries in the overlay (see [Overlay and UI](overlay-and-ui.md)). |
 | `FontSize` | `0` | Style | Overlay font size in pixels, available from 0.4.0. `0` keeps the default GUI font size. Values 1 through 7 are raised to 8, values above 32 are lowered to 32, negative values become `0`. |
-| `AccentColor` | `#FFD740` | Style | Overlay accent colour as `#RRGGBB` (case-insensitive), available from 0.4.0. A value that is not in that form is replaced by `#FFD740` and one warning is written to `LogOutput.log`. |
+| `AccentColor` | `#FFD740` | Style | Overlay accent colour as `#RRGGBB` (case-insensitive), available from 0.4.0. A value that is not in that form is replaced by `#FFD740` and one warning is written to `LogOutput.log`. The log panel colours warning lines with the accent, so a red or grey accent makes them hard to tell apart from errors or debug lines. |
 
 The `Default` column is checked against `new FrameworkSettings()` by a unit test (`ConfigurationDocsTests`). Floating point values are written without a decimal part (`20`, not `20.0`).
 
@@ -46,7 +46,7 @@ After binding, the plugin calls <xref:MQDFramework.Config.FrameworkSettings.Norm
 - An `AccentColor` that is not `#RRGGBB` is replaced by the default `#FFD740` (parsed by <xref:MQDFramework.UI.ColorParser.TryParseHex*>).
 - Other `WindowX` and `WindowY` values, `MinLogLevel` and `EnableSelfTest` are not changed. The on-screen limit the overlay applies at runtime is in [Overlay and UI](overlay-and-ui.md).
 
-Normalization changes only the values the framework uses; it does not rewrite the config file.
+Normalization changes the values the framework uses and does not rewrite the config file by itself. The exception is the four window values: when the overlay is first hidden, or the game quits, it writes `WindowX`, `WindowY`, `WindowWidth` and `MaxWindowHeight` back if they differ from the file, so an out-of-range or non-finite value that was normalized (for example `WindowWidth = 50`, now 200) is replaced in the file at that point.
 
 ## Invalid ToggleKey
 

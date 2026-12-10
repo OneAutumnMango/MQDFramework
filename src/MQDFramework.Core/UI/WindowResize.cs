@@ -34,6 +34,33 @@ namespace MQDFramework.UI
             height = Clamp(startHeight, deltaY, screenHeight);
         }
 
+        /// <summary>
+        /// Decides the maximum window height to keep after a drag. A window whose content is shorter than its maximum
+        /// is only as tall as the content, so dragging it sideways (or downwards) must not shrink the maximum: the result is
+        /// <paramref name="startMaxHeight"/>, raised to <paramref name="newHeight"/> when that is larger. Only a drag that
+        /// pulls the height below the height the window had when the drag began (<paramref name="startHeight"/>) sets the
+        /// maximum to <paramref name="newHeight"/>. For a window that scrolls, <paramref name="startHeight"/> equals
+        /// <paramref name="startMaxHeight"/>, so the maximum simply follows <paramref name="newHeight"/>.
+        /// </summary>
+        /// <param name="startMaxHeight">The maximum height when the drag began.</param>
+        /// <param name="startHeight">The window's actual height when the drag began.</param>
+        /// <param name="newHeight">The height computed by <see cref="Apply"/>.</param>
+        /// <returns>The maximum height to store; <paramref name="startMaxHeight"/> if a value is NaN.</returns>
+        public static float ResolveMaxHeight(float startMaxHeight, float startHeight, float newHeight)
+        {
+            if (float.IsNaN(newHeight) || float.IsNaN(startMaxHeight))
+            {
+                return startMaxHeight;
+            }
+
+            if (!float.IsNaN(startHeight) && newHeight < startHeight)
+            {
+                return newHeight;
+            }
+
+            return newHeight > startMaxHeight ? newHeight : startMaxHeight;
+        }
+
         private static float Clamp(float start, float delta, float screen)
         {
             if (float.IsNaN(start))
