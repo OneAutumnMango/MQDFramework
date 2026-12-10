@@ -23,8 +23,11 @@ namespace MQDFramework.UI
         /// <summary>IMGUI draws lower depths on top, so this keeps the overlay in front of the game's own OnGUI code.</summary>
         private const int OverlayGuiDepth = -1000;
 
-        /// <summary>Height reserved for the window title bar and padding when sizing the scroll view.</summary>
-        private const float ChromeHeight = 30f;
+        /// <summary>Width and height of the resize handle in the bottom-right corner, in pixels.</summary>
+        private const float HandleSize = 16f;
+
+        /// <summary>Height reserved for the window title bar, padding and the resize handle row when sizing the scroll view.</summary>
+        private const float ChromeHeight = 30f + HandleSize;
 
         /// <summary>Pixels of the window that must stay on screen so it can always be dragged back.</summary>
         private const float MinVisible = 60f;
@@ -41,6 +44,8 @@ namespace MQDFramework.UI
         private bool _useScroll;
         private float _maxHeight;
         private bool _logExpanded;
+        private Vector2 _resizeStartMouse;
+        private Vector2 _resizeStartSize;
         private bool _warnedNoLayoutRecovery;
         private bool _warnedLayoutCap;
         private IReadOnlyList<ModUIEntry> _mods;
@@ -52,8 +57,8 @@ namespace MQDFramework.UI
         }
 
         /// <summary>
-        /// Shows or hides the overlay. Hiding writes the window position back to the config file; so do quitting the
-        /// game and destroying the overlay.
+        /// Shows or hides the overlay. Hiding writes the window position and size back to the config file; so do
+        /// quitting the game and destroying the overlay.
         /// </summary>
         public void Toggle()
         {
@@ -64,7 +69,7 @@ namespace MQDFramework.UI
             }
         }
 
-        /// <summary>Writes the window position to the config now; used by the plugin before it clears the settings.</summary>
+        /// <summary>Writes the window position and size to the config now; used by the plugin before it clears the settings.</summary>
         internal void SaveNow()
         {
             SavePosition();
@@ -172,6 +177,8 @@ namespace MQDFramework.UI
                 var y = Mathf.Round(_rect.y);
                 settings.WindowX = x;
                 settings.WindowY = y;
+                SaveEntry(ConfigBinder.WindowWidthEntry, Mathf.Round(settings.WindowWidth));
+                SaveEntry(ConfigBinder.MaxWindowHeightEntry, Mathf.Round(settings.MaxWindowHeight));
 
                 var xEntry = ConfigBinder.WindowXEntry;
                 if (xEntry != null && xEntry.Value != x)
@@ -187,7 +194,15 @@ namespace MQDFramework.UI
             }
             catch (Exception ex)
             {
-                LogFailure(OverlayErrorKey, "Could not save the overlay window position", ex);
+                LogFailure(OverlayErrorKey, "Could not save the overlay window position and size", ex);
+            }
+        }
+
+        private static void SaveEntry(BepInEx.Configuration.ConfigEntry<float> entry, float value)
+        {
+            if (entry != null && entry.Value != value)
+            {
+                entry.Value = value;
             }
         }
 
@@ -224,7 +239,69 @@ namespace MQDFramework.UI
                 }
             }
 
+            DrawResizeHandle();
             GUI.DragWindow(new Rect(0f, 0f, 10000f, 20f));
+        }
+
+        // A small box in the bottom-right corner. Dragging it resizes the window: the width becomes WindowWidth, the
+        // height becomes MaxWindowHeight (a window shorter than that still sizes itself to its content). The row, the
+        // layout rect and the control id are created in every event, so the control count never changes between
+        // Layout and Repaint; the size is only written to the settings here and saved by SavePosition.
+        private void DrawResizeHandle()
+        {
+            Rect handle;
+            GUILayout.BeginHorizontal();
+            try
+            {
+                GUILayout.FlexibleSpace();
+                handle = GUILayoutUtility.GetRect(HandleSize, HandleSize, GUILayout.Width(HandleSize), GUILayout.Height(HandleSize));
+            }
+            finally
+            {
+                GUILayout.EndHorizontal();
+            }
+
+            var controlId = GUIUtility.GetControlID(FocusType.Passive);
+            var e = Event.current;
+            var settings = FrameworkPlugin.Settings;
+            switch (e.GetTypeForControl(controlId))
+            {
+                case EventType.MouseDown:
+                    if (e.button == 0 && settings != null && handle.Contains(e.mousePosition))
+                    {
+                        GUIUtility.hotControl = controlId;
+                        _resizeStartMouse = GUIUtility.GUIToScreenPoint(e.mousePosition);
+
+                        // Height: with a scroll view the window is as tall as the maximum; without, as tall as its content.
+                        _resizeStartSize = new Vector2(settings.WindowWidth, _useScroll ? settings.MaxWindowHeight : _rect.height);
+                        e.Use();
+                    }
+
+                    break;
+                case EventType.MouseDrag:
+                    if (GUIUtility.hotControl == controlId && settings != null)
+                    {
+                        var delta = GUIUtility.GUIToScreenPoint(e.mousePosition) - _resizeStartMouse;
+                        float width, height;
+                        WindowResize.Apply(_resizeStartSize.x, _resizeStartSize.y, delta.x, delta.y, Screen.width, Screen.height, out width, out height);
+                        settings.WindowWidth = width;
+                        settings.MaxWindowHeight = height;
+                        e.Use();
+                    }
+
+                    break;
+                case EventType.MouseUp:
+                    if (GUIUtility.hotControl == controlId)
+                    {
+                        GUIUtility.hotControl = 0;
+                        e.Use();
+                    }
+
+                    break;
+                case EventType.Repaint:
+                    GUI.Box(handle, "//");
+                    break;
+            }
         }
 
         private void DrawContent()

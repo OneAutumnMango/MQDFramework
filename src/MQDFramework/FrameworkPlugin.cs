@@ -43,6 +43,9 @@ namespace MQDFramework
         /// <summary>Gets the captured log lines, or null if initialization failed.</summary>
         public static LogRingBuffer LogBuffer { get; private set; }
 
+        /// <summary>Gets the queue of module load/unload requests made by the overlay, or null if initialization failed.</summary>
+        internal static ModuleToggleQueue ToggleQueue { get; private set; }
+
         /// <summary>Gets the overlay toggle key (F6 unless configured otherwise).</summary>
         public static KeyCode ToggleKey { get; private set; } = KeyCode.F6;
 
@@ -56,6 +59,12 @@ namespace MQDFramework
             try
             {
                 var settings = ConfigBinder.Bind(Config);
+                if (!string.Equals(ConfigBinder.RawAccentColor, settings.AccentColor, StringComparison.Ordinal))
+                {
+                    Logger.LogWarning($"Invalid AccentColor '{ConfigBinder.RawAccentColor}'; falling back to {settings.AccentColor}.");
+                }
+
+                StyleManager.Apply(settings);
 
                 var toggleKey = KeyCode.F6;
                 KeyCode key;
@@ -76,10 +85,12 @@ namespace MQDFramework
                 var mods = new ModManager(new HarmonyPatchContextFactory(), new BepInExLogAdapter(Logger));
                 var uiRegistry = new ModUIRegistry();
                 var content = new ContentRegistry();
+                var toggleQueue = new ModuleToggleQueue();
 
                 CreateOverlay();
                 ToolsPanel.Register(uiRegistry);
                 PluginsPanel.Register(uiRegistry);
+                ModulesPanel.Register(uiRegistry);
                 if (settings.EnableSelfTest)
                 {
                     RegisterSelfTest(uiRegistry);
@@ -91,6 +102,7 @@ namespace MQDFramework
                 Mods = mods;
                 UIRegistry = uiRegistry;
                 Content = content;
+                ToggleQueue = toggleQueue;
 
                 Logger.LogInfo($"MQDFramework {Info.Metadata.Version} loaded");
                 Logger.LogInfo($"Game version {OrUnknown(GameVersion.Current)}, Unity {OrUnknown(GameVersion.Unity)}");
@@ -100,6 +112,24 @@ namespace MQDFramework
                 Logger.LogError($"MQDFramework failed to initialize: {ex}");
                 ResetState();
                 Release();
+            }
+        }
+
+        private void Update()
+        {
+            // Module toggles requested by the overlay are applied here, outside any IMGUI event.
+            try
+            {
+                var queue = ToggleQueue;
+                var mods = Mods;
+                if (queue != null && mods != null && queue.Pending > 0)
+                {
+                    queue.Drain(mods, new BepInExLogAdapter(Logger));
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"MQDFramework could not apply module toggles: {ex}");
             }
         }
 
@@ -184,6 +214,7 @@ namespace MQDFramework
             Mods = null;
             UIRegistry = null;
             Content = null;
+            ToggleQueue = null;
             LogBuffer = null;
             Settings = null;
         }

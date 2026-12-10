@@ -1,3 +1,4 @@
+using MQDFramework.Config;
 using UnityEngine;
 
 namespace MQDFramework.UI
@@ -19,6 +20,37 @@ namespace MQDFramework.UI
 
         private static GUIStyle _wrapLabel;
         private static GUIStyle _sectionHeader;
+        private static int _fontSize;
+
+        /// <summary>
+        /// Gets the accent colour the overlay uses for headings and highlights. It starts as <see cref="Gold"/> and
+        /// follows the <c>AccentColor</c> setting once the framework has started.
+        /// </summary>
+        public static Color Accent { get; private set; } = Gold;
+
+        /// <summary>
+        /// Applies the style settings: parses <see cref="FrameworkSettings.AccentColor"/> into <see cref="Accent"/>
+        /// (an unparsable value keeps the current accent), records <see cref="FrameworkSettings.FontSize"/> and drops the
+        /// cached styles so they are rebuilt with the new size on the next draw. Never throws.
+        /// </summary>
+        /// <param name="settings">The normalized settings; <c>null</c> is ignored.</param>
+        internal static void Apply(FrameworkSettings settings)
+        {
+            if (settings == null)
+            {
+                return;
+            }
+
+            float r, g, b;
+            if (ColorParser.TryParseHex(settings.AccentColor, out r, out g, out b))
+            {
+                Accent = new Color(r, g, b);
+            }
+
+            _fontSize = settings.FontSize;
+            _wrapLabel = null;
+            _sectionHeader = null;
+        }
 
         /// <summary>Gets a word-wrapping label style. Only valid to call from inside <c>OnGUI</c>.</summary>
         internal static GUIStyle WrapLabel
@@ -28,6 +60,7 @@ namespace MQDFramework.UI
                 if (_wrapLabel == null)
                 {
                     _wrapLabel = new GUIStyle(GUI.skin.label) { wordWrap = true };
+                    ApplyFontSize(_wrapLabel);
                 }
 
                 return _wrapLabel;
@@ -46,9 +79,18 @@ namespace MQDFramework.UI
                         alignment = TextAnchor.MiddleLeft,
                         fontStyle = FontStyle.Bold,
                     };
+                    ApplyFontSize(_sectionHeader);
                 }
 
                 return _sectionHeader;
+            }
+        }
+
+        private static void ApplyFontSize(GUIStyle style)
+        {
+            if (_fontSize > 0)
+            {
+                style.fontSize = _fontSize;
             }
         }
     }

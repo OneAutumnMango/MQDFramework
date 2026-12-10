@@ -55,7 +55,7 @@ namespace MQDFramework.UI
             {
                 foreach (var level in Levels)
                 {
-                    if (UIComponents.Button(level.ToString(), 0, level == min ? StyleManager.Gold : (Color?)null))
+                    if (UIComponents.Button(level.ToString(), 0, level == min ? StyleManager.Accent : (Color?)null))
                     {
                         _minLevel = level;
                     }
@@ -151,7 +151,7 @@ namespace MQDFramework.UI
                 case LogLevel.Error:
                     return StyleManager.Red;
                 case LogLevel.Warning:
-                    return StyleManager.Gold;
+                    return StyleManager.Accent;
                 case LogLevel.Debug:
                     return StyleManager.Grey;
                 default:

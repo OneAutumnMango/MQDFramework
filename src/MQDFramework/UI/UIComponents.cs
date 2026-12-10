@@ -93,7 +93,7 @@ namespace MQDFramework.UI
             GUILayout.BeginVertical(GUI.skin.box);
             try
             {
-                Label(title, StyleManager.Gold);
+                Label(title, StyleManager.Accent);
                 if (body != null)
                 {
                     body();
