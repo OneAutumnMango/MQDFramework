@@ -2,7 +2,7 @@
 
 Game-agnostic modding framework for a Unity Mono game (BepInEx 5 + Harmony): a shared in-game overlay with a log panel, module and settings management, hot-reloadable mods, and helpers for finding objects, dumping scenes and inspecting types.
 
-Verified in a Unity 2018.4 Mono game on 2026-12-08 (checks M1-M11; M12 not run); see [Status and known issues](https://oneautumnmango.github.io/MQDFramework/reference/status-and-known-issues.html). Progress: [PROGRESS.md](https://github.com/OneAutumnMango/MQDFramework/blob/main/PROGRESS.md).
+Verified in a Unity 2018.4 Mono game on 2026-12-08 (checks M1-M11; M12 and M13 not run); see [Status and known issues](https://oneautumnmango.github.io/MQDFramework/reference/status-and-known-issues.html). Progress: [PROGRESS.md](https://github.com/OneAutumnMango/MQDFramework/blob/main/PROGRESS.md).
 
 ## Make a mod
 
@@ -27,7 +27,7 @@ Then follow [Make a mod from the template](https://oneautumnmango.github.io/MQDF
 To compile a hand-written mod against the framework, reference the `MQDModding.MQDFramework` package (the package ID differs from the assembly name: the DLLs are still `MQDFramework.dll` and `MQDFramework.Core.dll`). It is a compile-time reference only (compile-time assets under `ref/net472`, no dependencies), not a runtime dependency: the framework itself is installed in the game, see [Install BepInEx and the framework](https://oneautumnmango.github.io/MQDFramework/how-to/install-framework.html).
 
 ```xml
-<PackageReference Include="MQDModding.MQDFramework" Version="0.2.0" PrivateAssets="all" />
+<PackageReference Include="MQDModding.MQDFramework" Version="0.3.0" PrivateAssets="all" />
 ```
 
 `PrivateAssets="all"` keeps the framework out of the dependencies of a mod you pack as a library. See [Reference the framework from NuGet](https://oneautumnmango.github.io/MQDFramework/how-to/reference-the-framework-from-nuget.html).

@@ -18,7 +18,7 @@ dotnet new mqd-mod --name CoolMod --guid com.yourname.coolmod --modDescription "
 
 Then follow [Make a mod from the template](tutorials/mod-from-template.md). The scaffolded mod includes GitHub workflows that build it and package the Nexus zip; see [Set up CI and releases for your mod](how-to/set-up-ci-for-your-mod.md).
 
-Verified in a Unity 2018.4 Mono game on 2026-12-08 (checks M1-M11; M12 not run); see [Status and known issues](reference/status-and-known-issues.md).
+Verified in a Unity 2018.4 Mono game on 2026-12-08 (checks M1-M11; M12 and M13 not run); see [Status and known issues](reference/status-and-known-issues.md).
 
 ## Learn the framework
 

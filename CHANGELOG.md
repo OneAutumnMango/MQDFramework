@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Added
 
-- `ContentRegistry` and `ContentRegistration` (Core): record which mod owns which content id, with per-generation takeover and cleanup.
+- `ContentRegistry` and `ContentRegistration` (Core): record which mod owns which content id, with per-generation takeover and cleanup; a higher generation takes an entry over and a lower one is refused (`HeldByNewerGeneration`).
 - `BundleLoader` (plugin): load asset bundles from a file, a stream or an embedded resource, load assets from them, and unload them again; an older build's bundle is taken over by a newer build of the same mod. Not yet run in a game.
 - `ReloadableMod.RegisterContent` and `ReloadableMod.Bundles`: the content ids and bundles of a build are removed on cleanup.
 - How-tos "Load asset bundles" and "Use the content registry".

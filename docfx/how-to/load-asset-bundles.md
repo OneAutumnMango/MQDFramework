@@ -60,10 +60,11 @@ Check: `my.bundle` exists in the `Build` folder.
 4. Load an asset by name with `LoadAsset<T>` and use it. The bundle loader logs a missing asset (with up to 10 asset names the bundle does contain) or a wrong type and returns `null`:
 
    ```csharp
+   var owned = CreateOwnedObject("MyMod.Things");
    var prefab = Bundles.LoadAsset<GameObject>(bundle, "Assets/MyMod/Thing.prefab");
    if (prefab != null)
    {
-       var instance = Object.Instantiate(prefab);
+       var instance = Instantiate(prefab, owned.transform);
    }
    ```
 

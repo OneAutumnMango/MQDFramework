@@ -34,9 +34,9 @@ An id is an opaque, case-sensitive string. Use the convention `kind:name`, for e
    }
    ```
 
-   Register from `Awake` and not from a callback. The registry cannot tell which build is newer, so an older build that registers after a newer build has taken the id over would take the entry back.
+   Register from `Awake` and not from a callback. Each build has a generation number that rises with the order the builds are created, and the registry refuses an older build that registers an id a newer build already holds (see the table below).
 
-2. Use the result. `true` means this build now owns the id (it was free, or this build had already registered it, or this build took it over from an earlier build of the same mod). `false` means another mod owns it, the id was empty, or the framework registry is unavailable; the reason is logged and the method never throws.
+2. Use the result. `true` means this build now owns the id (it was free, or this build had already registered it, or this build took it over from an earlier build of the same mod). `false` means another mod owns it, a newer build of this mod holds it, the id was empty, this build's cleanup has already run, or the framework registry is unavailable; the reason is logged. `RegisterContent` never throws, whereas `ContentRegistry.Register` throws `ArgumentException` for a null or empty id or owner.
 
 Check: the log has no `content id already registered by another mod` line, and `FrameworkPlugin.Content.TryGetOwner("weapon:mymod-sword", out var owner)` returns `true` with your plugin's GUID.
 
@@ -63,10 +63,11 @@ Read from the main thread only; the registry is not thread-safe.
 | --- | --- | --- |
 | `Registered` | The id was free. | Returns `true`. |
 | `AlreadyRegistered` | The same build registered the id again. | Returns `true`; nothing changes. Registering twice is fine. |
-| `Replaced` | An earlier build of the same mod (same GUID, different generation) held the id. | Returns `true` and logs `took over content '<id>' of an earlier build of this plugin.` The old build's cleanup leaves the entry alone. |
+| `Replaced` | An earlier build of the same mod (same GUID, lower generation) held the id. | Returns `true` and logs `took over content '<id>' of an earlier build of this plugin.` The old build's cleanup leaves the entry alone. |
 | `OwnedByOther` | A different mod holds the id. | Returns `false` and logs `content id already registered by another mod: <id> (owner: <guid>)`. Nothing changes. |
+| `HeldByNewerGeneration` | A newer build of the same mod (same GUID, higher generation) already holds the id, and an older build tried to register it. | Returns `false` and logs `content '<id>' is held by a newer build of this plugin; this older build did not take it back`. Nothing changes. |
 
-The four results are the values of <xref:MQDFramework.Content.ContentRegistration>, which `ContentRegistry.Register` returns.
+The five results are the values of <xref:MQDFramework.Content.ContentRegistration>, which `ContentRegistry.Register` returns.
 
 ## What cleanup does
 
@@ -76,7 +77,7 @@ When the plugin is destroyed, `ReloadableMod` removes the content ids registered
 
 A mod that does not derive from `ReloadableMod` calls the registry itself:
 
-1. Call `FrameworkPlugin.Content.Register(contentId, ownerGuid, generation)` with your plugin GUID. Pass a `generation` that differs between builds of the same plugin if you reload it; the default `0` is fine for a mod that is never reloaded. It returns a `ContentRegistration`.
+1. Call `FrameworkPlugin.Content.Register(contentId, ownerGuid, generation)` with your plugin GUID. Pass a `generation` that rises with each build of the same plugin if you reload it (a higher one takes the entry over, a lower one is refused); the default `0` is fine for a mod that is never reloaded. It returns a `ContentRegistration`.
 2. When your plugin is destroyed, call `RemoveOwner(ownerGuid)` to remove all of its ids, or `RemoveGeneration(ownerGuid, generation)` to remove only one build's entries and leave those a newer build took over. `Unregister(contentId, ownerGuid, generation)` removes one id when both the owner and the generation match.
 
 ## Troubleshooting

@@ -112,6 +112,7 @@ Cleanup runs once. It is started by the class's own `OnDestroy` and by a hidden 
 | A cleanup step threw | Error | `Cleanup step '<step>' failed: <exception>` |
 | `RegisterContent` took over a content id of an earlier build of the same plugin (`Replaced`) | Info | `took over content '<id>' of an earlier build of this plugin.` |
 | The content id is held by another mod | Error | `content id already registered by another mod: <id> (owner: <guid>)` |
+| An older build registered a content id that a newer build of the same plugin holds (`HeldByNewerGeneration`) | Error | `content '<id>' is held by a newer build of this plugin; this older build did not take it back` |
 | A bundle of an earlier build of the same plugin was unloaded and taken over | Info | `Asset bundle '<source>' of an earlier build (generation <n>) of this plugin was unloaded; generation <m> took it over.` |
 | `RegisterMod` took over the registration of an earlier build of the same plugin (`Replaced`) | Info | `'<name>' took over the registration of an earlier build of this plugin; its modules were unloaded.` |
 | The mod name is held by a mod with a different GUID (`NameTaken`) | Error | `mod name already registered by another mod: <name>` |
