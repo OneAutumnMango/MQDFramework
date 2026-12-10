@@ -104,7 +104,6 @@ Run on 2026-12-08 on a copy of the MageQuit game folder (Unity 2018.4.0f1, BepIn
 - Using `Modules` before `RegisterMod` only logs a warning (which now names the fix); the mod keeps a standalone registry the framework does not
   list (low).
 - Objects from `CreateOwnedObject` are not `DontDestroyOnLoad`, so a scene load destroys them (low; documented).
-- <xref:MQDFramework.ConfigBinder> has no unit tests (Unity/BepInEx types; covered only by M1) (low).
 - The overlay window is not resizable (low).
 - <xref:MQDFramework.UI.StyleManager> values are fixed (low).
 - There is no module-toggle UI in the overlay (low).

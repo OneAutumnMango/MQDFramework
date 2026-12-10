@@ -7,16 +7,24 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="coverlet.collector" Version="6.0.2" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Core" Version="$(BepInExVersion)" />
     <PackageReference Include="HarmonyX" Version="$(HarmonyXVersion)" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
   <ItemGroup>
-    <!-- SafePatch (needs only Harmony) and PathMatcher (no Unity types) are compiled into the tests so they run without Unity. -->
+    <!-- SafePatch (needs only Harmony), PathMatcher (no Unity types) and ConfigBinder (needs only BepInEx.Core) are compiled into the tests so they run without Unity. -->
     <Compile Include="..\..\src\MQDFramework\Patching\SafePatch.cs" Link="Linked\SafePatch.cs" />
     <Compile Include="..\..\src\MQDFramework\Helpers\PathMatcher.cs" Link="Linked\PathMatcher.cs" />
+    <Compile Include="..\..\src\MQDFramework\Config\ConfigBinder.cs" Link="Linked\ConfigBinder.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MQDFramework.Core\MQDFramework.Core.csproj" />
   </ItemGroup>
+  <!-- BepInEx.Core.targets strips its dependencies (BepInEx, HarmonyX, Cecil, MonoMod) from the copy-local set because a real plugin must not ship them; the tests run standalone, so copy them back. -->
+  <Target Name="RestoreBepInExCopyLocal" AfterTargets="SkipBepinRefs">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Include="@(ReferencePath)" Condition="'%(ReferencePath.NuGetPackageId)' == 'BepInEx.BaseLib' Or '%(ReferencePath.NuGetPackageId)' == 'HarmonyX' Or '%(ReferencePath.NuGetPackageId)' == 'Mono.Cecil' Or '%(ReferencePath.NuGetPackageId)' == 'MonoMod.RuntimeDetour' Or '%(ReferencePath.NuGetPackageId)' == 'MonoMod.Utils'" />
+    </ItemGroup>
+  </Target>
 </Project>
