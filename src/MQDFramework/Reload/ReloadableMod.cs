@@ -47,7 +47,7 @@ namespace MQDFramework.Reload
         private static int _generationCounter;
 
         private readonly List<GameObject> _ownedObjects = new List<GameObject>();
-        private int _generation;
+        private readonly int _generation = Interlocked.Increment(ref _generationCounter);
         private ModuleManager _modules;
         private Harmony _harmony;
         private BundleLoader _bundles;
@@ -120,18 +120,11 @@ namespace MQDFramework.Reload
             }
         }
 
-        // Unique per instance for the whole game session; never 0 once read.
+        // Unique per instance for the whole game session, assigned when the instance is created, so a higher
+        // generation always means a later-created build.
         private int Generation
         {
-            get
-            {
-                if (_generation == 0)
-                {
-                    _generation = Interlocked.Increment(ref _generationCounter);
-                }
-
-                return _generation;
-            }
+            get { return _generation; }
         }
 
         // Prefix of this instance's module patch context ids; differs between generations of the same plugin.
@@ -203,14 +196,16 @@ namespace MQDFramework.Reload
         /// </summary>
         /// <remarks>
         /// Call it from <c>Awake</c> of the build. If an older build of this plugin (same GUID) still holds the id, this
-        /// build takes it over and the old build's cleanup leaves it alone. The registry cannot tell which build is newer:
-        /// registering from an older build after a newer build has taken over would take the entry back, so register only
-        /// from the build's own <c>Awake</c>.
+        /// build takes it over and the old build's cleanup leaves it alone. Generations are assigned in the order the builds
+        /// are created, so if a newer build already holds the id, an older build is refused (false, logged) and does not take
+        /// it back. It is still best to register only from the build's own <c>Awake</c>.
+        /// A build whose cleanup has already run registers nothing and returns false.
         /// </remarks>
         /// <param name="contentId">The content id, for example <c>weapon:sword</c>. Must not be null or empty.</param>
         /// <returns>
-        /// True when this build now owns the id (new, or already its own). False when another mod owns it, the id is
-        /// invalid or the framework registry is unavailable; the reason is logged.
+        /// True when this build now owns the id (new, already its own, or taken over from an older build). False when another
+        /// mod owns it, a newer build of this plugin holds it, the id is invalid, cleanup already ran or the framework
+        /// registry is unavailable; the reason is logged.
         /// </returns>
         protected bool RegisterContent(string contentId)
         {
@@ -219,6 +214,12 @@ namespace MQDFramework.Reload
                 if (string.IsNullOrEmpty(contentId))
                 {
                     Logger.LogError("RegisterContent needs a non-empty content id; nothing was registered.");
+                    return false;
+                }
+
+                if (_cleanedUp)
+                {
+                    Logger.LogWarning($"RegisterContent ignored for '{contentId}': this build has already been cleaned up.");
                     return false;
                 }
 
@@ -235,6 +236,9 @@ namespace MQDFramework.Reload
                 {
                     case ContentRegistration.OwnedByOther:
                         Logger.LogError($"content id already registered by another mod: {contentId}{DescribeOwner(content, contentId)}");
+                        return false;
+                    case ContentRegistration.HeldByNewerGeneration:
+                        Logger.LogError($"content '{contentId}' is held by a newer build of this plugin; this older build did not take it back");
                         return false;
                     case ContentRegistration.Replaced:
                         Logger.LogInfo($"took over content '{contentId}' of an earlier build of this plugin.");

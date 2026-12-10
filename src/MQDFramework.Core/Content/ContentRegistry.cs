@@ -12,11 +12,14 @@ namespace MQDFramework.Content
         /// <summary>The same owner already registered the id at the same generation; nothing changed.</summary>
         AlreadyRegistered,
 
-        /// <summary>The same owner registered the id at a different generation; the entry now belongs to the new generation.</summary>
+        /// <summary>The same owner held the id at a lower generation; the entry now belongs to the new, higher generation.</summary>
         Replaced,
 
         /// <summary>A different owner already holds the id; nothing changed.</summary>
         OwnedByOther,
+
+        /// <summary>The same owner already holds the id at a newer (higher) generation; nothing changed.</summary>
+        HeldByNewerGeneration,
     }
 
     /// <summary>
@@ -32,11 +35,17 @@ namespace MQDFramework.Content
         public int Count => _entries.Count;
 
         /// <summary>Registers a content id for an owner.</summary>
+        /// <remarks>
+        /// The same owner registering the same id again at the same generation changes nothing; at a higher generation it takes the
+        /// entry over; at a lower generation it is refused, so a stale older build cannot take an entry back from a newer one.
+        /// Another owner never takes an id over.
+        /// </remarks>
         /// <param name="contentId">The content id. Must not be null or empty.</param>
         /// <param name="ownerGuid">The owning mod's GUID. Must not be null or empty.</param>
         /// <param name="generation">
-        /// Reload generation of the owner. A re-registration by the same owner at a different generation takes the entry over
-        /// (<see cref="ContentRegistration.Replaced"/>), so cleanup of the old generation cannot remove it.
+        /// Reload generation of the owner. A re-registration by the same owner at a higher generation takes the entry over
+        /// (<see cref="ContentRegistration.Replaced"/>), so cleanup of the old generation cannot remove it; one at a lower
+        /// generation is refused (<see cref="ContentRegistration.HeldByNewerGeneration"/>).
         /// </param>
         /// <returns>What happened; see <see cref="ContentRegistration"/>.</returns>
         /// <exception cref="ArgumentException"><paramref name="contentId"/> or <paramref name="ownerGuid"/> is null or empty.</exception>
@@ -66,6 +75,11 @@ namespace MQDFramework.Content
             if (entry.Generation == generation)
             {
                 return ContentRegistration.AlreadyRegistered;
+            }
+
+            if (generation < entry.Generation)
+            {
+                return ContentRegistration.HeldByNewerGeneration;
             }
 
             entry.Generation = generation;

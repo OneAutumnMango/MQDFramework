@@ -41,6 +41,32 @@ namespace MQDFramework.Tests.Content
         }
 
         [Fact]
+        public void Register_older_generation_after_newer_returns_HeldByNewerGeneration_and_changes_nothing()
+        {
+            var registry = new ContentRegistry();
+            registry.Register("sword", "guid.a", 2);
+
+            Assert.Equal(ContentRegistration.HeldByNewerGeneration, registry.Register("sword", "guid.a", 1));
+
+            Assert.True(registry.TryGetOwner("sword", out var owner));
+            Assert.Equal("guid.a", owner);
+            Assert.Equal(1, registry.Count);
+            Assert.Equal(0, registry.RemoveGeneration("guid.a", 1));
+            Assert.Equal(1, registry.RemoveGeneration("guid.a", 2));
+        }
+
+        [Fact]
+        public void Register_by_other_owner_leaves_first_owners_generation_intact()
+        {
+            var registry = new ContentRegistry();
+            registry.Register("sword", "guid.a", 3);
+
+            Assert.Equal(ContentRegistration.OwnedByOther, registry.Register("sword", "guid.b", 5));
+
+            Assert.Equal(1, registry.RemoveGeneration("guid.a", 3));
+        }
+
+        [Fact]
         public void Old_generation_cleanup_does_not_remove_entry_taken_over_by_new_generation()
         {
             var registry = new ContentRegistry();
@@ -73,12 +99,28 @@ namespace MQDFramework.Tests.Content
         {
             var registry = new ContentRegistry();
             registry.Register("zeta", "guid.a");
-            registry.Register("Alpha", "guid.a");
+            registry.Register("alpha", "guid.a");
+            registry.Register("Zeta", "guid.a");
             registry.Register("beta", "guid.a");
             registry.Register("gamma", "guid.b");
 
-            Assert.Equal(new[] { "Alpha", "beta", "zeta" }, registry.GetContent("guid.a"));
+            Assert.Equal(new[] { "Zeta", "alpha", "beta", "zeta" }, registry.GetContent("guid.a"));
             Assert.Equal(new[] { "gamma" }, registry.GetContent("guid.b"));
+        }
+
+        [Fact]
+        public void GetContent_returns_a_new_list_each_call()
+        {
+            var registry = new ContentRegistry();
+            registry.Register("sword", "guid.a");
+
+            var first = registry.GetContent("guid.a");
+            var second = registry.GetContent("guid.a");
+
+            Assert.NotSame(first, second);
+            ((System.Collections.Generic.IList<string>)first).Clear();
+            Assert.Equal(new[] { "sword" }, registry.GetContent("guid.a"));
+            Assert.Equal(1, registry.Count);
         }
 
         [Fact]
